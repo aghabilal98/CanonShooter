@@ -33,7 +33,7 @@ throwables and cars, and the last one standing wins a 6–8 minute match. Third 
 | Map 1 | Fights outdoors only (streets, plazas, roofs); buildings improved later |
 | Theme | Cars to get into and crash, bazookas, explosions are core; cartoon, **no blood** |
 | Art | Ricochet Rush's city and characters (Pocket Sniper art); animations from the kung fu project (UFE) and Mixamo |
-| Project | This folder, its own git repo (nothing committed yet) |
+| Project | This folder, its own git repo (branch `main`, no remote yet; the owner creates it) |
 | Ricochet Rush | Its schedule is discussed later |
 
 Design switches and tunables belong in the settings asset (planned `CannonSettings`, read through `.Current` like
@@ -113,7 +113,8 @@ place; empty portal builds sized; UFE clips tried on the rig." Gate: empty build
 ### Session 1 (2026-11-27, in the Ricochet Rush chat) — design and project creation
 
 - GDD v0.1 written (16 sections, milestones and architecture diagrams); owner answered the open questions the same day.
-- This folder created with `git init`, settings and assets copied as above. Nothing committed.
+- This folder created with `git init`, settings and assets copied as above. First commit `c1e41bb` (3,598 files,
+  912 of them in LFS, about 141 MB); not pushed, there is no remote yet.
 - **Verified:** first headless import (`Unity.exe -batchmode -quit -projectPath . -buildTarget WebGL -logFile
   Logs/first_import.log`) exited 0 after a 151 s asset refresh: 32 packages resolved (MCP-for-Unity included), scripts
   compiled (only the four third-party scripts exist), no missing references. Two FBX rig errors ("Invalid Avatar Rig
