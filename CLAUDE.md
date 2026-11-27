@@ -7,7 +7,8 @@ kung fu project, and what each milestone chat has to do. Last updated 2026-11-27
 
 A cartoon **multiplayer battle royale** for the web (Poki first, then other portals and Playgama; Steam later with
 better characters and buildings). 16 fighters are fired out of cannons over a toy city, land within 5–10 s, loot guns,
-throwables and cars, and the last one standing wins a 6–8 minute match. Third person, portrait on phones.
+throwables and cars, and the last one standing wins a 6–8 minute match. A high three-quarter camera, portrait on
+phones.
 
 - **Design document (GDD v0.1):** Claude Doc "Cannon City — Game Design (v0.1)",
   https://claude.ai/artifact/XP6Z4yFAAbjGjvuQuuH5y5 . Read it with the docs tools, never by web fetch. A PDF copy is
@@ -27,7 +28,7 @@ throwables and cars, and the last one standing wins a 6–8 minute match. Third 
 | Platforms | Web first, Poki the priority; Steam later |
 | Lobby size | 16 for now, a value in the settings ScriptableObject so it can grow |
 | Bots | Player-style names, presented and counted as players (keep a `labelBots` setting as a fallback if a portal requires it) |
-| Camera | Third person (top-down rejected); portrait on phones, landscape forced only if portrait does not perform |
+| Camera | A high three-quarter view from above and behind (about 55°, fixed heading on the street grid), as in the owner's reference screenshot of 2026-11-27, which replaced third person; buildings in the way fade. Portrait on phones, landscape forced only if portrait does not perform |
 | Touch aim | Aim help on by default; in portrait, auto-aim at the closest enemy inside a set range |
 | Arrival | Fired from a cannon, landing within 5–10 s |
 | Map 1 | Fights outdoors only (streets, plazas, roofs); buildings improved later |
