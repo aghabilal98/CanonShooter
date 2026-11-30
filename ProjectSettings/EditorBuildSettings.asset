@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/CannonCity/Scenes/Main.unity
+    guid: e8ee7cda507e2994f897e51dc9519dd9
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

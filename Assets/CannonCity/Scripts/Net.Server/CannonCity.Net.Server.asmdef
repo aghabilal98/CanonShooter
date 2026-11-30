@@ -1,0 +1,14 @@
+{
+    "name": "CannonCity.Net.Server",
+    "rootNamespace": "CannonCity",
+    "references": ["CannonCity.Core", "CannonCity.Net"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["NET_SERVER"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,14 @@
+{
+    "name": "CannonCity.Net.Playgama",
+    "rootNamespace": "CannonCity",
+    "references": ["CannonCity.Core", "CannonCity.Net"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["NET_PLAYGAMA"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

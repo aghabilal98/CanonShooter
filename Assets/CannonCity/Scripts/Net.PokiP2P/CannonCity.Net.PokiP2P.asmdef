@@ -1,0 +1,14 @@
+{
+    "name": "CannonCity.Net.PokiP2P",
+    "rootNamespace": "CannonCity",
+    "references": ["CannonCity.Core", "CannonCity.Net"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["NET_POKI_P2P"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

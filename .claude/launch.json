@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cannon-poki",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8775", "--bind", "127.0.0.1", "--directory", "Builds/WebGL_Poki"],
+      "port": 8775
+    },
+    {
+      "name": "cannon-youtube",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8776", "--bind", "127.0.0.1", "--directory", "Builds/WebGL_YouTube"],
+      "port": 8776
+    },
+    {
+      "name": "cannon-poki-debug",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8777", "--bind", "127.0.0.1", "--directory", "Builds/WebGL_PokiDebug"],
+      "port": 8777
+    }
+  ]
+}

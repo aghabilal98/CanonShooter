@@ -1,6 +1,6 @@
 // Jet Rush Royale: Dual-pipeline (URP + Built-in) stylized Toon-Lit shader with soft wrap lighting,
 // sky ambient, warm rim highlight, crisp aircraft specular sheen, HDR emission (for URP Bloom), and fog.
-Shader "RicochetRush/ToonLit"
+Shader "CannonCity/ToonLit"
 {
     Properties
     {
@@ -18,6 +18,7 @@ Shader "RicochetRush/ToonLit"
         _LitAmbient ("Sky Light On Lit Faces", Range(0,1)) = 1
         _NightMap ("Night Windows (lit by the global _RushNight)", 2D) = "black" {}
         _NightGlow ("Night Glow", Float) = 0
+        _SeeThrough ("See-Through Near The Followed Fighter (0 off, 1 on)", Range(0,1)) = 0
     }
 
     // 1. Universal Render Pipeline (URP) SubShader
@@ -41,12 +42,32 @@ Shader "RicochetRush/ToonLit"
             half _ToonEdge;
             half _LitAmbient;
             half _NightGlow;
+            half _SeeThrough;
         CBUFFER_END
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
         TEXTURE2D(_NightMap);
         // 0 by day, 1 at night: windows light up (set by CityBuilder.ApplyLighting)
         float _RushNight;
+        // The followed fighter in view space (FollowCamera): xy = view-space x/z and y/z, z = their depth, w = hole radius / depth (0 = off)
+        float4 _CCSeeThrough;
+
+        // Cuts a dithered hole round the followed fighter in see-through materials that stand in front of them
+        void SeeThroughClip(float3 positionWS, float2 pixel)
+        {
+            if (_SeeThrough < 0.5 || _CCSeeThrough.w <= 0.0) return;
+            float3 pv = TransformWorldToView(positionWS);
+            float depth = -pv.z;
+            if (depth <= 0.01 || depth > _CCSeeThrough.z - 0.6) return;
+            float r = length(pv.xy / depth - _CCSeeThrough.xy) / _CCSeeThrough.w;
+            if (r >= 1.0) return;
+            // 4x4 ordered dither: most of the wall goes inside, a soft dotted edge at the rim
+            const float bayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+            int2 p = int2(fmod(floor(pixel), 4.0));
+            float bayer = (bayer4[p.y * 4 + p.x] + 0.5) / 16.0;
+            float keep = smoothstep(0.55, 1.0, r) * 0.85 + 0.1;
+            clip(keep - bayer);
+        }
         ENDHLSL
 
         Pass
@@ -94,6 +115,7 @@ Shader "RicochetRush/ToonLit"
 
             half4 frag(Varyings i) : SV_Target
             {
+                SeeThroughClip(i.positionWS, i.positionCS.xy);
                 float3 n = normalize(i.normalWS);
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half ndl = dot(n, light.direction);
@@ -169,8 +191,20 @@ Shader "RicochetRush/ToonLit"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            float4 vert(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }
-            half4 frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
+            struct DepthVaryings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
+            DepthVaryings vert(float4 positionOS : POSITION)
+            {
+                DepthVaryings o;
+                o.positionWS = TransformObjectToWorld(positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                return o;
+            }
+            // Clipped like the colour pass, so a depth prepass never leaves a wall's depth in the hole
+            half4 frag(DepthVaryings i) : SV_Target
+            {
+                SeeThroughClip(i.positionWS, i.positionCS.xy);
+                return i.positionCS.z;
+            }
             ENDHLSL
         }
     }

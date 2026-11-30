@@ -1,7 +1,7 @@
 // Ricochet Rush: a cartoon ink line round a mesh (an "inverted hull"). Drawn as a second renderer with the same
 // mesh: the back faces, pushed out along the normals by a fixed width in metres, in one flat colour with fog. The
 // front faces of the real mesh cover the middle, so only a rim shows round the silhouette.
-Shader "RicochetRush/Outline"
+Shader "CannonCity/Outline"
 {
     Properties
     {

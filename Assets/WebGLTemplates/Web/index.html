@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: {{{ BACKGROUND_COLOR }}};
+      }
+      #unity-canvas {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: none;
+        touch-action: none;
+        background: {{{ BACKGROUND_FILENAME ? 'url(\'Build/' + BACKGROUND_FILENAME.replace(/'/g, '%27') + '\') center / cover' : BACKGROUND_COLOR }}};
+      }
+      /* Loading screen: logo, a chunky progress bar with a percentage, and rotating tips (Russo One, as in the game) */
+      @font-face {
+        font-family: "RussoOne";
+        src: url("TemplateData/RussoOne-Regular.ttf") format("truetype");
+        font-display: block;
+      }
+      #loading-ui {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        box-sizing: border-box;
+        padding-bottom: max(6vh, 28px);
+        font-family: "RussoOne", "Arial Black", Impact, sans-serif;
+        color: #f4f7ff;
+        text-transform: uppercase;
+        pointer-events: none;
+        transition: opacity 0.45s ease;
+      }
+      #loading-ui.solid {
+        background: radial-gradient(ellipse at 50% 30%, #2f7fe0 0%, #1a4c9c 45%, #0b1730 100%);
+      }
+      #loading-logo {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: max(8vh, 24px);
+        text-align: center;
+        font-style: italic;
+        line-height: 0.92;
+        font-size: clamp(34px, 7.5vmin, 84px);
+        letter-spacing: 0.04em;
+        text-shadow: 0 4px 0 rgba(6, 12, 34, 0.75), 0 10px 24px rgba(0, 0, 0, 0.45);
+      }
+      /* The slideshow shots already carry the logo */
+      #loading-ui:not(.solid) #loading-logo {
+        display: none;
+      }
+      #loading-logo span {
+        display: block;
+      }
+      #loading-logo .gold {
+        color: #ffc83d;
+        letter-spacing: 0.22em;
+      }
+      #loading-panel {
+        width: min(82vw, 540px);
+        box-sizing: border-box;
+        padding: 14px 18px 12px;
+        border-radius: 18px;
+        background: rgba(6, 12, 30, 0.58);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+      #loading-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 0 6px 8px;
+        font-size: clamp(13px, 2.2vmin, 18px);
+        letter-spacing: 0.12em;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+      }
+      #loading-pct {
+        color: #ffc83d;
+        font-size: 1.15em;
+      }
+      #loading-bar {
+        height: 24px;
+        padding: 4px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        background: rgba(6, 12, 30, 0.78);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(255, 255, 255, 0.16), 0 8px 22px rgba(0, 0, 0, 0.45);
+      }
+      #loading-bar-fill {
+        width: 6%;
+        height: 100%;
+        border-radius: 8px;
+        background-color: #ffb321;
+        background-image:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%),
+          linear-gradient(45deg, rgba(255, 255, 255, 0.2) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.2) 75%, transparent 75%, transparent),
+          linear-gradient(90deg, #ff9a1f, #ffd95a);
+        background-size: 100% 100%, 28px 28px, 100% 100%;
+        box-shadow: 0 0 14px rgba(255, 194, 61, 0.6);
+        transition: width 0.3s ease-out;
+        animation: loading-stripes 0.9s linear infinite;
+      }
+      @keyframes loading-stripes {
+        from { background-position: 0 0, 28px 0, 0 0; }
+        to { background-position: 0 0, 0 0, 0 0; }
+      }
+      #loading-tip {
+        margin-top: 12px;
+        min-height: 1.4em;
+        text-align: center;
+        font-size: clamp(11px, 1.9vmin, 15px);
+        letter-spacing: 0.08em;
+        color: #c5d1ea;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading-ui" class="solid">
+      <div id="loading-logo"><span>CANNON</span><span class="gold">CITY</span></div>
+      <div id="loading-panel">
+        <div id="loading-label"><span id="loading-text">LOADING</span><span id="loading-pct">0%</span></div>
+        <div id="loading-bar"><div id="loading-bar-fill"></div></div>
+        <div id="loading-tip"></div>
+      </div>
+    </div>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      (function () {
+        var canvas = document.getElementById("unity-canvas");
+        var loadingBar = document.getElementById("loading-bar");
+        var loadingFill = document.getElementById("loading-bar-fill");
+        // Loading screen: the bar never runs backwards, eases between Unity's progress steps, and tips rotate under it
+        var loadingUi = document.getElementById("loading-ui");
+        var loadingPct = document.getElementById("loading-pct");
+        var loadingText = document.getElementById("loading-text");
+        var loadingTip = document.getElementById("loading-tip");
+        var loadingShown = 0;
+        var loadingTips = [
+          "LAND FAST: THE FIRST GUN IS USUALLY ON THE STREET",
+          "HOP IN A CAR TO OUTRUN THE PURPLE GAS",
+          "BAZOOKAS BLOW UP CARS, AND WHOEVER IS IN THEM",
+          "ROOFTOPS SEE FAR, BUT EVERYONE CAN SEE YOU",
+          "GOLD LOOT IS THE RAREST: GRAB IT",
+          "LAST ONE STANDING WINS"
+        ];
+        var tipIndex = Math.floor(Math.random() * loadingTips.length);
+        function showTip() {
+          // One step per tip: timers nested inside timers get throttled in background tabs
+          loadingTip.textContent = "TIP: " + loadingTips[tipIndex];
+          tipIndex = (tipIndex + 1) % loadingTips.length;
+          if (loadingTip.animate) loadingTip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+        }
+        showTip();
+        var tipTimer = setInterval(showTip, 3200);
+        function setLoading(fraction) {
+          var pct = Math.max(loadingShown, Math.min(100, Math.round(fraction * 100)));
+          loadingShown = pct;
+          loadingFill.style.width = Math.max(6, pct) + "%";
+          loadingPct.textContent = pct + "%";
+          if (pct >= 90) loadingText.textContent = "LOADING THE CANNON";
+        }
+        function finishLoading() {
+          setLoading(1);
+          loadingText.textContent = "READY!";
+          clearInterval(tipTimer);
+          setTimeout(function () {
+            loadingUi.style.opacity = "0";
+            setTimeout(function () { loadingUi.style.display = "none"; }, 450);
+          }, 250);
+        }
+
+        // Keep the host page from scrolling when the player presses keys or uses the wheel over the game.
+        window.addEventListener("keydown", function (e) {
+          if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "PageUp", "PageDown"].indexOf(e.key) !== -1) {
+            e.preventDefault();
+          }
+        });
+        window.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+
+        function startUnity() {
+          if (window.__cannonCityStarted) return;
+          window.__cannonCityStarted = true;
+
+          createUnityInstance(canvas, {
+            arguments: [],
+            dataUrl: "Build/{{{ DATA_FILENAME }}}",
+            frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+            workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+            codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+            symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+            streamingAssetsUrl: "StreamingAssets",
+            // Phones report a devicePixelRatio of 2-3; rendering every physical pixel costs far more GPU time than
+            // a small screen can show, so cap it (desktop keeps up to 2x for crisp text)
+            devicePixelRatio: Math.min(window.devicePixelRatio || 1,
+              (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+               (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) ? 1.5 : 2),
+            companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+            productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+            productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+          }, function (progress) {
+            setLoading((100 * progress) / 100);
+          }).then(function (unityInstance) {
+            finishLoading();
+            window.unityInstance = unityInstance;
+          }).catch(function (message) {
+            console.error(message);
+          });
+        }
+
+        // Generic web build: no portal SDK to wait for.
+        startUnity();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,388 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace CannonCity.EditorTools
+{
+    /// <summary>
+    /// Builds Resources/FighterKit.asset (menu Cannon City/Build Fighter Kit, or headless with -executeMethod
+    /// CannonCity.EditorTools.FighterKitBuilder.Build): the fat-guy body made readable for the outfits and scaled to
+    /// 1.8 m, the outfit material, the four M1 guns from Low Poly Guns measured for the hand, and the fighter
+    /// animator (GDD "Animation set"): Invector free-movement and strafe sets unarmed, the Invector shooter strafe set
+    /// armed, aimed crouch, sprint, falling and the landing roll on the base layer; shots, reloads, the grenade throw
+    /// and a Mixamo punch on an upper-body layer. Root motion stays off (the simulation moves fighters).
+    /// </summary>
+    public static class FighterKitBuilder
+    {
+        public const string KitPath = "Assets/CannonCity/Resources/FighterKit.asset";
+        private const string GenDir = "Assets/CannonCity/Generated/Fighter";
+        private const string ControllerPath = GenDir + "/Fighter.controller";
+        private const string MaskPath = GenDir + "/UpperBody.mask";
+        private const string ModelPath = "Assets/ThirdParty/Models 1/fatGuy_riggrd.fbx";
+        private const string Anim = "Assets/CannonCity/Animations/";
+        private const string Free = Anim + "Invector/BasicLocomotion/Basic_FreeMovement.fbx";
+        private const string Strafe = Anim + "Invector/BasicLocomotion/Basic_StrafeMoveset.fbx";
+        private const string Actions = Anim + "Invector/BasicLocomotion/Basic_Actions.fbx";
+        private const string Shooter = Anim + "Invector/Shooter/Shooter_StrafeMoveset.fbx";
+        private const string Shots = Anim + "Invector/Shooter/Shooter_Shot&Reload.fbx";
+        private const string Punch = Anim + "Mixamo/Extras/Standing Melee Punch.fbx";
+
+        // Clips the blend trees loop
+        private static readonly Dictionary<string, string[]> Loops = new Dictionary<string, string[]>
+        {
+            { Free, new[] { "Idle", "Walk", "Run", "Sprint", "Crouch_Idle", "Crouch_Walk" } },
+            { Strafe, new[] { "WalkBack", "WalkBackRight", "WalkForwardRight", "WalkRight", "RunBack", "RunBackRight", "RunForwardRight", "RunRight" } },
+            { Shooter, new[] { "AimedIdle", "AimedWalk", "AimedWalkBack", "AimedWalkLeft", "AimedWalkRight", "AimedCrouchIdle", "AimedCrouchWalk", "AimedCrouchWalkBack", "AimedCrouchWalkLeft", "AimedCrouchWalkRight", "AimedRunForward/Back", "AimedRunRight/Left" } },
+            { Actions, new[] { "Falling" } },
+        };
+
+        private static readonly List<string> Missing = new List<string>();
+
+        [MenuItem("Cannon City/Build Fighter Kit", false, 22)]
+        public static void Build()
+        {
+            Missing.Clear();
+            Directory.CreateDirectory(GenDir);
+            Directory.CreateDirectory(Path.GetDirectoryName(KitPath));
+            SetLoops();
+
+            FighterKit kit = AssetDatabase.LoadAssetAtPath<FighterKit>(KitPath);
+            if (kit == null)
+            {
+                kit = ScriptableObject.CreateInstance<FighterKit>();
+                AssetDatabase.CreateAsset(kit, KitPath);
+            }
+
+            // Outfits paint the mesh with vertex colours at runtime, which needs its data on the CPU
+            if (AssetImporter.GetAtPath(ModelPath) is ModelImporter mi && !mi.isReadable)
+            {
+                mi.isReadable = true;
+                mi.SaveAndReimport();
+            }
+            kit.model = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            kit.scale = 1.8f / Mathf.Max(0.1f, MeasureHeight(kit.model));
+            kit.outfitMaterial = OutfitMaterial();
+            kit.animator = BuildController();
+            kit.guns = new List<FighterKit.GunModel>
+            {
+                Gun(GunKind.Revolver, "Revolver", 0.34f),
+                Gun(GunKind.Uzi, "Uzi", 0.40f),
+                Gun(GunKind.Shotgun, "Shotgun", 1.0f),
+                Gun(GunKind.AK47, "AK-47", 0.9f),
+            }.Where(g => g != null).ToList();
+
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[CannonCity] Fighter kit built: scale {kit.scale:0.00}, {kit.guns.Count} guns" +
+                      (Missing.Count > 0 ? ", missing clips: " + string.Join(", ", Missing) : ", every clip found"));
+        }
+
+        /// <summary>Locomotion clips must loop in the blend trees; the copied Invector settings are kept otherwise.</summary>
+        private static void SetLoops()
+        {
+            foreach (KeyValuePair<string, string[]> kv in Loops)
+            {
+                if (!(AssetImporter.GetAtPath(kv.Key) is ModelImporter imp)) continue;
+                ModelImporterClipAnimation[] clips = imp.clipAnimations;
+                if (clips == null || clips.Length == 0) clips = imp.defaultClipAnimations;
+                bool changed = false;
+                foreach (ModelImporterClipAnimation c in clips)
+                {
+                    if (!kv.Value.Contains(c.name) || c.loopTime) continue;
+                    c.loopTime = true;
+                    c.loopPose = true;
+                    changed = true;
+                }
+                if (!changed) continue;
+                imp.clipAnimations = clips;
+                imp.SaveAndReimport();
+            }
+        }
+
+        private static AnimationClip Clip(string fbx, string name)
+        {
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>()
+                .FirstOrDefault(c => !c.name.StartsWith("__preview__") && (name == null || c.name == name));
+            if (clip == null) Missing.Add(Path.GetFileNameWithoutExtension(fbx) + "/" + (name ?? "*"));
+            return clip;
+        }
+
+        private static RuntimeAnimatorController BuildController()
+        {
+            AssetDatabase.DeleteAsset(ControllerPath);
+            AnimatorController ac = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            foreach (string p in new[] { FighterView.Params.MoveX, FighterView.Params.MoveZ, FighterView.Params.Speed })
+                ac.AddParameter(p, AnimatorControllerParameterType.Float);
+            foreach (string p in new[] { FighterView.Params.Armed, FighterView.Params.Heavy, FighterView.Params.Crouch, FighterView.Params.Grounded, FighterView.Params.Flying, FighterView.Params.Sprint })
+                ac.AddParameter(p, AnimatorControllerParameterType.Bool);
+            foreach (string p in new[] { FighterView.Params.Shoot, FighterView.Params.Reload, FighterView.Params.Throw, FighterView.Params.Punch, FighterView.Params.Land })
+                ac.AddParameter(p, AnimatorControllerParameterType.Trigger);
+
+            AnimatorStateMachine sm = ac.layers[0].stateMachine;
+            const float walk = 0.55f, run = 1f, crouch = 0.36f, diag = 0.707f;
+
+            BlendTree unarmed = Tree(ac, "Unarmed");
+            Child(unarmed, Clip(Free, "Idle"), 0f, 0f);
+            Child(unarmed, Clip(Free, "Walk"), 0f, walk);
+            Child(unarmed, Clip(Free, "Run"), 0f, run);
+            Child(unarmed, Clip(Strafe, "WalkBack"), 0f, -walk);
+            Child(unarmed, Clip(Strafe, "RunBack"), 0f, -run);
+            Child(unarmed, Clip(Strafe, "WalkRight"), walk, 0f);
+            Child(unarmed, Clip(Strafe, "WalkRight"), -walk, 0f, true);
+            Child(unarmed, Clip(Strafe, "RunRight"), run, 0f);
+            Child(unarmed, Clip(Strafe, "RunRight"), -run, 0f, true);
+            Child(unarmed, Clip(Strafe, "WalkForwardRight"), walk * diag, walk * diag);
+            Child(unarmed, Clip(Strafe, "WalkForwardRight"), -walk * diag, walk * diag, true);
+            Child(unarmed, Clip(Strafe, "RunForwardRight"), run * diag, run * diag);
+            Child(unarmed, Clip(Strafe, "RunForwardRight"), -run * diag, run * diag, true);
+            Child(unarmed, Clip(Strafe, "WalkBackRight"), walk * diag, -walk * diag);
+            Child(unarmed, Clip(Strafe, "WalkBackRight"), -walk * diag, -walk * diag, true);
+            Child(unarmed, Clip(Strafe, "RunBackRight"), run * diag, -run * diag);
+            Child(unarmed, Clip(Strafe, "RunBackRight"), -run * diag, -run * diag, true);
+
+            BlendTree armed = Tree(ac, "Armed");
+            Child(armed, Clip(Shooter, "AimedIdle"), 0f, 0f);
+            Child(armed, Clip(Shooter, "AimedWalk"), 0f, walk);
+            Child(armed, Clip(Shooter, "AimedRunForward/Back"), 0f, run);
+            Child(armed, Clip(Shooter, "AimedWalkBack"), 0f, -walk);
+            Child(armed, Clip(Shooter, "AimedWalkBack"), 0f, -run, false, 1.6f);
+            Child(armed, Clip(Shooter, "AimedWalkLeft"), -walk, 0f);
+            Child(armed, Clip(Shooter, "AimedWalkRight"), walk, 0f);
+            Child(armed, Clip(Shooter, "AimedRunRight/Left"), run, 0f);
+            Child(armed, Clip(Shooter, "AimedRunRight/Left"), -run, 0f, true);
+
+            BlendTree crouched = Tree(ac, "Crouched");
+            Child(crouched, Clip(Shooter, "AimedCrouchIdle"), 0f, 0f);
+            Child(crouched, Clip(Shooter, "AimedCrouchWalk"), 0f, crouch);
+            Child(crouched, Clip(Shooter, "AimedCrouchWalkBack"), 0f, -crouch);
+            Child(crouched, Clip(Shooter, "AimedCrouchWalkLeft"), -crouch, 0f);
+            Child(crouched, Clip(Shooter, "AimedCrouchWalkRight"), crouch, 0f);
+
+            AnimatorState sUnarmed = sm.AddState("Unarmed", new Vector3(300f, 0f));
+            sUnarmed.motion = unarmed;
+            AnimatorState sArmed = sm.AddState("Armed", new Vector3(300f, 120f));
+            sArmed.motion = armed;
+            AnimatorState sCrouch = sm.AddState("Crouch", new Vector3(560f, 60f));
+            sCrouch.motion = crouched;
+            AnimatorState sSprint = sm.AddState("Sprint", new Vector3(40f, 60f));
+            sSprint.motion = Clip(Free, "Sprint");
+            AnimatorState sAir = sm.AddState("Air", new Vector3(300f, -140f));
+            sAir.motion = Clip(Actions, "Falling");
+            AnimatorState sLand = sm.AddState("Land", new Vector3(560f, -140f));
+            sLand.motion = Clip(Actions, "Roll");
+            sm.defaultState = sUnarmed;
+
+            string A = FighterView.Params.Armed, C = FighterView.Params.Crouch, S = FighterView.Params.Sprint,
+                G = FighterView.Params.Grounded, F = FighterView.Params.Flying;
+            Link(sUnarmed, sArmed, 0.15f, (A, true));
+            Link(sArmed, sUnarmed, 0.15f, (A, false));
+            Link(sUnarmed, sCrouch, 0.15f, (C, true));
+            Link(sArmed, sCrouch, 0.15f, (C, true));
+            Link(sCrouch, sArmed, 0.15f, (C, false), (A, true));
+            Link(sCrouch, sUnarmed, 0.15f, (C, false), (A, false));
+            Link(sUnarmed, sSprint, 0.15f, (S, true));
+            Link(sArmed, sSprint, 0.15f, (S, true));
+            Link(sSprint, sArmed, 0.15f, (S, false), (A, true));
+            Link(sSprint, sUnarmed, 0.15f, (S, false), (A, false));
+
+            AnimatorStateTransition toAir = sm.AddAnyStateTransition(sAir);
+            toAir.AddCondition(AnimatorConditionMode.If, 0f, F);
+            toAir.duration = 0.15f;
+            toAir.canTransitionToSelf = false;
+            AnimatorStateTransition fall = sm.AddAnyStateTransition(sAir);
+            fall.AddCondition(AnimatorConditionMode.IfNot, 0f, G);
+            fall.AddCondition(AnimatorConditionMode.IfNot, 0f, F);
+            fall.duration = 0.2f;
+            fall.canTransitionToSelf = false;
+            AnimatorStateTransition land = sAir.AddTransition(sLand);
+            land.AddCondition(AnimatorConditionMode.If, 0f, FighterView.Params.Land);
+            land.duration = 0.05f;
+            AnimatorStateTransition back = sAir.AddTransition(sUnarmed);
+            back.AddCondition(AnimatorConditionMode.If, 0f, G);
+            back.AddCondition(AnimatorConditionMode.IfNot, 0f, F);
+            back.duration = 0.12f;
+            AnimatorStateTransition rolled = sLand.AddTransition(sUnarmed);
+            rolled.hasExitTime = true;
+            rolled.exitTime = 0.85f;
+            rolled.duration = 0.15f;
+
+            // Upper body: shots, reloads, the throw and the punch over whatever the legs do
+            AvatarMask mask = UpperBodyMask();
+            ac.AddLayer("Upper");
+            AnimatorControllerLayer[] layers = ac.layers;
+            layers[1].avatarMask = mask;
+            layers[1].defaultWeight = 1f;
+            layers[1].blendingMode = AnimatorLayerBlendingMode.Override;
+            ac.layers = layers;
+            AnimatorStateMachine up = ac.layers[1].stateMachine;
+            AnimatorState empty = up.AddState("Empty", new Vector3(300f, 0f));
+            up.defaultState = empty;
+            string H = FighterView.Params.Heavy;
+            Action(up, empty, "ShootRifle", Clip(Shots, "Shot_Rifle"), FighterView.Params.Shoot, (H, true), 0.05f);
+            Action(up, empty, "ShootPistol", Clip(Shots, "Shot_Pistol"), FighterView.Params.Shoot, (H, false), 0.05f);
+            Action(up, empty, "ReloadRifle", Clip(Shots, "Reload_Rifle"), FighterView.Params.Reload, (H, true), 0.1f);
+            Action(up, empty, "ReloadPistol", Clip(Shots, "Reload_Pistol"), FighterView.Params.Reload, (H, false), 0.1f);
+            Action(up, empty, "Throw", Clip(Shots, "Grenade_throw"), FighterView.Params.Throw, (null, false), 0.08f);
+            Action(up, empty, "Punch", Clip(Punch, null), FighterView.Params.Punch, (null, false), 0.05f);
+
+            EditorUtility.SetDirty(ac);
+            return ac;
+        }
+
+        private static BlendTree Tree(AnimatorController ac, string name)
+        {
+            BlendTree t = new BlendTree
+            {
+                name = name,
+                blendType = BlendTreeType.FreeformDirectional2D,
+                blendParameter = FighterView.Params.MoveX,
+                blendParameterY = FighterView.Params.MoveZ,
+                useAutomaticThresholds = false,
+                hideFlags = HideFlags.HideInHierarchy
+            };
+            AssetDatabase.AddObjectToAsset(t, ac);
+            return t;
+        }
+
+        private static void Child(BlendTree t, AnimationClip clip, float x, float z, bool mirror = false, float speed = 1f)
+        {
+            if (clip == null) return;
+            t.AddChild(clip, new Vector2(x, z));
+            ChildMotion[] c = t.children;
+            c[c.Length - 1].mirror = mirror;
+            c[c.Length - 1].timeScale = speed;
+            t.children = c;
+        }
+
+        private static void Link(AnimatorState from, AnimatorState to, float duration, params (string param, bool on)[] conditions)
+        {
+            AnimatorStateTransition t = from.AddTransition(to);
+            t.hasExitTime = false;
+            t.duration = duration;
+            foreach ((string param, bool on) in conditions)
+                t.AddCondition(on ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot, 0f, param);
+        }
+
+        private static void Action(AnimatorStateMachine sm, AnimatorState empty, string name, AnimationClip clip, string trigger, (string param, bool on) extra, float fade)
+        {
+            if (clip == null) return;
+            AnimatorState s = sm.AddState(name, new Vector3(560f, 60f * sm.states.Length));
+            s.motion = clip;
+            AnimatorStateTransition t = sm.AddAnyStateTransition(s);
+            t.AddCondition(AnimatorConditionMode.If, 0f, trigger);
+            if (extra.param != null) t.AddCondition(extra.on ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot, 0f, extra.param);
+            t.duration = fade;
+            t.canTransitionToSelf = true;
+            AnimatorStateTransition done = s.AddTransition(empty);
+            done.hasExitTime = true;
+            done.exitTime = 0.9f;
+            done.duration = 0.12f;
+        }
+
+        private static AvatarMask UpperBodyMask()
+        {
+            AssetDatabase.DeleteAsset(MaskPath);
+            AvatarMask m = new AvatarMask();
+            for (AvatarMaskBodyPart p = 0; p < AvatarMaskBodyPart.LastBodyPart; p++) m.SetHumanoidBodyPartActive(p, false);
+            foreach (AvatarMaskBodyPart p in new[]
+                     {
+                         AvatarMaskBodyPart.Body, AvatarMaskBodyPart.Head, AvatarMaskBodyPart.LeftArm, AvatarMaskBodyPart.RightArm,
+                         AvatarMaskBodyPart.LeftFingers, AvatarMaskBodyPart.RightFingers, AvatarMaskBodyPart.LeftHandIK, AvatarMaskBodyPart.RightHandIK
+                     })
+                m.SetHumanoidBodyPartActive(p, true);
+            AssetDatabase.CreateAsset(m, MaskPath);
+            return m;
+        }
+
+        private static Material OutfitMaterial()
+        {
+            string path = GenDir + "/Outfit.mat";
+            Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("CannonCity/ToonLit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetColor("_BaseColor", Color.white);
+            m.SetColor("_Color", Color.white);
+            m.SetFloat("_Toon", 1f);
+            m.SetFloat("_LitAmbient", 0.7f);
+            m.SetFloat("_Rim", 0.3f);
+            m.SetColor("_ShadowTint", new Color(0.82f, 0.78f, 0.92f));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        private static float MeasureHeight(GameObject model)
+        {
+            if (model == null) return 1.8f;
+            GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            go.transform.localScale = Vector3.one;
+            Bounds b = new Bounds(go.transform.position, Vector3.zero);
+            bool any = false;
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+            {
+                if (!any) { b = r.bounds; any = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            Object.DestroyImmediate(go);
+            return any ? b.size.y : 1.8f;
+        }
+
+        /// <summary>
+        /// A Low Poly Guns model measured in its own space: the muzzle end of the longest axis (the thin end), up, the
+        /// length, and a grip about a third of the way from the back, low down (where the right hand holds it).
+        /// </summary>
+        private static FighterKit.GunModel Gun(GunKind kind, string file, float length)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/ThirdParty/Low Poly Guns/Prefabs/Guns/{file}.prefab");
+            if (prefab == null)
+            {
+                Missing.Add("gun " + file);
+                return null;
+            }
+            var pts = new List<Vector3>();
+            Matrix4x4 toRoot = prefab.transform.worldToLocalMatrix;
+            foreach (MeshFilter mf in prefab.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
+                foreach (Vector3 v in mf.sharedMesh.vertices) pts.Add(m.MultiplyPoint3x4(v));
+            }
+            if (pts.Count == 0) return null;
+            Vector3 min = pts[0], max = pts[0];
+            foreach (Vector3 p in pts) { min = Vector3.Min(min, p); max = Vector3.Max(max, p); }
+            Vector3 size = max - min;
+            int axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+            int upAxis = axis == 1 ? 2 : 1;
+            int side = 3 - axis - upAxis;
+            float Section(bool high)
+            {
+                float lo = float.MaxValue, hi = float.MinValue, lo2 = float.MaxValue, hi2 = float.MinValue;
+                float edge = high ? max[axis] - size[axis] * 0.12f : min[axis] + size[axis] * 0.12f;
+                foreach (Vector3 p in pts)
+                {
+                    if (high ? p[axis] < edge : p[axis] > edge) continue;
+                    lo = Mathf.Min(lo, p[upAxis]); hi = Mathf.Max(hi, p[upAxis]);
+                    lo2 = Mathf.Min(lo2, p[side]); hi2 = Mathf.Max(hi2, p[side]);
+                }
+                return (hi - lo) * (hi2 - lo2);
+            }
+            float sign = Section(true) < Section(false) ? 1f : -1f;
+            Vector3 forward = Vector3.zero, up = Vector3.zero;
+            forward[axis] = sign;
+            up[upAxis] = 1f;
+            Vector3 grip = (min + max) * 0.5f;
+            grip[axis] = sign > 0f ? min[axis] + size[axis] * 0.3f : max[axis] - size[axis] * 0.3f;
+            grip[upAxis] = min[upAxis] + size[upAxis] * 0.35f;
+            return new FighterKit.GunModel
+            {
+                kind = kind, prefab = prefab, scale = length / Mathf.Max(0.001f, size[axis]),
+                forward = forward, up = up, length = size[axis], grip = grip
+            };
+        }
+    }
+}

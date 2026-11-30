@@ -1,0 +1,14 @@
+{
+    "name": "CannonCity.Net",
+    "rootNamespace": "CannonCity",
+    "references": ["CannonCity.Core", "CannonCity.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

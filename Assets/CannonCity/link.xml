@@ -1,0 +1,24 @@
+<!--
+  Managed stripping is set to High for download size. Our assemblies are kept whole: the portal SDKs in
+  CannonCity.Portal are called back by name (SendMessage from JavaScript), backend adapters register themselves
+  ([RuntimeInitializeOnLoadMethod]) and save data goes through JsonUtility, all invisible to the linker.
+  Assembly-CSharp holds only the third-party scripts that came with the art (BreakableWindow, ETFX helpers).
+  The physics colliders stay because GameObject.CreatePrimitive always adds one; without the module every primitive
+  logs "Can't add component because class 'BoxCollider' doesn't exist".
+-->
+<linker>
+  <assembly fullname="Assembly-CSharp" preserve="all"/>
+  <assembly fullname="CannonCity.Core" preserve="all"/>
+  <assembly fullname="CannonCity.Sim" preserve="all"/>
+  <assembly fullname="CannonCity.Net" preserve="all"/>
+  <assembly fullname="CannonCity.Net.Local" preserve="all"/>
+  <assembly fullname="CannonCity.Portal" preserve="all"/>
+  <assembly fullname="CannonCity.Game" preserve="all"/>
+  <assembly fullname="CannonCity.UI" preserve="all"/>
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.BoxCollider" preserve="all"/>
+    <type fullname="UnityEngine.SphereCollider" preserve="all"/>
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+    <type fullname="UnityEngine.MeshCollider" preserve="all"/>
+  </assembly>
+</linker>

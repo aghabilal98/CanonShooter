@@ -1,6 +1,6 @@
 // Jet Rush Royale: Textureless procedural particle, contrail, and shield shader.
 // Adapted from FoxGamePuzzle's Fox/Soft with dual URP + Built-in SubShader support.
-Shader "RicochetRush/SoftParticle"
+Shader "CannonCity/SoftParticle"
 {
     Properties
     {

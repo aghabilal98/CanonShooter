@@ -1,0 +1,51 @@
+"""Download size of each portal build against the GDD size budget (M0 gate: an empty build near 8 MB).
+
+Brotli builds (CrazyGames, YouTube) are measured as they are on disk. The Poki build is uploaded uncompressed (Poki
+compresses it on their CDN), so "download" for it is only an estimate made here by gzipping each file (level 9): an
+upper bound for what players download. Nothing in the build itself is compressed.
+
+Usage: python Tools/build_sizes.py [Builds]
+"""
+import gzip
+import os
+import sys
+
+BUDGET_MB = {"Poki": 20.0, "YouTube": 15 * 1.048576, "CrazyGames": 20.0}  # GDD: Poki 20 MB at most (owner ceiling 25); YouTube 15 MiB
+COMPRESSED = (".br", ".gz", ".unityweb")
+
+
+def mb(n):
+    return n / 1_000_000
+
+
+def measure(folder):
+    raw = packed = 0
+    for root, _, files in os.walk(folder):
+        for name in files:
+            path = os.path.join(root, name)
+            size = os.path.getsize(path)
+            raw += size
+            if name.endswith(COMPRESSED):
+                packed += size
+            else:
+                with open(path, "rb") as f:
+                    packed += len(gzip.compress(f.read(), 9))
+    return raw, packed
+
+
+def main():
+    builds = sys.argv[1] if len(sys.argv) > 1 else "Builds"
+    print(f"{'build':<18}{'on disk':>10}{'download':>10}{'budget':>9}   (Poki download = gzip estimate)")
+    for entry in sorted(os.listdir(builds)):
+        folder = os.path.join(builds, entry)
+        if not os.path.isdir(folder):
+            continue
+        raw, packed = measure(folder)
+        portal = entry.replace("WebGL_", "")
+        budget = BUDGET_MB.get(portal)
+        verdict = "" if budget is None else f"{budget:>7.1f}  {'OK' if mb(packed) <= budget else 'OVER'}"
+        print(f"{entry:<18}{mb(raw):>8.2f}MB{mb(packed):>8.2f}MB  {verdict}")
+
+
+if __name__ == "__main__":
+    main()

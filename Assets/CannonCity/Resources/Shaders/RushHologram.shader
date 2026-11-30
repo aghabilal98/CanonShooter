@@ -1,7 +1,7 @@
 // Ricochet Rush: an energy-field hologram for the boss's shield. Additive, double sided, no lighting: a bright
 // fresnel rim, a hex grid, thin scan lines rising up it, a wide band sweeping over it, a gentle pulse, and a flash
 // the game drives when something hits it. HDR colour so URP Bloom makes it glow.
-Shader "RicochetRush/Hologram"
+Shader "CannonCity/Hologram"
 {
     Properties
     {
