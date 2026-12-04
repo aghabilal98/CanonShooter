@@ -17,7 +17,11 @@ namespace CannonCity
         Sight = 4,
         /// <summary>Its top can be stood on (roofs, crates, containers).</summary>
         Walkable = 8,
-        Solid = Move | Shots | Sight | Walkable
+        Solid = Move | Shots | Sight | Walkable,
+        /// <summary>One of the layout's buildings (the cutaway treats them apart, <see cref="CameraCut"/>).</summary>
+        Building = 16,
+        /// <summary>Not drawn (the edge walls): it stops bots' eyes but not the camera's.</summary>
+        Unseen = 32
     }
 
     /// <summary>An axis-aligned box in the map. The whole of Map 1's collision is made of these.</summary>
@@ -49,6 +53,23 @@ namespace CannonCity
     }
 
     /// <summary>
+    /// A ladder up a wall to a flat roof (GDD: low buildings with ladders up to flat roofs, sniper perches): where a
+    /// climber stands at its foot, the wall's side from them (as <see cref="FighterMotion.wall"/>) and the roof's height.
+    /// </summary>
+    public struct Ladder
+    {
+        public Vector3 foot;
+        public byte side;
+        public float top;
+        /// <summary>Where the pull-up over the top ends on the roof (and where getting on from the roof starts).</summary>
+        public Vector3 roof;
+        /// <summary>The roof it leads to (x, z), for bots going up to something on it.</summary>
+        public Vector2 roofMin, roofMax;
+
+        public bool OnRoof(Vector3 p) => p.x >= roofMin.x && p.x <= roofMax.x && p.z >= roofMin.y && p.z <= roofMax.y && Mathf.Abs(p.y - top) < 0.6f;
+    }
+
+    /// <summary>
     /// The simulation's own collision world: boxes in a uniform grid, with the few queries the rules need (walls for
     /// a fighter's cylinder, ground height, rays for bullets and sight). Kept apart from Unity's physics so the rules
     /// run the same headless on a server, a predicting client gets the same answers as the authority, and nothing
@@ -67,6 +88,32 @@ namespace CannonCity
 
         public int Count => _solids.Count;
         public Solid this[int i] => _solids[i];
+        /// <summary>The roof ladders (MapLayout puts them up); not solids: the motor climbs them (FighterMotor).</summary>
+        public readonly List<Ladder> ladders = new List<Ladder>();
+
+        /// <summary>The ladder whose foot is within <paramref name="reach"/> of <paramref name="feet"/> (flat) with the feet below its top, or -1.</summary>
+        public int LadderAt(Vector3 feet, float reach)
+        {
+            for (int i = 0; i < ladders.Count; i++)
+            {
+                Ladder l = ladders[i];
+                float dx = feet.x - l.foot.x, dz = feet.z - l.foot.z;
+                if (dx * dx + dz * dz < reach * reach && feet.y > l.foot.y - 0.5f && feet.y < l.top - 2.5f) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>The ladder whose top is within <paramref name="reach"/> of <paramref name="feet"/> (flat) standing on its roof, or -1.</summary>
+        public int LadderTopAt(Vector3 feet, float reach)
+        {
+            for (int i = 0; i < ladders.Count; i++)
+            {
+                Ladder l = ladders[i];
+                float dx = feet.x - l.roof.x, dz = feet.z - l.roof.z;
+                if (dx * dx + dz * dz < reach * reach && Mathf.Abs(feet.y - l.top) < 0.35f) return i;
+            }
+            return -1;
+        }
         public float MinX => _originX;
         public float MinZ => _originZ;
         public float MaxX => _originX + _cols * Cell;
@@ -224,8 +271,63 @@ namespace CannonCity
             return false;
         }
 
-        /// <summary>The first solid with any of <paramref name="mask"/> along a ray, within <paramref name="maxDistance"/>.</summary>
-        public bool Raycast(Vector3 origin, Vector3 direction, float maxDistance, SolidFlags mask, out RayHit hit)
+        /// <summary>
+        /// The nearest solid that blocks movement on one side of a fighter (<paramref name="wall"/> 1 +x, 2 -x, 3 +z,
+        /// 4 -z, see <see cref="FighterMotion.WallDir"/>), whose face is within <paramref name="reach"/> of the body
+        /// and spans the height band y0..y1 beside the feet; its index, or -1.
+        /// </summary>
+        public int WallBeside(Vector3 feet, byte wall, float radius, float reach, float y0, float y1)
+        {
+            float far = radius + reach;
+            Query(feet.x - far, feet.z - far, feet.x + far, feet.z + far, _scratch);
+            int best = -1;
+            float bestGap = float.MaxValue;
+            for (int i = 0; i < _scratch.Count; i++)
+            {
+                Solid s = _solids[_scratch[i]];
+                if ((s.flags & SolidFlags.Move) == 0 || s.max.y <= y0 || s.min.y >= y1) continue;
+                bool alongZ = wall <= 2;
+                float side = alongZ ? feet.z : feet.x;
+                if (side < (alongZ ? s.min.z : s.min.x) - 0.05f || side > (alongZ ? s.max.z : s.max.x) + 0.05f) continue;
+                float gap;
+                switch (wall)
+                {
+                    case 1: gap = s.min.x - feet.x; break;
+                    case 2: gap = feet.x - s.max.x; break;
+                    case 3: gap = s.min.z - feet.z; break;
+                    case 4: gap = feet.z - s.max.z; break;
+                    default: return -1;
+                }
+                if (gap < radius - 0.15f || gap > far || gap >= bestGap) continue;
+                bestGap = gap;
+                best = _scratch[i];
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// The highest top of anything with <paramref name="mask"/> over a square (0 when open). Walkable finds what
+        /// can be seen (buildings, props, canopies) and leaves out the invisible edge walls and pier rails.
+        /// </summary>
+        public float MaxTop(float x, float z, float halfSize, SolidFlags mask = SolidFlags.Walkable)
+        {
+            float best = 0f;
+            Query(x - halfSize, z - halfSize, x + halfSize, z + halfSize, _scratch);
+            for (int i = 0; i < _scratch.Count; i++)
+            {
+                Solid s = _solids[_scratch[i]];
+                if ((s.flags & mask) == 0 || s.max.y <= best) continue;
+                if (x + halfSize < s.min.x || x - halfSize > s.max.x || z + halfSize < s.min.z || z - halfSize > s.max.z) continue;
+                best = s.max.y;
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// The first solid with any of <paramref name="mask"/> along a ray, within <paramref name="maxDistance"/>;
+        /// solids with any of <paramref name="exclude"/> are passed through.
+        /// </summary>
+        public bool Raycast(Vector3 origin, Vector3 direction, float maxDistance, SolidFlags mask, out RayHit hit, SolidFlags exclude = SolidFlags.None)
         {
             hit = default;
             hit.distance = maxDistance;
@@ -258,7 +360,7 @@ namespace CannonCity
                             if (_stamp[si] == stamp) continue;
                             _stamp[si] = stamp;
                             Solid s = _solids[si];
-                            if ((s.flags & mask) == 0) continue;
+                            if ((s.flags & mask) == 0 || (s.flags & exclude) != 0) continue;
                             if (RayBox(origin, dir, s.min, s.max, out float t, out Vector3 n) && t < hit.distance)
                             {
                                 hit.distance = t;

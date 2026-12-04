@@ -43,7 +43,11 @@ namespace CannonCity
         Throw = 1 << 7,
         Heal = 1 << 8,
         /// <summary>In flight: land sooner and steeper.</summary>
-        Dive = 1 << 9
+        Dive = 1 << 9,
+        /// <summary>Two bits for an emote (1..3, <see cref="FighterInput.Emote"/>), sent for one tick like Throw.</summary>
+        EmoteLow = 1 << 10,
+        EmoteHigh = 1 << 11,
+        Emote = EmoteLow | EmoteHigh
     }
 
     /// <summary>
@@ -71,6 +75,10 @@ namespace CannonCity
         public Vector3 AimDirection => YawToDirection(Yaw);
         public Vector3 Target => new Vector3(targetX * 0.1f, 0f, targetZ * 0.1f);
         public bool Has(InputButtons b) => (buttons & b) != 0;
+        /// <summary>The emote asked for this tick (1..3; 0 none).</summary>
+        public int Emote => ((int)buttons >> 10) & 3;
+
+        public void SetEmote(int n) => buttons = (buttons & ~InputButtons.Emote) | (InputButtons)((Mathf.Clamp(n, 0, 3) & 3) << 10);
 
         public void SetMove(Vector2 move)
         {
@@ -97,7 +105,7 @@ namespace CannonCity
     }
 
     [Flags]
-    public enum MotionFlags : byte
+    public enum MotionFlags : ushort
     {
         None = 0,
         Grounded = 1,
@@ -106,7 +114,23 @@ namespace CannonCity
         JumpHeld = 4,
         /// <summary>Thrown by a blast: no control until landing.</summary>
         Flung = 8,
-        Sprinting = 16
+        Sprinting = 16,
+        /// <summary>Running along a wall beside them (<see cref="FighterMotion.wall"/>).</summary>
+        WallRun = 32,
+        /// <summary>Running up the wall in front of them.</summary>
+        WallClimb = 64,
+        /// <summary>Hanging from a ledge by the hands.</summary>
+        Hanging = 128,
+        /// <summary>Pulling up from a hang onto the ledge.</summary>
+        Climbing = 256,
+        /// <summary>A wall run or wall climb was used since the feet last touched the ground.</summary>
+        ParkourUsed = 512,
+        /// <summary>On a roof ladder (<see cref="FighterMotion.wall"/> its wall, <see cref="FighterMotion.ledge"/> the roof).</summary>
+        Ladder = 1024,
+        /// <summary>Getting onto a roof ladder from its roof: turned to the wall, stepping back over the edge onto the rungs.</summary>
+        LadderTop = 2048,
+        /// <summary>Any parkour state where the motor, not the stick, moves the fighter.</summary>
+        OnWall = WallRun | WallClimb | Hanging | Climbing | Ladder | LadderTop
     }
 
     /// <summary>The part of a fighter that moves: what the client predicts for its own fighter (FighterMotor).</summary>
@@ -116,8 +140,31 @@ namespace CannonCity
         public Vector3 position;
         public Vector3 velocity;
         public MotionFlags flags;
+        /// <summary>The wall a parkour state is on: 0 none, 1 +x, 2 -x, 3 +z, 4 -z (the direction from the fighter into it).</summary>
+        public byte wall;
+        /// <summary>Seconds in the current parkour state (wall run, wall climb, hang, climb).</summary>
+        public float timer;
+        /// <summary>Height of the ledge top while hanging or climbing.</summary>
+        public float ledge;
+        /// <summary>Seconds before a ledge can be grabbed again (after letting go).</summary>
+        public float cooldown;
 
         public bool Has(MotionFlags f) => (flags & f) != 0;
+
+        /// <summary>The direction into <see cref="wall"/> (zero when there is none).</summary>
+        public Vector3 WallDirection => WallDir(wall);
+
+        public static Vector3 WallDir(byte w)
+        {
+            switch (w)
+            {
+                case 1: return Vector3.right;
+                case 2: return Vector3.left;
+                case 3: return Vector3.forward;
+                case 4: return Vector3.back;
+                default: return Vector3.zero;
+            }
+        }
 
         public void Set(MotionFlags f, bool on)
         {
@@ -218,7 +265,10 @@ namespace CannonCity
 
     public enum SimEventKind : byte
     {
-        /// <summary>a shooter, pos muzzle, pos2 where it ended, item gun, flags 1 = hit a fighter.</summary>
+        /// <summary>
+        /// a shooter, pos muzzle, pos2 where it ended (a flying bullet: the wall it will stop at), item gun, flags 1 = an
+        /// instant hit on a fighter, 2 = a flying bullet, value its speed in dm/s (its fighter hit comes later as a Hit).
+        /// </summary>
         Shot,
         /// <summary>a attacker, b victim, value damage, pos where, flags 1 head shot, 2 armour took it, 4 blast, 8 zone.</summary>
         Hit,
@@ -230,7 +280,7 @@ namespace CannonCity
         PickupAdded,
         /// <summary>a pickup, b the fighter who took it (None when it just went).</summary>
         PickupRemoved,
-        /// <summary>a fighter, pos from, pos2 aim point, value flight time in ticks.</summary>
+        /// <summary>a fighter, pos from, pos2 aim point, value flight time in ticks, item the cannon.</summary>
         Launched,
         /// <summary>a fighter, pos.</summary>
         Landed,
@@ -247,7 +297,11 @@ namespace CannonCity
         /// <summary>value the zone phase that starts closing (1..5).</summary>
         ZoneClosing,
         /// <summary>a the winner (None if nobody is left).</summary>
-        MatchOver
+        MatchOver,
+        /// <summary>Brawl: a fighter back in their cannon after a knockout.</summary>
+        Respawned,
+        /// <summary>a fighter climbed into a cannon from the deck, item the cannon, pos the cannon.</summary>
+        Boarded
     }
 
     /// <summary>Something that happened in a tick, for effects, sounds and the kill feed. Plain data (GDD rule).</summary>

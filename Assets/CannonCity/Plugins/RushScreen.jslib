@@ -31,7 +31,7 @@ mergeInto(LibraryManager.library, {
     return 0;
   },
 
-  // Asks the browser for portrait (phones) or landscape (tablets). Browsers only grant an orientation lock in
+  // Asks the browser for portrait or landscape (CannonSettings.phoneOrientation). Browsers only grant an orientation lock in
   // fullscreen (and iOS never), so this retries on every tap and whenever fullscreen changes; the game lays itself
   // out for whichever way the screen actually is when the lock never sticks.
   RushJS_PreferOrientation: function (portrait) {

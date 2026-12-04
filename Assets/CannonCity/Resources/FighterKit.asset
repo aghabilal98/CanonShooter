@@ -16,6 +16,8 @@ MonoBehaviour:
   scale: 1.2352576
   animator: {fileID: 9100000, guid: cb869cb951a00934199b586d4894dfb7, type: 2}
   outfitMaterial: {fileID: 2100000, guid: 04411fa49cab435448302da0bb19566f, type: 2}
+  kadeoModel: {fileID: 7092237434407703619, guid: 0ae739efa8db492408f263a00e23293e, type: 3}
+  kadeoScale: 1.0319434
   guns:
   - kind: 1
     prefab: {fileID: 1000013071845780, guid: 98b1dea52b6744440845b618ac9d9030, type: 3}

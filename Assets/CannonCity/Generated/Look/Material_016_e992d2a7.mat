@@ -31,20 +31,35 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _RegionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _AlphaClip: 0
+    - _Cutoff: 0.5
     - _LitAmbient: 0.8
     - _NightGlow: 0
+    - _RegionMix: 0
+    - _Regions: 0
     - _Rim: 0.12
+    - _SeeThrough: 0
     - _SpecIntensity: 0.05
     - _SpecPower: 28
     - _Toon: 1
     - _ToonEdge: 0.03
+    - _VertexAO: 0
     - _Wrap: 0.5
     m_Colors:
     - _BaseColor: {r: 0.35000002, g: 0.66, b: 0.935, a: 1}
     - _Color: {r: 0.35000002, g: 0.66, b: 0.935, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _RegionHair: {r: 1, g: 1, b: 1, a: 1}
+    - _RegionPants: {r: 1, g: 1, b: 1, a: 1}
+    - _RegionRef: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+    - _RegionSkin: {r: 1, g: 1, b: 1, a: 1}
+    - _RegionTop: {r: 1, g: 1, b: 1, a: 1}
     - _ShadowTint: {r: 0.84, g: 0.82, b: 0.94, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

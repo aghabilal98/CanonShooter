@@ -3,6 +3,8 @@
 Poki takes the uncompressed build (compression Disabled in Player Settings; Poki's CDN compresses it).
 Usage: python Tools/zip_build.py [build_dir] [out.zip]
        defaults: Builds/WebGL_Poki -> Builds/CannonCity_Poki_<yyyymmdd-hhmm>.zip
+       another Poki folder keeps its suffix in the name, e.g. the third-person camera's build:
+       Builds/WebGL_Poki_ThirdPerson -> Builds/CannonCity_Poki_ThirdPerson_<yyyymmdd-hhmm>.zip
 """
 import datetime
 import os
@@ -15,7 +17,10 @@ COMPRESSED = (".br", ".gz", ".unityweb")
 def main():
     build = sys.argv[1] if len(sys.argv) > 1 else "Builds/WebGL_Poki"
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
-    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(build) or ".", f"CannonCity_Poki_{stamp}.zip")
+    # WebGL_Poki -> CannonCity_Poki_<stamp>; WebGL_Poki_ThirdPerson -> CannonCity_Poki_ThirdPerson_<stamp>
+    folder = os.path.basename(os.path.normpath(build))
+    name = folder[len("WebGL_"):] if folder.startswith("WebGL_Poki_") else "Poki"
+    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.normpath(build)) or ".", f"CannonCity_{name}_{stamp}.zip")
     if not os.path.isfile(os.path.join(build, "index.html")):
         sys.exit(f"{build} has no index.html")
     packed = [f for _, _, fs in os.walk(build) for f in fs if f.endswith(COMPRESSED)]

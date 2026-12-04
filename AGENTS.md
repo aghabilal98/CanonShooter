@@ -1,0 +1,937 @@
+# Cannon City — project notes
+
+Read this first. It records what the game is, what was decided, what this project took from Ricochet Rush and the
+kung fu project, and what each milestone chat has to do. Last updated 2026-12-02 (session 10).
+
+## What this is
+
+A cartoon **multiplayer battle royale** for the web (Poki first, then other portals and Playgama; Steam later with
+better characters and buildings). 16 fighters are fired out of cannons over a toy city, land within 5–10 s, loot guns,
+throwables and cars, and the last one standing wins a 6–8 minute match. A high three-quarter camera, portrait on
+phones.
+
+- **Design document (GDD v0.1):** Codex Doc "Cannon City — Game Design (v0.1)",
+  https://claude.ai/artifact/XP6Z4yFAAbjGjvuQuuH5y5 . Read it with the docs tools, never by web fetch. A PDF copy is
+  `Docs/CannonCity_GDD_v0.1.pdf`. **The owner cannot open claude.ai docs in the app's browser** (and has no Chrome
+  here), so after changing the doc, export it again (docs `export`, pdf, `pictures: "fit"`), decode it over the PDF
+  and send it with SendUserFile `display: "render"`. Keep the doc, the PDF and these notes in step. **Session 7: the
+  docs tools and the Artifact tool were refused this link (not found, or not shared with the account Codex
+  uses), so the doc is behind sessions 5–7**; the owner shares it (edit access) or says to rebuild it as a new doc.
+- **Status (2026-12-01):** **M0 done** (session 2). **M1 playable** (session 3, below; sessions 4–5 turned it into a timed brawl after the owner's playtests): the offline slice is in
+  code and runs in a Poki WebGL build (home, cannon deck, cannon aim, flight, landing, loot, four guns, grenades,
+  zone, knockouts, 15 bots, results), every input going through the Local backend's net session. The M1 gate (fun
+  against bots, 30 fps on a mid-range phone in portrait) still needs the owner's playtest; see "Next". Session 4
+  answered the owner's first playtest (controls, camera, arcs, crosshair, look, frame rate; see its log). Session 6
+  added fair sight, four on-foot camera modes, a new crosshair, off-screen arrows, livelier cannons and the jitter
+  fix (see its log). Session 7 kept the crosshair up on foot, faded the minimap over fighters, put both hands on
+  the gun, made ground items bigger, added shot markers and bots that choose whom to hunt by ear, and brought in
+  art modelled in Blender (cannon, parachute, cartoon effects, city props) with baked AO and a warmer sun (see its
+  log). Session 8 made the isometric camera the only one, turned the deck into walking to a cannon and climbing in
+  (predicted, no more jitter), made the cannon hold-aim-release with a framed view and a readable path, eased bots
+  in at the start of a match, cut bot damage to players (rising over the match) and raised health to 150 (see its
+  log). Session 9 sent bots to the players from 30 s on, raised the lobby to 24, forced landscape on touch
+  devices and gave every player and bot the same view (see its log). Session 10 fixed the pixelated far view on
+  the web (a quality ladder that keeps anti-aliasing and can climb back, PC-level soft shadows, mipmapped atlas,
+  sub-pixel detail fades, haze past the focus) and made Kadeo the fighter, recoloured per fighter, behind
+  `fighterBody` (see its log). Session 11 fixed the pennants flying round the city, cut large buildings in front of
+  the camera down to stubs, stopped bots shooting players from where the player's camera can't see them, made bots
+  weaker against players, gave the pickups Blender models and stopped fighters walking on air above the roofs
+  (kit buildings fitted by their main roof; see its log). Nothing since the commit `8825c6b` is
+  committed (the owner says when).
+- **Way of working (owner):** each milestone runs in its own chat to save tokens. Update the status, the session log
+  and the "next" list here at the end of every chat.
+
+## Decisions (owner, 2026-11-27)
+
+| Question | Decision |
+| --- | --- |
+| Name | Cannon City (check portals for name clashes before launch) |
+| Multiplayer | From the start, **modular**: one game build that links to several backends (Local/offline first, Poki's free peer-to-peer library for M2, Playgama's multiplayer later — Playgama will give access, dedicated servers for Steam) |
+| Platforms | Web first, Poki the priority; Steam later |
+| Lobby size | 16 for now, a value in the settings ScriptableObject so it can grow |
+| Bots | Player-style names, presented and counted as players (keep a `labelBots` setting as a fallback if a portal requires it) |
+| Camera | A high three-quarter view from above and behind (about 55°, fixed heading on the street grid), as in the owner's reference screenshot of 2026-11-27, which replaced third person; buildings in the way fade. Portrait on phones, landscape forced only if portrait does not perform |
+| Touch aim | Aim help on by default; in portrait, auto-aim at the closest enemy inside a set range |
+| Arrival | Fired from a cannon, landing within 5–10 s |
+| Map 1 | Fights outdoors only (streets, plazas, roofs); buildings improved later |
+| Theme | Cars to get into and crash, bazookas, explosions are core; cartoon, **no blood** |
+| Art | Ricochet Rush's city and characters (Pocket Sniper art); animations from the kung fu project (UFE) and Mixamo |
+| Project | This folder, its own git repo (branch `main`, no remote yet; the owner creates it) |
+| Ricochet Rush | Its schedule is discussed later |
+
+After the first playtest (owner, 2026-11-30):
+
+| Question | Decision |
+| --- | --- |
+| Camera distance | **Close whenever the player controls the fighter** (on foot and in flight); a far view only while sitting in the cannon. Flight gets a chase camera; modes are settings (`cannonCamera`, `flightCamera`) so others can be tried |
+| Facing | Invector free movement: the fighter turns to face where they run and faces the aim only while shooting, aiming or throwing (`facing`, `turnSpeed`, `aimHoldSeconds`); twin-stick stays one switch away |
+| Movement | "Invector mechanics": parkour on top of the run and jump — a short wall run, a run up a wall, ledge hang with shimmy, pull-up (the Invector controller itself is single-player Rigidbody code and cannot be predicted over the network, so its mechanics are rebuilt in `FighterMotor`) |
+| Cannon arcs | Never through a building |
+| Aiming | A crosshair and an aim line; the enemy under the aim is outlined red with a ring and their health bar |
+| Look | Futuristic or cartoon, made with shaders; lighting adjusted (nothing can be baked: the city is generated at run time) |
+| Inspiration | Level ideas may come from big shooters (e.g. Call of Duty's lanes, cover rhythm, sightline breakers), **never copied**: layouts, art and names stay original |
+
+After the second playtest (owner, 2026-12-01): "this is not how a brawl game should be"; inspiration Super Mario
+battle royale and Super Smash Bros.
+
+| Question | Decision |
+| --- | --- |
+| Match | **A timed brawl** (`matchMode` Brawl, `brawlSeconds` 240): a knocked-out fighter is back in their cannon after `respawnSeconds`, aims (or it fires by itself after `respawnAimSeconds`) and flies back in faster; most knockouts when the clock runs out wins (ties: fewer times knocked out, then damage); the end card shows your total knockouts and the top five. No gas in a brawl. The battle royale stays one setting away |
+| Bullets | Visible and dodgeable (`bulletSpeed` per gun, 50 to 85 m/s), with knockback (`knockback` per gun; one tick's hits past `flingKnockback` launch the target, Smash style) |
+| Feel | Camera shake on hits and blasts, a kick on your own shots, a zoom punch on a knockout, damage numbers, hit-stop and squash, KA-POW pops |
+| Fighters | Drawn bigger than life (`fighterScale` 1.3) with a dark ink outline; the hit radius is 0.5 m |
+| Animation | Aiming while running: legs keep to the run, torso and head turn to the aim with the Animator's built-in humanoid IK (`FighterIK`); this does what the Animation Rigging package would, without adding it |
+| City | Dressed with the art packs already in the project (Polygon Mini City, the towers pack); higher-detail art would need new assets (the owner decides) |
+
+Session 6 (owner, 2026-12-01): "how come a bot is able to fire at us when he is not in our view?"; livelier cannons at
+the start; no jitter while moving; a better crosshair; 2–3 camera modes to test.
+
+| Question | Decision |
+| --- | --- |
+| Fair sight | **Nobody is shot by someone they cannot see**: each player's game reports what its screen shows round their fighter (`NetMsg.View`); a bot shoots, throws at or locks on to a player only from inside that outline (`fairSight`), and walks in first when it is outside. Bots see each other within a screen's worth (`botView`). Touch auto-aim only locks on to fighters on screen. Shots fly `bulletReach` × range (1.6, was 2.5) |
+| Camera modes | Four on-foot cameras in `cameraRigs` (CLOSE, BRAWL, TOP DOWN, ISOMETRIC), **V** or the CAM button cycles them in a match, the choice is kept, `?cam=` picks one. The default is now **BRAWL** (Codex's call: with fair sight the close camera's 6 m view would mean point-blank fights); the owner picks after testing |
+
+Session 7 (owner, 2026-12-01): nine requests and a reference picture (a warm, golden cartoon New York street with
+brick walk-ups, rooftop water towers, fire escapes, striped awnings, power lines, solar panels).
+
+| Question | Decision |
+| --- | --- |
+| Crosshair | Up the whole time on foot, running and sprinting too (dimmer and wider when the gun is not up) |
+| "Hide the map" | Means the **minimap**: it fades nearly away (with the camera switch under it) while a fighter or the crosshair is under it on screen. Buildings were not to be faded |
+| Guns in hand | Both hands on the gun through humanoid IK (`FighterView.HoldGun`, called from `FighterIK`), no Animation Rigging package |
+| Ground items | Drawn `pickupScale` 1.8×, guns on their side |
+| Shot markers | Every enemy who fires is marked with their distance; red/orange/yellow bands (`shotMarkerBands` 10, 22 m) up to `shotMarkerRange` 45 m |
+| Bots and gunfire | Each bot weighs every fighter it hears and picks whom to hunt, players and bots alike (`BotBrain.Hear`) |
+| Blender | Blender MCP models the game's own props (cannon, parachute, effect meshes, city props); FBX in `Resources/Props`, painted in game by colour role |
+| Lighting | Nothing baked as lightmaps (the city is built at run time and props are placed at any angle): **ambient occlusion baked into the props' vertex colours in Blender**, sun, shadows, cel shading and bloom live in Unity (owner chose this, 2026-12-01) |
+| Loading in pieces | Owner's proposal: keep the environment high quality and stream it in pieces. Codex's view: yes, with Addressables (see "Next"); not started |
+
+Session 8 (owner, 2026-12-02): eight requests after a playtest of the deck, the cannon and the first fights.
+
+| Question | Decision |
+| --- | --- |
+| Camera | **ISOMETRIC is the on-foot camera for now; the other modes are hidden** (`cameraSwitch` off: no V key, no CAM button, the saved choice ignored; `?cam=` still works for testing) |
+| Cannon aim | **Hold, aim, release**: press and hold (mouse, finger or Space), drag to draw the flight, let go to fire. A tap (shorter than `cannonMinHold` 0.3 s and under `cannonTapPixels`) does not fire and the HUD says how |
+| Aim path | Must read and give a sense of aim: a new framed cannon camera (`CannonCameraMode.Framed`, high behind the shot and 24° to the side, pulled back until the cannon, the whole arc and the ring are on screen), the arc as a ribbon with a dark edge drawn out from the barrel when the hold starts, balls flowing along it, its shadow draped over the roofs, a landing disc as wide as a flight can steer, a bullseye, a beam, the place name and the distance |
+| Deck | **Fighters walk to a cannon and climb into that cannon** (Use/E or the ENTER button within `boardRange` 2.6 m, or walking into it within `boardByWalking` 1.9 m). The deck ends as soon as every player is in a cannon (offline: the moment you climb in), at most `offlineLobbySeconds` 25; whoever is still on the deck is put into a free cannon. Players start in the middle of the row. Bots linger 1–5 s, then walk to their cannon and climb in |
+| Deck jitter | The own fighter is now predicted on the deck like on foot (it was drawn 100 ms behind from snapshots) |
+| Weak bots early | Over the first `botWarmupSeconds` 75 s after the launch bots aim 2.4× worse at players, react 0.8 s slower, count players 2× further away when choosing whom to fight, and prefer bot fights when they hear shots; a player who just landed is left alone for `botLandingGrace` 5 s; landing protection 2.5 s (was 1). A player's first `easyMatches` 5 matches get mostly Rookies (was 3) |
+| Bot damage | Bots deal players `botDamageToPlayers` 0.4× their damage at the launch, rising to 0.75× over `botDamageRampSeconds` 250 s. Bot against bot is unchanged |
+| Health | `maxHealth` 150 (was 100); bandages 22 up to 112 (were 15 up to 75); bot flee/heal and the low-health flash scale with it |
+
+Session 9 (owner, 2026-12-02): the city felt empty; phones landscape for now; the same view for everyone.
+
+| Question | Decision |
+| --- | --- |
+| Bots and players | **Bots come to the players**: from `botSeekAfter` 30 s after the launch, the `botSeekers` 2 bots nearest each player (armed, over 40% health, not fighting a bot in sight, within `botSeekRange` 90 m) walk to them, picked again every second; the landing grace and the ease-in still hold. This replaces the GDD's "bots never hunt the player first" |
+| Lobby | `lobbySize` **24** (was 16). Map 1 has 24 cannons, so 24 at most (`MatchHost` clamps it) |
+| Phones | **Landscape on every touch device for now** (`phoneOrientation` Landscape): the browser is asked to lock it (it allows that only in fullscreen, iOS never) and a TURN YOUR PHONE card covers the game while the device is upright. YouTube Playables (no lock allowed) still play upright |
+| Milestone order | **M2 (online over Poki's peer-to-peer library) moves after M3 and M4**: gameplay first (owner: "take this milestone after the gameplay is mostly done"). After M1's gate come M3 (content: guns, throwables, cars, destruction) and M4 (meta, polish), then M2 |
+| Kadeo | Try Fun-Factory's Kadeo as the fighter (owner, 2026-12-02), with his own colours per fighter |
+| Same view | **Every player and bot has the same screen**: `CannonSettings.StandardView`, the default on-foot camera (isometric) at rest on a `viewAspect` 16:9 screen, inset by `viewMargin`. A bot shoots or throws only when each fighter is on the other's standard screen (and inside what a player's game reports). The bots' 15 × 11 m box (`botView`) and `defaultPlayerView` are gone. The on-foot camera fits the standard view whole on any landscape screen: a narrower one (4:3 tablet) gets a wider lens, a wider one (a 19.5:9 phone) shows a little more at the sides, which fair sight ignores |
+
+Session 10 (owner, 2026-12-02): "the far view is shown too much pixelated in web, how to cover it? ... maybe limit
+view area? add fog etc?"; "yes try kadeo".
+
+| Question | Decision |
+| --- | --- |
+| Pixelated far view | **Fix the causes; fog and a smaller view only hide them** (Codex's answer). The main cause was the frame-rate ladder (`RushPerformance`): under 48 fps for 2 s it stepped down and never back up, ending at render scale 0.65 with no anti-aliasing and no shadows. Now every rung keeps anti-aliasing (MSAA, then FXAA), the scale never goes under `minRenderScale` (0.85 desktop, 0.8 phones), and the ladder climbs back when the frame rate recovers (`adaptiveFps` 48/57; a rung that failed waits 60 s, doubling). Desktop web switches to the "PC" quality level (the WebGL default "Mobile" pipeline asset has no soft shadows) with `msaa` 4 and a `shadowMapSize` 4096 map (phones 2048, hard). Also: mipmaps on the Mini City atlas, the city shader fades patterns under `detailFadePixels` 3, the ink outline at least `outlineMinPixels` 1, small dressing culled past `detailCullDistance` 170 m, near clip `nearClipShare` 0.1 of the camera's distance |
+| Fog | The haze reaches everything (`hazeEverything`, Unity linear fog matched to the city shader's) but starts at least `hazeBeyondFocus` 60 m past what the camera looks at, so the cannon view keeps its contrast and only the far edge fades (from 90 m it washed out the whole city there) |
+| Kadeo | **Kadeo is the fighter** (`fighterBody` Kadeo; `?body=fat` brings the fat guy back on a web build). One skinned mesh (outfit, face, outline hull: 3 draw calls), 1.8 m like the fat guy. The player wears Kadeo's own colours; bots get their `Outfits` look's top, trousers, skin and hair on his sweater, trousers, skin and hair (`_REGIONS` in ToonLit, painted shading kept). The name "Kadeo" is a working name until a trademark check (Fun-Factory's `AGENTS.md`) |
+
+Session 11 (owner, 2026-12-02): "something is continusly flying around the environment"; "Enemies are still too
+strong"; "props, med kit, etc are not made properly"; "when character is behind multiple buildings, enemies are able
+to shoot, while we are unable to see them"; "no large buildings should appear between camera and player... small
+buildings are fine but not larger ones".
+
+| Question | Decision |
+| --- | --- |
+| Flying things | They were the cannons' pennants: `GreyboxKit.Box` placed parts at world positions, so a part of a moving parent sat far off and swung round the city. Now in the parent's space |
+| Cutaway | **Large buildings in front of the camera fade to a ghost** (`cutaway`; first built as sinking to a stub, owner: "squishing is not a good idea, make them invisible... or 80% transparent"): a building at least `cutawayMinHeight` 12 m tall in the way of the camera's view of the fighter or of the street within `cutawayRadius` 9 m keeps `cutawayOpacity` 0.2 of its pixels (a dithered screen, since the city is opaque and static-batched; 0 makes it invisible) after `cutawayFadeSeconds` 0.25 s; everything see-through within `cutawayMargin` 1.5 m of its walls fades too (fire escapes, awnings, roof clutter); its shadow stays. The skyline towers outside the map fade the same way (owner: they blocked the view near the edges). Lower buildings stay whole (the see-through hole still opens in them). On foot and when spectating |
+| Fair sight past buildings | `fairSightBuildings`: a bot shoots or throws at a player only when the player's camera (the standard view's, at rest) sees the bot's chest, a faded building counting as seen through (`CameraCut.Sees`; the invisible edge walls do not block it). Bots against bots unchanged |
+| Weaker bots | `botDamageToPlayers` 0.3 → 0.55 (was 0.4 → 0.75); `botAimAtPlayers` 1.4: aim error at players for the whole match, on top of the ease-in; `botShootersPerPlayer` 2: at most two bots fire at one player at a time (those already firing keep their turn, then the nearest), the others hang back a few metres further out until a turn frees up |
+| Roofs ("gravity is not properly acting... when we cross the roof player does not fall for first 1-2 seconds") | The movement was right (off 2,216 roof edges the fall starts 0.09 s after the body clears the edge); the **drawn roofs were lower than the collision**: each kit building was stretched so its highest point (a penthouse, a steeple, a ridge, a skyscraper's upper tower) met the box top, so fighters walked on air above the real roof. Now each kit building is measured from above (`CityKit.Piece.roof`, `flat`, `raised`) and fitted by its main roof, and only flat-roofed ones dress the city (`kitRoofFlat` 0.6, `kitRoofRaised` 0.2) |
+| Rewarded ad ("add atleast 1 rewarded ad instance like double coin or something so i can test it on poki") | **Coins and DOUBLE COINS**: a match pays `coinsPerMatch` 10 + `coinsPerKnockout` 10 a knockout + `coinsWin` 50 / `coinsTopFive` 20, kept on the device (`Coins`, PlayerPrefs), shown on the home card and the end card; the end card's gold button beside PLAY AGAIN ("WATCH AD +N COINS") runs a rewarded break (`double_coins`) and pays the match again when watched through, once (`rewardedDoubleCoins`). Nothing spends coins yet (M4) |
+| Two builds | The isometric camera stays the default build; a second Poki build has a third-person camera (`ViewMode.ThirdPerson`, see the session 11 log) |
+| Phone UI | Landscape touch: RELOAD and HEAL moved above SCOPE and NADE (the right cluster is 330 units wide, was 445), the stats bar moves left on narrow screens so it clears the buttons (16:9 phones and 4:3 tablets overlapped), and a touch laptop gets the touch layout from its first touch |
+| Pickups | Modelled in Blender (headless, `Tools/Blender/build_items.py`): MedKit, Bandage, Grenade, Vest, AmmoBox, 680–840 triangles each, AO baked, painted per item by `MatchViews.ItemModel` (red crosses, olive grenade, vest blue by tier, ammo can by kind); thrown grenades use the model too |
+
+Design switches and tunables belong in the settings asset (`CannonSettings`, `Resources/CannonSettings.asset`, menu
+Cannon City/Settings, read through `.Current` at use time like Ricochet Rush's `RicochetSettings`), not in constants
+or `#if`s.
+
+## Source projects (read only)
+
+| Project | Path | What we take |
+| --- | --- | --- |
+| Ricochet Rush | `C:\Users\farman.TERAFORTLHR\Downloads\RicochetRush` | Settings, URP setup, art (its `ThirdParty`), UI kit, shaders, and in M0 the code framework. Its `AGENTS.md` documents all of it |
+| Kung fu (UFE) | `D:\kung-fu-new` | Humanoid animation clips. Its editor is often open; only read files, never open it in our editor |
+| Pocket Sniper | `C:\Users\farman.TERAFORTLHR\Downloads\Pocket Sniper` | The original art source (already in `ThirdParty`); never open or edit it |
+| Mixamo locomotion | `C:\Users\farman.TERAFORTLHR\Downloads\Locomotion Pack` | Walk, run, strafes, turns, jump, idle FBX clips |
+| Fun-Factory | `D:\Fun-Factory` (Unity 6000.0.82f1) | Humanoid clips (owner, 2026-11-30: "you can use locomotion animations from this project too"): Invector-3rdPersonController's shooter, locomotion, ladder and melee sets, Unity Starter Assets' locomotion, a Mixamo punch. Only read files, never open it in an editor |
+
+Copy files in, never link or edit them in place. Copied code moves to namespace **`CannonCity`**.
+
+## Project setup (2026-11-27)
+
+- Unity **6000.0.82f1**, URP **17.0.4**, active target **WebGL**. `ProjectSettings/` and `Packages/` (manifest and
+  lock) are copies of Ricochet Rush's: legacy Input Manager only, trimmed engine modules, WebGL code optimization and
+  stripping as Ricochet Rush set them, MCP-for-Unity package.
+- Changed from Ricochet Rush: product name **Cannon City**, a new `productGUID`, application id
+  `com.DefaultCompany.CannonCity` (company name still undecided, shared with Ricochet Rush), WebGL define
+  `PLATFORM_POKI`. Since M0 the portal templates are in `Assets/WebGLTemplates` (each build picks its own through
+  `PlatformBuildHub.ApplyPlatform`) and the build list holds `Assets/CannonCity/Scenes/Main.unity`.
+- Git: Ricochet Rush's `.gitignore` and `.gitattributes` (LFS for binaries) plus `*.anim` in LFS (the humanoid clips are
+  large YAML). `git lfs install --local` done.
+
+### What is in Assets
+
+| Path | From | Notes |
+| --- | --- | --- |
+| `ThirdParty/` | Ricochet Rush `Assets/ThirdParty` (GUIDs kept) | Polygon Mini City, buildings, Simple Vehicle Pack (separate-part cars), Low Poly Guns (11 guns + bullets/casings), Breakable Windows, Epic Toon FX and the stylized explosions (converted to URP), Pocket Sniper audio, characters and Mixamo clips (`Up_Animations`), GUI Mobile Hyper-Casual kit, Pocket Sniper UI art. `BloodSplatCritical.prefab` left out (no blood). Third-party scripts that came along: BreakableWindow, ETFXRotation, ETFXPitchRandomizer, destroyMe |
+| `TextMesh Pro/` | Ricochet Rush | TMP shaders and settings only; default font is Russo One SDF in `CannonCity/Resources/FoxUI` |
+| `UniversalRenderPipelineGlobalSettings.asset`, `DefaultVolumeProfile.asset` | Ricochet Rush | |
+| `CannonCity/Rendering/` | Ricochet Rush `Rendering` | `PC_RPAsset`, `Mobile_RPAsset`, their renderers, `PostFX.asset` (grade), `CannonPostProcessData.asset` (renamed from `RicochetPostProcessData`; no film-grain textures, so **keep Film Grain at 0**). Graphics/Quality settings point here by GUID |
+| `CannonCity/Generated/` | Ricochet Rush `Generated` | Bright toon copies of the pack materials (`Look/`), character materials, `Pedestrian.controller`, `Sky.mat`, `Bumpo SDF.asset`. Made by `CityKitBuilder`/`UiKitBuilder`, ported in M0 and pointed at this folder (not run yet) |
+| `CannonCity/Resources/FoxUI`, `Resources/Shaders` | Ricochet Rush | Fonts (Russo One SDF), icons, frames; `RushToonLit`, `RushSoftParticle`, `RushHologram`, `RushOutline` shaders, renamed `CannonCity/ToonLit` etc. in M0 (materials find them by GUID; code by these names) |
+| `CannonCity/Animations/UFE/RobotKyle` (59), `UFE/Ethan` (37) | `D:\kung-fu-new` UFE demo characters | All Humanoid: punches, kicks, hit reactions, knock-back, fall down, stand up, take-off, landing, crouch, dash, walks |
+| `CannonCity/Animations/UFE/Extras` (13) | `D:\kung-fu-new/Assets/Anims` | Humanoid: `Rolling_Front` (landing roll), YMCA, Northern Soul Spin, two other dances, idles, attack combos |
+| `CannonCity/Animations/Mixamo/LocomotionPack` (12 FBX) | `Downloads/Locomotion Pack` | Idle, walking, running, strafes, turns, jump; skeleton only. Humanoid, avatar from each file, cycles loop, no materials (`MixamoImportSetup`, M0). `Remy.fbx` (28 MB character) left out |
+| `CannonCity/Scripts`, `Editor`, `Plugins`, `Scenes/Main.unity`, `Resources/CannonSettings.asset`, `link.xml` | M0 (Ricochet Rush framework + new code) | See "Code layout" below |
+| `PlatformSDK/`, `Poki/`, `CrazySDK/`, `Plugins/*.jslib`, `WebGLTemplates/` | Ricochet Rush (GUIDs kept), M0 | Portal SDKs and the five page templates (rebranded CANNON CITY, new loading tips, "LOADING THE CANNON"). Kept at the Assets root like Ricochet Rush; an `.asmref` in each SDK's `Scripts` puts them in `CannonCity.Portal` |
+
+| `CannonCity/Animations/Invector/{Shooter, BasicLocomotion, Melee}` (8 FBX, 96 clips) | `D:\Fun-Factory` Invector-3rdPersonController (Asset Store pack), metas kept | `Shooter_StrafeMoveset` (aimed idle, 4-way walk, crouch walk, run), `Shooter_Shot&Reload` (shots and reloads for rifle, pistol, shotgun, sniper, RPG; `Grenade_aim`, `Grenade_throw`), `Basic_StrafeMoveset`, `Basic_FreeMovement`, `Basic_Actions`, `Ladder_Action_Animation_L/R` (idle, climb, enter and exit top and bottom, jump off), `Melee_StrafeMoveset`. Clip splits as Invector made them; avatar now made from each file (they copied V-Bot's, which we do not have) |
+| `CannonCity/Animations/StarterAssets` (8 `.anim.fbx` + `license.txt`) | `D:\Fun-Factory` Unity Starter Assets (Unity Companion License) | Idle, walk, two runs (`Run_N`, `Run_S`), jump, in air, walk and run landings; avatar now made from each file (they copied the Armature's) |
+| `CannonCity/Resources/Props` (11 FBX, session 7) | Modelled for this game in Blender (`Downloads/CanonCity.blend`, through the Blender MCP; build scripts in `Tools/Blender`) | `Cannon` (4,972 tris: carriage with spoked wheels, barrel on its trunnions; empties `Carriage`, `Barrel`, `Muzzle`, `FuseTip`), `Parachute` (1,904: 10 gores PanelA/B, lines; empty `Canopy`), `FxPuff`, `FxRing`, `FxBurst`, `FxStreak` (36–390 tris, no colours), `WaterTower`, `UtilityPole` (empties `Wire0..2`), `Awning`, `FireEscape`, `SolarPanel`. One colour role per mesh in its name (`Barrel__Paint`); vertex colours `AO` = ambient occlusion baked in Cycles, remapped 0.45–1. Imported by `PropImportSetup`. **Blender 4.5's FBX export with `bake_space_transform` breaks nodes two levels deep (the cannon's and parachute's meshes): re-export those only with `Tools/Blender/export_fix.py`** |
+| `CannonCity/Animations/Mixamo/Extras/Standing Melee Punch.fbx` | `D:\Fun-Factory/Character/NewCharacters/Locomotion Pack` | Mixamo punch. `Character/Breathing Idle.fbx` was left out: 35 MB with a whole character mesh, and we have a Mixamo idle |
+| `CannonCity/Characters/Kadeo` (session 10) | `D:\Fun-Factory\Assets\Character\Kadeo` (the owner's character, metas kept: no GUID clash) | `Kadeo.fbx` (Humanoid, avatar from the file, readable, no materials), `Kadeo_Outfit_Main.png`, `Kadeo_Face.png`, `Kadeo_Hair.png`. Sources only: nothing references them in a build. `KadeoKitBuilder` makes `Generated/Kadeo` (`Kadeo.prefab`, `KadeoBody.asset`, `KadeoOutfit.png` 512 DXT1, `KadeoRegions.png` 512 RGBA, `KadeoFace.png` 512×256, two materials), which ship through the fighter kit. The Night and Summer outfits were not copied |
+
+Not usable: UFE's Mike and Mecanim Bot clips are Generic (3ds Max biped bones), so they were not copied.
+
+## Code layout (M0, M1)
+
+Everything in namespace `CannonCity` (editor tools `CannonCity.EditorTools`). Framework classes kept their Ricochet
+Rush names (`RushAudio`, `RushVfx`, `RushHud`, `FoxUiKit`...); copies came from Ricochet Rush commit `6003d90`
+(its uncommitted changes are game code only). One assembly per GDD layer, plus `CannonCity.Core`:
+
+| Assembly (`Assets/CannonCity/Scripts/...`) | References (ours) | Holds |
+| --- | --- | --- |
+| `CannonCity.Core` (`Core/`) | — | `CannonSettings` (Resources asset, `.Current`) with every M1 tunable: match flow (`lobbySeconds` 15, `offlineLobbySeconds` 6, launch window 10 s), cannon flight (5–10 s, 15 m steer, dive), fighters (100/100, walk 3 / run 5.5 / sprint 7 / crouch 2, jump 1.2 m), the gun table (`GunStats[]`: Revolver, Uzi, Shotgun, AK-47 from the GDD), grenade, heals and vests, loot odds, the five zone phases (`ZonePhase[]`), bot skills (`BotSkillStats[]`: reaction, aim error, throws, share), netcode (`snapshotRate` 15, `interpolationMs` 100, lag compensation 200 ms), the Local backend's `simLatencyMs`/`simJitterMs`/`simLossPercent`, camera (50°, 12.5 m / 44° landscape, 18 m / 60° portrait, lead, scope lean, see-through radius; `cannonCamera` behind the cannon or overhead, `flightCamera` chase or high, chase offset and FOV, `landingCameraSeconds`), controls (`facing`, `turnSpeed`, `aimHoldSeconds`, `crosshair`, `highlightTarget`, touch aim help), parkour (`parkour`, `botsParkour` off, wall run, wall climb, wall jump, `hangReach`, `climbSeconds`, `shimmySpeed`, `airControl`), look (`neon` 0..1, sky colours, `haze`, `shadowDistance` 55, desktop `msaa` 2). Enums `NetBackendKind`, `GunKind`, `AmmoKind`, `BotSkill`, `FacingMode`, `CannonCameraMode`, `FlightCameraMode` |
+| `CannonCity.Sim` (`Sim/`) | Core | The rules, headless. `World/MapCollision` (the sim's own collision: axis-aligned solids in a 10 m grid; cylinder push-out, ground height, grid-walking raycasts, `WallBeside` for parkour, `MaxTop` of the visible (walkable) solids for flight clearance; never Unity physics), `World/MapLayout` (Map 1 generated in code from a fixed seed: 5×5 blocks of 70 m, 20 m streets, 139 buildings, eight named places, the pier and 24 cannons, 213 loot spots; `MapLayout.Map1` shared), `World/NavGrid` (2 m street-level grid, A* with line-of-sight smoothing), `SimTypes` (`FighterInput` 17 bytes a tick, `MatchPhase`, `FighterMode`, `ItemType`, `Pickup`, `Projectile`, `SimEvent`), `Fighter` + `FighterMotor` (movement shared by the authority and the predicting client, with the parkour states in `FighterMotion`: wall run, wall climb, ledge hang with shimmy, pull-up, wall jump; `MotionFlags` is a ushort) + `FlightPath` (a rounded-box arc over the ground covered, apex raised until it clears every roof, an arc-length table for an even pace, steering blocked into walls), `Zone` (circles from the seed, times from the match clock), `LootSystem` (initial loot from the seed, the same ids on every machine), `MatchSim` (+ `.Combat`: hitscan with a flat aim line and automatic height, lag-compensated rewind, pellets, falloff, head shots, fists, grenades, blasts and flinging, damage, knockouts; `.Items`: slots, reloads, heals, vests, walk-over pickups, gun swap with Use, the piñata drop), `Bots/BotBrain` (`BotDirector`: plan / tactics / hands, landing choice, A* paths, a sight-ray budget, hearing, aim error that tightens over a burst, grenades; `BotNames`). **Must not reference presentation or UI** |
+| `CannonCity.Net` (`Net/`) | Core, Sim | The backend interfaces from M0, plus the net session: `NetBuffer` (writer/reader, cm positions, 16-bit angles, varints), `NetMessages` (protocol 2: `NetMsg` Hello/Welcome/Input/Snapshot/Events, `SnapFighter` with ushort `SnapFlags` incl. the parkour states and the wall side, `PrivateState` with the parkour state for prediction, events with a presence mask), `MatchHost` (runs `MatchSim` and the bots, one input per player per tick with catch-up, events reliable every tick, snapshots unreliable at `snapshotRate` with the receiver's private block), `MatchClient` (sends each input with the two before it, predicts its own fighter on foot and replays unacked inputs, draws it between the last two predicted ticks (`TickAlpha`) so it moves every frame, interpolates the others 100 ms back, holds others' events until their tick, pickups from the seed plus events, the zone from the seed) and `NetSession` (routes messages to the host and client halves) |
+| `CannonCity.Net.Local` (`Net.Local/`) | Core, Net | `LocalBackend` (offline loopback, now with the lag simulator: half the round trip each way, jitter, unreliable messages dropped, reliable ones a round trip late and in order; `?lag=`, `?jitter=`, `?loss=` on a web build), `LocalMatchmaker`, `LocalIdentity`, `LocalInvite` |
+| `CannonCity.Net.PokiP2P` / `.Playgama` / `.Server` | Core, Net | Empty; define constraints `NET_POKI_P2P` / `NET_PLAYGAMA` / `NET_SERVER`, so an adapter compiles only into builds that define it |
+| `CannonCity.Portal` (`Portal/` + `.asmref` in `PlatformSDK/Scripts`, `Poki/Scripts`, `CrazySDK/Scripts`) | Core | `WebPortalBridge` (unchanged apart from `SetGameContext(mode, map, fighters)`), `IPortal` + `WebPortal` (`Portals.Current`), `GameEvents` (events stamped with match number and id; `[CC-EVENT]` console lines, `window.cannonCityEvents`, `cannoncity:event`, dataLayer `cc_*`). CrazySDK's editor scripts got their own `CrazyGames.Editor.asmdef` |
+| `CannonCity.Game` (`Game/`) | Core, Sim, Net, Portal (+ URP, TMP, uGUI) | `CannonGame` (scene entry: camera, sun, gradient sky, the city shader's globals `_CCCity`/`_CCSkyHorizon` every frame, PostFX, audio, backend, the `MatchRunner`), `Match/MatchRunner` (the session, the fixed 30 Hz loop: `Controls.Poll` every frame, then controls → client input → host tick; views, camera modes, aim line and target highlight, kill feed, knockout and win state, `match_start`/`match_end` events, gameplay start/stop), `Match/PlayerControls` (+ `TouchControls`, written by the UI: presses latched per frame for the next tick; WASD and mouse, Invector-style facing, sticks turned by the camera's heading, aim help and portrait auto-aim with sight rays, the cannon aim behind the barrel (turn and distance) or overhead, grenade hold-and-release, `AimPoint`/`AimTarget` along the mouse), `Camera/FollowCamera` (`Follow` close on a fixed heading, `Cannon` far behind the barrel or overhead, `Flight` chase or high, `Spectate`, `Menu`; blends between modes, `Yaw` for the controls, shake; sets `_CCSeeThrough`), `World/CityMesh` (boxes as vertex-coloured faces in 120 m chunks, one mesh per chunk and shadow setting, kind/face size/see-through in UV1), `World/MapView` (dresses `MapLayout` through `CityMesh` with the one `CityToon` material: 2,740 boxes into 51 renderers; box colliders for ragdolls only; cannons with turning barrels), `World/FighterView` (fat guy + `Outfits` + the fighter animator, smooth turning with a lean into turns and away from the wall on a wall run, the gun held in both hands by IK (session 7: `HoldGun` from `FighterIK`; rifles at the shoulder, pistols out two-handed, low ready while sprinting, in the right palm during reload/throw/punch), name tag, red outline when targeted, the Blender parachute (pops open 18 m above whatever is below, sways, folds on touchdown; the old umbrella without it), a puff trail and speed lines in flight, ragdoll, hit flash; a toy figure without the kit), `World/FighterKit` (+ runtime `Ragdoll`), `World/MatchViews` (pickups near the camera, grenades, gas wall and next circle, landing ring and the flight's own arc, throw circle, target ring, aim line, the target's health bar), `World/Outfits` (from Ricochet Rush), `Visuals/GreyboxKit` (from Ricochet Rush, own lathe and world font), `Visuals/MatchEffects` (procedural RushVfx bursts, tracers, sounds by distance), `Visuals/CartoonFx` (session 7: pooled effects from the Blender meshes: smoke puffs that swell and shrink, glowing shock rings, a muzzle-blast star, speed streaks; `CannonBlast`, `Landing`), `World/PropKit` (session 7: loads `Resources/Props`, paints each mesh by the colour role in its name, AO-reading material copies, `Find` for the empties), `World/MapDresser` (+ session 7: water towers and solar panels on roofs, awnings, fire escapes, power poles with all wires in one mesh), `Audio/`, `Display/`, `World/CityKit` |
+| `CannonCity.UI` (`UI/`) | Core, Sim, Net, Portal, Game (+ TMP, uGUI) | `RushHud` (home: title, name, PLAY, SOUND, controls line; dev line with `?fps=1`: fps, ping, KB/s, prediction correction), `RushHud.Match` (fighters left, KOs, gas timer, kill feed, minimap with the zone rings, phase banners, health and armour, weapon slots with ammo, items, pick-up and hang prompts, reload and heal progress, gas tint, hit flash, spectating line, a crosshair on its own canvas that opens with the spread and turns red on an enemy, the cursor hidden under it; session 7: the minimap and camera switch fade while a fighter or the crosshair is under them), `RushHud.Crosshair` (the crosshair, up the whole time on foot; shot markers over shooters' heads and distance arrows at the edge, by `shotMarkerBands`; the camera switch), `RushHud.Touch` (floating sticks, FIRE/JUMP/CROUCH/SCOPE/NADE/RELOAD/HEAL/PICK UP/DIVE, cannon drag; the results card with PLAY AGAIN behind a commercial break; `HoldButton`), `FoxUiKit`, `UiKit`, `RushHudPrimitives` |
+
+**Session 8 additions:** `CannonSettings` (`cameraSwitch`, `boardRange`, `boardByWalking`, `cannonMinHold`,
+`cannonTapPixels`, `cannonFraming`, `cannonFramingSide`, `botWarmup*`, `botLandingGrace`, `botDamageToPlayers`,
+`botDamageRampSeconds`, `easyMatches`; `CannonCameraMode.Framed`); `MatchSim` (`SeatOrder` from the middle of the
+row, `TryBoard`/`Seat`, `EveryoneSeated`, `CannonInReach` and `TakenCannons` shared with the HUD, `LaunchTime` /
+`SinceLaunch`, `BotDamageToPlayers` in `Damage`, `SimEventKind.Boarded`, `Launched` carries the cannon in `item`);
+`Fighter.landedAt`; protocol 5 (`SnapFighter.cannon`); `MatchClient` predicts the deck (`OnFoot`); `BotBrain`
+(deck boarding, `Warm`, `WarmupDelay`, `Spared`); `PlayerControls` (hold/aim/release, `CannonTapAt`, a press carried
+in is ignored); `FollowCamera.FramePose` (static, the probe uses it); `MatchViews.Aim` (the path) and `Board` (the
+ring and ENTER on the deck); `MapView.ShowClouds` (hidden while aiming); `M1Probe.PlayerMatches` (a scripted player
+against 15 bots, old rules against new on the same seeds) and the renders `m1_view_cannon(_far, _portrait)`,
+`m1_view_deck`.
+
+**Session 9 additions:** `CannonSettings` (`lobbySize` 24, `botSeekAfter`, `botSeekers`, `botSeekRange`,
+`viewAspect`, `phoneOrientation` + enum `PhoneOrientation`, `StandardView`; `botView` and `defaultPlayerView`
+removed), `CameraRig.Outline` (what a rig shows round the feet; the probe's `IsoView` uses it); `Fighter.OnScreen`
+(standard view, and a player's reported one) + `Fighter.InOutline`; `BotDirector.SendSeekers`, `BotBrain.seek` /
+`CanSeek` / `SeenFrom`; `FollowCamera.FitFov`; `RushScreenLayout.WantsLandscape` / `ShouldTurn`; `RushHud`'s turn
+card (`BuildTurnCard`); the home subtitle counts `lobbySize`; `M1Probe.PlayerMatches` compares session 8's rules (16,
+no seekers) with the current ones and reports how often someone is on the player's screen after 30 s.
+
+**Session 10 additions:** `CannonSettings` ("Render quality (web)": `renderScale`, `minRenderScale`, `shadowMapSize`,
+`softShadows`, `adaptiveQuality`, `adaptiveFps`, `nearClipShare`, `detailCullDistance`, `detailMaxSize`,
+`detailFadePixels`, `outlineMinPixels`, `hazeEverything`, `hazeBeyondFocus`; `msaa` 4; `fighterBody` + enum
+`FighterBody` + `Body` with `?body=`); `RushPerformance` rewritten as a ladder of `RenderTier`s (`BuildLadder`,
+`Rung`/`Rungs`/`Tier`, `Preview` for the editor, `?rung=N` pins a rung, `?quality=low` forces the phone ladder; the
+"PC"/"Mobile" Quality level per tier); `FollowCamera.ClipPlanes` + `FocusDistance`; `CannonGame.ApplyHaze` (static:
+city globals, `_CCOutlineMinPixels`, Unity fog); `MapDresser.DetailLayer` 9 / `CullDetail` (small pieces on that
+layer in `Batch`); `CityToon.shader` `Keep()` fades (windows, shop fronts, roof tiles, paving, asphalt, grass
+stripes) and a bevel at least a pixel; `RushOutline.shader` minimum pixel width; ToonLit `_REGIONS` (`_RegionMap`,
+`_RegionRef`, `_RegionMix`, `_RegionTop/Pants/Skin/Hair`) and `_ALPHATEST_ON` (`_Cutoff`); `Outfits.Regions`;
+`FighterKit.kadeoModel`/`kadeoScale`; `FighterView.Create(..., FighterBody? body)`, `_kadeo`, `LookColours` (the hit
+flash keeps the colours); `Editor/KadeoKitBuilder` (called by `FighterKitBuilder.Build`); `CityKitBuilder.MipmapAtlas`;
+the dev line (`?fps=1`) shows the rung (`q0/7 desktop`); GraphicsSettings fog stripping custom, linear kept.
+`M1Probe.RunLook` (`-lookTag NAME`, `-lookStates legacy`: the iso street, iso plaza, cannon and far cannon views
+under the desktop/phone top rungs and floors, timed; `Builds/Previews/look/`) and `M1Probe.RunKadeo` (builds the
+fighter kit, an animator check, `m1_kadeo_lineup`, `_close`, `_face`, `_face_bot`, `_iso`; also a step of `Run` and
+`RunQuick`).
+
+**Session 11 additions:** `CannonSettings` (`fairSightBuildings`, `botAimAtPlayers`, `botShootersPerPlayer`,
+`cutaway`, `cutawayMinHeight`, `cutawayRadius`, `cutawayOpacity`, `cutawayFadeSeconds`, `cutawayMargin`,
+`CameraRig.Eye`, `StandardEye`; `botDamageToPlayers` 0.3/0.55); `SolidFlags.Building` (the layout's buildings) and
+`SolidFlags.Unseen` (the edge walls), `MapCollision.Raycast(..., exclude)`; `Sim/World/CameraCut` (the shared rule:
+`Large`, `Samples`, `Cuts`, `Sees`); `Fighter.SeesPast`; `BotBrain.SeenPast` in `InView`, `wantShoot`/`turn`, and
+`BotDirector.ShareTurns`; `MapView.Cutaway` (called by `MatchRunner` every frame with the real camera; the layout's
+large buildings plus the skyline's boxes, `MapDresser.SkylineBoxes`; globals `_CCCutRect`/`_CCCutKeep`/`_CCCutCount`)
+and `CutawayClip` in ToonLit and CityToon (a 4 × 4 dither, see-through materials only, colour and depth passes;
+shadows stay whole); the skyline towers are see-through now; `GreyboxKit.Box` in the parent's space; `MatchViews.ItemModel` and the
+Blender grenade in flight; `Resources/Props` MedKit, Bandage, Grenade, Vest, AmmoBox (`Tools/Blender/build_items.py`,
+`make_items.py`, `check_items.py`, `render_items.py`; `Downloads/CanonCity_items.blend`); `M1Probe.CutawayRenders`
+(how many street spots get a fade, `m1_view_cutaway(_off)`, `m1_view_cutaway_edge(_off)` at the west edge), `PlayerMatches` now session 10's bots against the
+current ones on eight seeds with damage a minute on foot, the pickups in the props report; `MapDresser.CullDetail`
+sets the distances only when they change and no longer sets `layerCullSpherical` (URP does not support it and
+logged a warning every frame). Roofs: `CityKit.Piece.roof`/`flat`/`raised`/`FitHeight`, `CityKitBuilder.RoofProfile`
+(a 16 × 16 grid of the highest surface over the bounds, from the mesh triangles), `MapDresser.FlatRoof` and the fit by
+the main roof in `DressBuilding`, `CannonSettings.kitRoofFlat`/`kitRoofRaised`; `M1Probe.RoofEdges` (runs off every
+roof in 8 directions, timing the drop) and `M1Probe.KitRoofs` (each kit building's walls and roof against its
+bounds, and whether it dresses the city). Coins: `CannonSettings` `coinsPerMatch`, `coinsPerKnockout`, `coinsWin`,
+`coinsTopFive`, `rewardedDoubleCoins`; `Game/Match/Coins` (total in PlayerPrefs `CannonCity_Coins`, `Pay`);
+`MatchRunner.MatchCoins`/`CoinsDoubled`/`DoubleCoins` (paid in `EndForMe`, event `coins_doubled`, `coins` on
+`match_end`); `RushHud.Touch` `CoinsLine`, the DOUBLE COINS button and `DoubleCoins` (rewarded break `double_coins`);
+the home card shows the total. Phone UI: `RushHud.Touch` RELOAD/HEAL positions, `RushHud.Match.LayoutMatchHud`
+(the bar's x from the safe area's width), `RushHud.Update` re-lays out when touch turns on.
+
+UI reads the game (the HUD finds `CannonGame.Instance`); the game never references UI. Scripts outside any asmdef
+(the third-party art scripts, `PlatformSDK/Editor`, `Poki/Editor`, `CannonCity/Editor`) compile into the predefined
+assemblies, which see all of ours. `link.xml` keeps all our assemblies whole (JS `SendMessage` into the portal SDKs,
+self-registering adapters, JsonUtility).
+
+**Shaders:** `CannonCity/ToonLit` got `_SeeThrough` (per material) and the global `_CCSeeThrough` (the followed
+fighter in view space): see-through materials cut a dithered hole round the fighter where they stand in front of
+them, in the colour and depth passes (shadows stay). `CannonCity/City` (`Resources/Shaders/CityToon.shader`, session
+4) draws the whole city: colour from the vertex (converted to linear), surface from a kind in UV1 (walls with
+windows, frames, floor lines, shop fronts and sign strips; roofs; asphalt; paving; grass; water; neon trims; road
+lines), a toy bevel on box edges, contact shade, toon sun with shadows, haze into the horizon colour, the same
+see-through hole per vertex; `_CCCity.x` (`neon`) turns on glowing trims, windows and signs for bloom.
+`CannonCity/Sky` (`CitySky.shader`) is the gradient skybox. Bloom threshold is 1.2 (PostFX), desktop renders HDR.
+Session 7: ToonLit's `_VertexAO` (0: the vertex colour is paint, as on the outfits; 1: it is ambient occlusion baked
+in Blender, which darkens the sky light fully and the sun by 45%); `PropKit` turns it on for the Blender props. The
+sun's colour and angles are settings (`sunColor` warm gold, `sunAngles` 42°/-35°), applied every frame.
+
+**Editor tools** (`Assets/CannonCity/Editor`, menu Cannon City): `CannonProjectSetup.ApplyAll` (player settings,
+settings asset, TMP font, Main scene with `CannonGame` + `Hud`, animation import, fighter kit), `CannonSettingsMenu`,
+`CannonBatchBuild` (`BuildAll`, `BuildPoki`, `BuildPokiTest`, `BuildPokiDebug`, `BuildCrazyGames`, `BuildYouTube`,
+`BuildWeb`; `BuildAll` switches the project back to Poki at the end; refreshes the UI, City and Fighter kits that
+exist), `UrpSetup`, `CityKitBuilder` and `UiKitBuilder` (**not run yet**), `FighterKitBuilder` (M1: writes
+`Resources/FighterKit.asset`: the fat guy made readable and scaled to 1.8 m (×1.24), the outfit material,
+Revolver/Uzi/Shotgun/AK-47 measured with a grip point; and `Generated/Fighter/Fighter.controller` + `UpperBody.mask`:
+an unarmed Invector free/strafe blend tree with mirrored left strafes, an armed Invector shooter strafe tree, an aimed
+crouch tree, sprint, falling, the landing roll, the parkour states (wall run and wall climb on Invector's sprint, the hang on `IdleLadder_Left`, the pull-up on `ExitLadderTop_Left` timed to `climbSeconds`); an upper-body layer with rifle or pistol shots and reloads (by the
+`Heavy` parameter), the grenade throw and the Mixamo punch; sets loop on the locomotion clips), `M1Probe` (`RunAll` =
+the kit, then `Run`: Map 1's numbers, two bot-only matches, a lagged net session with a scripted player, the
+parkour checks (a container climb and a wall run), every cannon arc against the roofs, preview renders including
+behind the cannon and the flight chase, all written to `Builds/Previews/m1_*`; `RunQuick` skips the matches, about
+a minute; session 7 adds the Blender props report (re-import, tris, roles, empties) and renders of each gun held,
+the parachute, the cannon model, the street props and a district), `PropImportSetup` (session 7: the Blender FBX in
+`Resources/Props` import without materials or animation, readable, medium compression), `RushFontAssetBuilder`,
+`AnimationImportSetup`, `RetargetProbe`.
+Not ported: `AssetContactSheet`, `LevelPreview`, `IntroProbe` (Ricochet-specific).
+
+**Checks:** `bash Tools/compile_check.sh` (or `python Tools/compile_check.py`) compiles every asmdef on its own with
+only its declared references, in dependency order, and checks the layering rules on the asmdef files (Sim → Core
+only, and so on); `... webgl` does the runtime assemblies once per portal define; `EXTRA_DEFINES="NET_POKI_P2P"`
+compiles an adapter in. Needs `Library/ScriptAssemblies` from an import. Headless M1 check: `Unity.exe -batchmode
+-quit -projectPath . -buildTarget WebGL -executeMethod CannonCity.EditorTools.M1Probe.Run -logFile Logs/m1_probe.log`
+(a few minutes; not `-nographics`, it renders). `.Codex/launch.json`: `cannon-poki` serves `Builds/WebGL_Poki` on
+**127.0.0.1:8775** (8776 YouTube, 8777 Poki debug; Ricochet Rush uses 8765–8767). `python Tools/build_sizes.py`
+(Poki budget 20 MB from the GDD), `python Tools/zip_build.py` (writes `Builds/CannonCity_Poki_<date-time>.zip`),
+`python Tools/youtube_split_build.py Builds/WebGL_YouTube`.
+
+## Next: finish M1 (its own chat), then M3 and M4, then M2 (owner, 2026-12-02: online after the gameplay)
+
+M1's list from the GDD (high follow camera, portrait and landscape, cannon launch, 4 guns and a frag grenade, Map 1
+blockout, zone, knockouts, 15 bots, every input through the Local backend with lag) is in code since session 3.
+**Gate still open:** fun against bots, and 30 fps on a mid-range phone in portrait. To do, roughly in this order:
+
+00. **Session 9 follow-ups (play it):** does the city still feel empty after 30 s with 24 fighters and two bots
+   sent to you (`botSeekers`, `botSeekRange`, `botSeekAfter`); is it too much once the ease-in ends; the TURN YOUR
+   PHONE card on a real phone (Android in and out of fullscreen, iOS Safari) and the landscape touch layout; the
+   frame rate with 24 fighters on a phone.
+0000. **Session 11 follow-ups (play it):** nothing flies round the city any more (the pennants); the cutaway in a fight (whether 12 m is the right line between small and large, `cutawayRadius`,
+   `cutawayOpacity` 0.2 or 0 (invisible), whether the dither pattern reads as transparent or a building coming back
+   distracts, whether more than 8 faded buildings are ever needed at once: only 8 fade); whether bots now feel fair (`botDamageToPlayers`, `botAimAtPlayers`,
+   `botShootersPerPlayer`) and whether bots waiting for a turn look odd; the new pickup models from the game's camera
+   (sizes at `pickupScale` 1.8, colours); walking off roofs (no more walking on air) and whether the city misses the
+   left-out kit buildings (City Hall's model, the pitched-roof house, three skyscrapers): a building's collision is
+   one box, so a stepped or pitched building would need its own solids in `MapLayout` (M3's map pass).
+000. **Session 10 follow-ups (play it):** the far view on the web (`?fps=1` shows the quality rung: it should sit at
+   q0 on a good desktop and come back up after a dip); whether MSAA 4 and the 4096 shadow map cost too much on a
+   weak laptop or a phone (drop `msaa` to 2, `shadowMapSize`); the haze in the cannon view (`hazeBeyondFocus`);
+   whether small props popping in at 170 m in the flight shows (`detailCullDistance`). **Kadeo:** how he reads and
+   moves in a fight, the gun hold on his slimmer body (`FighterView.HoldGun` offsets are the fat guy's), his hit
+   radius (0.5 m against a slimmer body), whether bots in his outfit with other colours are told apart well enough
+   (more: the Night/Summer atlases, hats or goggles colours as a fifth region), his face (the bangs hide the eyes
+   from above; expressions are fixed at the resting face), and the name until the trademark check.
+0. **Session 8 follow-ups (play it):** the walk to a cannon and climbing in (E, the ENTER button, or walking into
+   it), the deck without jitter, the hold-drag-release cannon (a tap must not fire) and whether the framed view and
+   the path read in landscape and portrait (`cannonFraming`, `cannonFramingSide`), the isometric camera in a fight,
+   and whether the first minute against bots now feels fair (`botWarmup*`, `botLandingGrace`, `botDamageToPlayers`,
+   `maxHealth`). A Poki build was not made this session.
+0a. **Session 6–7 follow-ups:** check the jitter is
+   gone with `?fps=1` (the corr number should stay at 0.00 without `?lag=`); by hand: the crosshair while sprinting,
+   the minimap fade, the two-handed hold while running, strafing and reloading (IK hand goals are wrist positions
+   from the palm measured each frame; tune the grip offsets in `FighterView.HoldGun` if a hand misses), shot markers,
+   the parachute, the cannon blast, the props in the warmer light. **The GDD needs access** (see the top): then
+   bring in sessions 5–7.
+0b. **Load in pieces** (owner's proposal, session 7; Codex agrees): Unity Addressables with the remote catalog next
+   to the build: a small first download (engine, code, home, the city blockout, one fighter set) and the dressed
+   city, props, effects and music streamed during the home screen and the cannon deck; a lighter phone tier. Needs
+   the package added to the manifest, `MapDresser`/`PropKit` loading through it, and a build-size check per portal.
+
+1. **Play it.** Owner playtest on desktop and a phone (portrait). Watch: camera distance and lead in portrait, touch
+   sticks and auto-aim, cannon drag, match pace (bot-only matches end in 3–5 min against the GDD's 6–8: bots fight
+   from the first seconds; tune `botSightRange`, bot skills and the loot odds in the settings asset), the see-through
+   hole, name tags, HUD layout on a notched phone.
+2. **Phone performance:** measure fps on a mid-range phone (`?fps=1`); the city is 51 renderers in one material
+   (session 4), 16 skinned fighters with shadows, one shadow cascade; if needed lower `shadowDistance` or turn
+   fighter shadows off on the low tier.
+3. **Missing from M1 so far:** roof ladders (the Invector ladder set is copied; roofs are reached by landing, crate
+   stairs or the parkour climb on anything up to about 3.5 m); a 2 s kill cam (now the camera follows whoever knocked you out); the other fighters' landing dots on the
+   cannon view; UFE hit, blast and emote clips (blasts use Invector falling, there is no flinch clip); local shot
+   effects ahead of the authority (with lag on, your own tracer waits a round trip).
+4. **Map and art:** a layout pass on `MapLayout` with shooter level-design rules (owner, session 4: inspiration from
+   games like Call of Duty, nothing copied): three lanes through each district, cover every 8–10 m, long sightlines
+   broken by props, landmarks, more low climbable props now that parkour exists. Tune the city look in the settings
+   (`neon`, sky, haze); City Kit pieces or Ricochet Rush's `CityBuilder` remain options (mind the Poki 20 MB budget);
+   run Build UI Kit for the HUD pills.
+5. Replace Jet Rush's music and effect recipes in `RushSynth` when the game has its own sounds; fix the three
+   `enableWordWrapping` obsolete warnings in `RushHudPrimitives` when touching it.
+
+M2 (online over Poki's peer-to-peer library) builds on the net session as it is: add the adapter, a settings hash in
+the welcome, the full pickup list in the welcome for late joiners, snapshot deltas and relevancy (GDD: under
+20 KB/s at 24 fighters; M1 sends every fighter every snapshot, about 4 KB/s at 16), and shots on the unreliable
+channel.
+
+## Working conventions (from Ricochet Rush)
+
+- Plain `MonoBehaviour` singletons, public inspector fields, partial classes for big managers; every tunable in the
+  settings asset, read at use time.
+- **Multiplayer rules from day one:** all play goes through input commands (players and bots alike); rules live only
+  in the simulation; presentation only reads; every random number from the match's seeded generator; no
+  `Time.timeScale` during play; everything that changes in a match has a network id.
+- Portal calls only through `WebPortalBridge`; no break before the session's first match; every rewarded button says
+  what it pays.
+- Verify with the compile check, then the editor, then a WebGL build on localhost; say which were done.
+- A batch build or import holds the project lock (`Temp/UnityLockfile`): tell the owner first, and never start one while
+  an editor has this project open. This machine has 16 GB RAM and often other editors open; check free memory first.
+  `Start-Process -Wait` hangs on Unity's child processes; call Unity.exe directly or use `-PassThru` + `WaitForExit()`.
+
+## Session log
+
+### Session 1 (2026-11-27, in the Ricochet Rush chat) — design and project creation
+
+- GDD v0.1 written (16 sections, milestones and architecture diagrams); owner answered the open questions the same day.
+- This folder created with `git init`, settings and assets copied as above. First commit `c1e41bb` (3,598 files,
+  912 of them in LFS, about 141 MB); not pushed, there is no remote yet.
+- **Verified:** first headless import (`Unity.exe -batchmode -quit -projectPath . -buildTarget WebGL -logFile
+  Logs/first_import.log`) exited 0 after a 151 s asset refresh: 32 packages resolved (MCP-for-Unity included), scripts
+  compiled (only the four third-party scripts exist), no missing references. Two FBX rig errors ("Invalid Avatar Rig
+  Configuration") on `ThirdParty/Models 1/DrawFightChar/characters/stonemonster_color.fbx` and `skeleton.fbx` come from
+  the Pocket Sniper models and also appear in Ricochet Rush; those models are not planned for use.
+- **Not verified:** opening the project in the Unity editor with a window, any scene, any build.
+
+### Session 2 (2026-11-30, M0 chat, started from the Ricochet Rush chat) — M0
+
+All four M0 items done; see "Code layout" above for what exists. Nothing committed (waiting for the owner).
+
+1. **Framework copied** from Ricochet Rush (`Tools/` scripts too). `compile_check.sh` was rewritten as
+   `compile_check.py` (the `.sh` calls it) because Ricochet Rush's version compiles everything as one assembly and
+   could not see asmdef boundaries.
+2. **Assemblies and backend interfaces** as in "Code layout". The portal SDKs needed `.asmref` files: an asmdef
+   assembly cannot reference Assembly-CSharp, so code left there would be out of reach of `WebPortalBridge`.
+3. **Main scene and builds.** `CannonProjectSetup.ApplyAll` ran headless (exit 0, no compile errors in Unity; only
+   the obsolete-API warnings that Ricochet Rush has too) and made `Resources/CannonSettings.asset` and
+   `Scenes/Main.unity` (CannonGame with the PostFX profile, Hud). `CannonBatchBuild.BuildAll` (about 15 min, DiskSize):
+
+   | Build | Size | Notes |
+   | --- | --- | --- |
+   | CrazyGames (brotli) | **7.90 MB** (7.53 MiB): wasm 5.83 MB, data 1.91 MB, framework 0.08 MB | Gate "empty build near 8 MB": **met**. Ricochet Rush's empty build was 8.35 MB |
+   | YouTube (brotli + JS fallback, split) | 7.99 MB | `youtube_split_build.py`: 4 data parts, 12 wasm parts |
+   | Poki (uncompressed for Poki's CDN) | 32.0 MB on disk (wasm 23.9, data 7.6), gzip estimate 10.5 MB | With brotli on Poki's CDN it is about the CrazyGames figure |
+
+   Smoke test of the Poki build on 127.0.0.1:8775 (served like `cannon-poki`, browser pane): loads (the rebranded loading screen
+   was not caught on screen), `[PlatformManager] Platform: Poki`, Poki SDK initialised, the framework-check card reports Poki with
+   rewarded ads, Local backend, a room with 16 seats and **loopback OK**, a guest player, landscape; the toon cannon
+   renders under URP with the PostFX volume; `window.cannonCityEvents` has `session_start`; TEST REWARD ran Poki's local
+   rewarded break (game paused and muted, `reward = True`, `measure(ad, m0_test, rewarded-granted)`); portrait at
+   375x812 lays out (60 fps there). Console: only URP's usual "Hidden/CoreSRP/CoreCopy" and "HDRDebugView" not-supported
+   lines. The card overlapped the subtitle in landscape and the cannon was too close in portrait; both fixed, the
+   three builds made again (sizes within a few KB of the first run) and checked again: landscape 1280x720 at 60 fps, a
+   portrait-shaped pane, AD BREAK ("BREAK FINISHED": the first break of a session is skipped by design), SOUND
+   on/off, and the guest name kept across reloads. The project was left on Poki (template, `PLATFORM_POKI`,
+   uncompressed); `BuildAll` now does that itself.
+4. **Retargeting.** `MixamoImportSetup` (now `AnimationImportSetup`) set all 12 Mixamo FBX to Humanoid; every avatar is valid. `RetargetProbe`
+   (headless, ~1 min) plays clips on `ThirdParty/Models 1/fatGuy_riggrd.fbx` (avatar human and valid) and writes
+   `Builds/Previews/retarget_sheet.png` (three-quarter front), `retarget_side.png` (profile) and `retarget_probe.txt`.
+   Result: **the clips retarget cleanly.** Mixamo running and walking look like the reference Mixamo run made on this
+   model (`FatGuy1@Goofy Running`, which Ricochet Rush's citizens use); the jump's crouch and the UFE `Run_Loop`,
+   `Rolling_Front` (full roll on the ground), `KnockBack` and `PunchStandingHeavy` play with no twisted joints, the feet
+   on the ground and the hips in place. **To handle in M1:** the UFE fighting clips keep a fighting game's side-on
+   stance (the body turned about 90° from the facing; the roll starts and ends turned too), so give them an
+   orientation offset in the clip settings, or pick clips per use. The fat guy is small at import scale (head bone
+   0.81 m, hips 0.42 m); Ricochet Rush scales its characters in `CityKitBuilder`. (The first sheets showed the arms
+   stuck in the model's bind pose: the probe renders every pose inside one editor frame and skinning ran once a
+   frame. Fixed later the same day with `forceMatrixRecalculationPerRender`; the sheets were rendered again and the
+   arms swing, punch and jump as they should.)
+
+**Fun-Factory clips (same day, asked by the Ricochet Rush chat for the owner).** Copied the Invector, Starter Assets
+and Mixamo-punch clips listed in the asset table with their metas (no GUID clashes). Every file had copied its
+avatar from a model we do not have, so `AnimationImportSetup` switched all 17 to an avatar made from their own
+skeleton; the headless import logged one "Copied Avatar Rig Configuration mis-match" for the punch before the switch
+and none after; all 29 FBX in the Mixamo, Invector and Starter Assets folders now have a valid humanoid avatar.
+`RetargetProbe.RunBorrowed` (`Builds/Previews/retarget_ff_*` on the fat guy, `retarget_ff_hero_*` on Pocket Sniper's
+hero) plays `AimedWalkLeft`, `Reload_Rifle`, `Grenade_throw`, `ClimbLadder_Left`, `Crouch_WalkBack`, Starter Assets
+`Run_N` and the punch, next to `FatGuy1@Jogging With Box` (arms forward, made on this model) as the reference. All
+retarget cleanly: the rifle is held up at the shoulder, the hands work at the chest for the reload, the throw goes
+overhead, the ladder climb reaches hand over hand, and the run and punch read. Hand positions from the chest match
+between the fat guy and the hero within a few centimetres; the baked meshes follow the bones. Not done: an animator
+using them, root-motion settings per clip, the right-hand ladder set and the other Invector clips by eye.
+
+- **Not verified:** the project opened in the Unity editor with a window (all Unity runs were headless), the
+  CrazyGames build in a browser (its template needs CrazyGames' servers), the YouTube build in the Yoola tester, a
+  real (not first) commercial break, touch input, the editor tools that write kits (`UrpSetup`, `CityKitBuilder`,
+  `UiKitBuilder`; compiled only).
+- Ports: Ricochet Rush's port 8765 is also taken on this machine by another process; Cannon City uses 8775–8777 bound
+  to 127.0.0.1. The browser pane can only use the launch config of the session's own folder, so a session opened in
+  the Ricochet Rush folder serves Cannon City's build with `python -m http.server 8775 --bind 127.0.0.1 --directory
+  Builds/WebGL_Poki` from the CannonCity folder and opens it by URL.
+
+### Session 3 (2026-11-30, M1 chat) — M1 offline slice, playable
+
+Everything in "Code layout" marked M1 was written this session (about 8,000 lines across Sim, Net, Net.Local, Game,
+UI and two editor tools; the toon shader got the see-through hole). Decisions taken on the way:
+
+- **The simulation has its own collision** (`MapCollision`, boxes in a grid) instead of Unity physics, so the rules
+  run headless and the predicting client gets the authority's answers. Unity colliders exist only for ragdolls.
+- **Map 1 is generated in code** (`MapLayout`, fixed seed) and dressed by `MapView` as a toon blockout, instead of
+  porting `CityBuilder` and building the City Kit now (art and download size later). Roofs are reached by landing,
+  or by crate stairs at the Construction Site and Rooftop Row; no ladders yet.
+- **Aim is flat** with automatic height (GDD): a shot hits the first fighter along the aim line whose chest the
+  muzzle can see; a hit near the middle of the body counts as a head shot. Crouching behind a 1 m crate hides you.
+- **Loot and the zone come from the seed** on both sides; only pickup changes travel as events.
+- **The fighter animator** uses Invector clips for everything on the base layer (unarmed and armed strafe sets,
+  aimed crouch, sprint, falling, the roll) instead of the UFE clips, so no per-clip orientation offsets were needed.
+- **No `Time.timeScale`, every random number from `MatchRandom`, all play through `FighterInput`** (bots too).
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass.
+- Headless `M1Probe.RunAll` (twice): fighter kit built (scale 1.24, 4 guns, every clip found). Map 1: 139 buildings,
+  288 props, 459 solids, 213 loot spots (249 pickups for seed 1, 91 of them guns), nav 74% open, all 203
+  street-level loot spots reachable from the plaza. Two 16-bot matches finished: 16 launches and landings (landings
+  from 16 s to 24 s), 15 knockouts, placements 1 to 16 each once, winners decided in 3.8 to 4.7 minutes, 0.05 ms per
+  tick average for bots and rules (editor). Net session over the Local backend with 120 ms round trip, ±20 ms
+  jitter, 5% loss: 14 snapshots/s, prediction corrections on foot 0.02 m mean (2.3 m worst), 4 KB/s down.
+  Previews (`Builds/Previews/m1_*.png`): the map from above, the portrait street view with fighters holding guns,
+  the cannon view. The city merges from 4,173 boxes to 615 renderers.
+- Poki WebGL build (`CannonBatchBuild.BuildPoki`, data 8.5 MB and wasm 24.5 MB uncompressed, close to M0's empty
+  build) on 127.0.0.1:8775 in the browser pane: loads with no new console errors; home screen over the city; a match
+  started (PLAY through `unityInstance.SendMessage('Match','Play')`, see below); the deck with cannons and the HUD;
+  the cannon aim view with the landing ring and arc and the auto-fire count; flight and landing on foot with the
+  gas timer, the zone rings on the minimap, health and slots; bots knocking each other out (13 left a minute in).
+  Found and fixed: before the first match nobody pumped the backend, so PLAY never got a room.
+- **The browser pane throttles this page** to about 3 frames a second (Unity's own frame takes about 2 ms; even
+  `setTimeout(0)` runs 5 times a second there), so the pane cannot judge frame rate or feel, and the computer tool's
+  instant clicks fall between frames (UI buttons need a held press). Play it in a normal browser window.
+
+**Not verified:** playing a match by hand (moving, shooting, picking up, throwing, the results card, PLAY AGAIN and
+its commercial break), touch controls on a phone, the frame rate on a phone, the see-through hole in a running
+build (only in the probe's render setup), the CrazyGames and YouTube builds (not rebuilt), grenade throws by bots
+(0 in both probe matches before their wish for grenades was raised; not measured since).
+
+### Session 4 (2026-11-30, M1 chat) — the owner's first playtest: controls, camera, arcs, aim, look, frame rate
+
+The owner played the session 3 build and asked for: better controls with Invector's mechanics (walk on walls a
+little, hang), a closer camera (close whenever the fighter is controlled, far only in the cannon), a better cannon
+view with the player facing forward, a chase camera in flight and on landing, arcs that never pass through
+buildings, a crosshair and a highlighted target, a futuristic or cartoon city made with shaders and better light,
+and an end to the lag and frame drops. Decisions are in the second decisions table; code in "Code layout".
+
+What caused the lag, and what changed:
+- **Rendering:** the city was 615 renderers (one per colour per 120 m chunk), each drawn again into two shadow
+  cascades out to 95 m, with 4x MSAA. Now `CityMesh` + one `CityToon` material: 51 renderers, one shadow cascade
+  (`shadowDistance` 55 m desktop, 70% on phones), desktop MSAA 2x in HDR, no camera depth texture.
+- **Own fighter judder:** the predicted fighter moved only on the 30 Hz tick; it is now drawn between the last two
+  predicted ticks every frame, and every fighter turns smoothly in the view.
+- **Lost key presses:** `GetKeyDown` was read inside the tick loop (lost on frames without a tick, doubled on frames
+  with two: the crouch toggle could flip twice). Presses are now latched every frame (`PlayerControls.Poll`).
+
+**Verified:**
+- `compile_check.py` (editor): pass.
+- Headless `M1Probe.RunAll` (kit rebuilt: every clip found, parkour states included) and `RunQuick` several times:
+  two 16-bot matches finish (placements 1–16 each once, 4.6 min each, 0.04 ms per tick); lagged net session 0.019 m
+  mean prediction correction (max 1.9 m) with the new prediction state; **parkour**: a run and jump at a 2.6 m
+  container goes wall climb → hang → pull-up → standing on top in 1.47 s; a jump alongside a building at sprint wall
+  runs 6.3 m, up to 3.6 m off the street; **cannon arcs**: 3,200 arcs (every third seat to a 23 m grid over the map)
+  checked every 1/400 of the flight against the roofs: **0 pass through a roof**, highest apex 104 m (before the
+  last fixes: 2,720, then 125, then 64; the culprits were the invisible 30 m edge walls and pier rails, the
+  neighbouring cannons, and a too-coarse check near the landing spot).
+- Previews (`Builds/Previews/m1_view_landscape/portrait/cannon/flight`): the city with windows, shop fronts, neon
+  trims, paving, the park and City Hall Plaza; vertex colours had to be converted to linear (they came out 2–3x too
+  bright at first).
+- Full `M1Probe.Run` on the final code: the same match and net results, 0.016 m mean prediction correction.
+- Poki WebGL build (`BuildPoki`, 32.1 MB uncompressed; the first try failed in Emscripten's `wasm-opt` with
+  0xC0000409 at about 3 GB free memory and passed on the retry) on 127.0.0.1:8775 in the browser pane: loads with
+  no new console errors (only URP's CoreCopy/HDRDebugView lines and WebGL format-probe warnings from the HDR check);
+  home over the new city; the deck with the close camera and the fighter centred (the first build's 4.5 m lead
+  pushed the fighter off the bottom edge: fixed with a 1.6 m lead and a scope pull-back); the cannon view from
+  behind the barrel with the dotted arc over the buildings; Space fires; the chase camera close behind in flight,
+  rising steeply past a facade, gliding over the roofs, tipping down for the drop with the umbrella open.
+
+**Not verified (session 4):** anything that needs held keys or the mouse (the pane ignores synthetic key events and runs the
+page at about 3 fps): walking with the new facing, the crosshair, aim line and target outline with a gun in hand,
+the wall run, hang and climb by hand (only in the probe), the landing-to-follow camera blend after the lead fix,
+the frame rate (the owner should check with `?fps=1` in a normal browser and on a phone), touch controls, and the
+CrazyGames/YouTube builds (not rebuilt). Nothing committed.
+
+### Session 5 (2026-12-01, M1 chat) — towards a brawl: timed matches, respawns, flying bullets, feel, the city art
+
+The owner's second playtest: the environment looked bad and low poly, walking while attacking looked bad, the
+camera should focus on the character and be livelier (the Animation Rigging package if it helps), the match should
+be timed with respawns and the total knockouts at the end, bullets should be realistic, and the game should feel
+like a brawl (Super Mario battle royale, Super Smash Bros: camera shake, visible throwables and projectiles), not a
+shooter; and the characters a little bigger. Decisions are in the third decisions table.
+
+What changed (code):
+- **Sim:** `MatchSim.Brawl` (the clock in `PhaseEndTick` of Play, `Respawn` back into the cannon with the respawn gun,
+  `EndBrawl` placing everyone by score, no damage after the end), `Fighter.deaths/respawnAt/cannonUntil/pendingKnock`,
+  flying bullets (`MatchSim.Bullet`, `SpawnBullet` with the automatic height of the old hitscan, `StepBullets`: the
+  first body a tick's step crosses, head shots near the middle; `ApplyKnockback`), `SimEventKind.Respawned`; bots
+  reset their plan on a respawn and lead targets by the bullet's travel time.
+- **Net:** protocol 3, `SnapFighter.kills/deaths`; a flying bullet is a Shot event (flags 2, value its speed) and its
+  fighter hit a later Hit event.
+- **Game:** `MatchEffects` draws each bullet flying (ended at its wall, or at the fighter its Hit names), damage
+  numbers, KA-POW and punch pops (Epic Toon FX through the city kit), camera kicks and shakes; `FollowCamera` springs,
+  pulls back when running, breathes, shakes with roll and punches; `FighterView` keeps the legs to the run and aims
+  the torso (`FighterIK`, base layer IK pass), recoil instead of a shot clip per bullet, ink outline, squash and
+  hit-stop, `fighterScale`; the runner rebuilds a respawned fighter's view; `PlayerControls` leads moving targets
+  for touch auto-aim. `MapDresser` dresses Map 1 with the city kit (buildings fitted to the layout's boxes with
+  their fronts to the street, cars, trees, dumpsters, planters, barriers, pumps, hedges, crates, carts; street
+  lights, benches, hydrants, bins, traffic lights, rooftop clutter, a ring of towers, clouds; static-batched);
+  `CityKitBuilder` now ships only environment and effects (none of Ricochet Rush's player, guns or sounds) and makes
+  the pieces' meshes readable for the static batching.
+- **UI:** the brawl's clock, your rank and the best score at the top, the respawn countdown, the end card with your
+  knockouts and the top five; the kill feed under the top pills; the home subtitle.
+
+**Verified:**
+- `compile_check.py` (editor): pass.
+- Headless `M1Probe.RunAll` (city kit: 17 buildings, 5 towers, 10 cars, 5 big vehicles, 27 toon materials, 70 models
+  made readable; fighter kit with the IK pass): two 16-bot brawls of 240 s finish with 65 and 67 knockouts, 62 and 66
+  respawns, winners on 9 and 15 knockouts (in the first, knockouts during the 4 s end pose reset two placements:
+  fixed afterwards, damage stops at the end; not re-run since); 0.1 ms per tick; lagged net session 0.013 m mean
+  correction; parkour and the 3,200 arcs as in session 4; the map dressed with 915 kit pieces, 30 renderers of
+  ground and lines. Preview `m1_view_flight`: a real city (houses, apartments, City Hall, water towers, park trees,
+  cars, lights, towers, clouds).
+- Poki build: 34.8 MB on disk, 13.5 MB download (gzip estimate; budget 20). In the browser pane: loads with no
+  errors; the home subtitle; the brawl HUD (4:00 clock, KO, rank and best); the cannon view over the dressed city;
+  flight; on foot with the kill feed filling as bots knock each other out; a knockout of the idle player put them
+  back in the cannon ("BACK IN THE CANNON"); the bigger, outlined fighter on the deck in a phone-shaped pane.
+
+**Not verified:** playing by hand (moving and shooting with the new bullets, knockback, the torso aim while running,
+the camera's feel, damage numbers, the end card), the frame rate with the dressed city (the owner should check
+`?fps=1` on desktop and a phone), touch. **The GDD (Codex Doc and PDF) still describes the battle royale and
+hitscan guns: update it for the brawl.** Nothing committed.
+
+### Session 6 (2026-12-01, M1 chat) — fair sight, camera modes, crosshair, off-screen arrows, lively cannons, jitter
+
+The owner asked why a bot could shoot them from off screen, and for livelier cannons, no jitter while moving, a
+better crosshair and camera modes to test. Decisions are in the session 6 table.
+
+- **Why bots shot from off screen:** the close camera shows about 6 m ahead, 4.5 m behind and 7 m to each side (at
+  chest height, landscape), while bots looked for targets up to `botSightRange` 36 m and liked to fight from
+  0.6 × the gun's range (18 m with a revolver); bullets flew 2.5 × range. **Fix (fair sight):** `FollowCamera.ScreenOutline`
+  (the screen's corners, inset by `viewMargin`, at chest height, from the camera's resting pose) goes to the host as
+  `NetMsg.View` (protocol 4, reliable, when it moves > 0.5 m, at most 4 a second) and onto `Fighter.view`;
+  `Fighter.OnScreen` tests a point against it (`defaultPlayerView` 8 × 6 m until a view arrives). In `BotBrain`
+  targets are still picked by sight ray within `botSightRange`, but a bot fires, crouches or throws only when
+  `InView` (a player: the bot is on their screen; a bot: within `botView` 15 × 11 m); off screen it walks in, and once
+  on screen it waits 0.7 × its reaction before the first shot. Its preferred fighting distance is capped to 0.7 × how
+  far the target's screen reaches towards it (`ViewReach`). `bulletReach` 1.6 (aim line too).
+- **Camera modes:** `ViewMode` + `CameraRig` (pitch, yaw, distance/FOV landscape and portrait, lead, `screenHeight`:
+  a lens shift that puts the fighter above the middle so as much street shows behind as in front). CLOSE 47°/11 m
+  (the old one), BRAWL 55°/18 m (default), TOP DOWN 70°/26 m, ISOMETRIC 35°/40 m with a 22° lens on the 45°
+  diagonal (the controls turn with `Yaw`; the touch throw drag too). V (desktop) or the CAM button under the minimap
+  (touch) cycles; a notice names the mode; PlayerPrefs `CannonCity_View` keeps it; `?cam=close|brawl|top|iso`.
+  Shadows reach at least the camera distance + 25 m (`RushPerformance.SetShadowReach`). Footprints at chest height,
+  landscape (portrait): CLOSE ±6.7 wide, 6.3 ahead, 4.5 behind (±2.8, 12.8, 6.3); BRAWL ±10.3, 7.0, 7.1 (±5.4, 18,
+  12.6); TOP DOWN ±14.3, 8.8, 8.3 (±7.4, 19, 16); ISOMETRIC about ±12 each way (±5.6, 26, 19).
+- **Jitter:** (1) on the Local loopback a frame that ran two ticks sent the second input after the host's tick had
+  already used up its queue, so the host ran the previous input twice and the prediction was corrected by a tick's
+  movement (~0.18 m at a run) every time: the runner now pumps the session between the client's input and the host's
+  tick (`Session.Pump(0f)`), so with no simulated lag each input runs exactly once on the authority. (2) The match
+  loop, clock and camera step by `RushPerformance.SmoothDeltaTime` (browser frame times wobble). (3) The client's
+  clock nudge towards each snapshot's tick is spread over the next frames (`_clockDrift`) instead of jumping.
+  With `?lag=` the host can still run short of inputs and repeat one (an adaptive input buffer is M2 work).
+- **Crosshair** (`UI/RushHud.Crosshair.cs`): four ticks that ease open with the spread and kick on each shot, a dot,
+  a magazine ring (gold when low, red and "[R] RELOAD" when empty, cyan filling during a reload), a hit marker
+  (white, orange on a head shot, a bigger red burst on a knockout), red over an enemy and orange past the gun's
+  range; `crosshairScale`. **Off-screen arrows:** red pulsing arrows at the screen edge towards whoever hit you from
+  off screen, small orange ones at fighters shooting within `offscreenWarnRange` (`offscreenArrows`); the runner
+  keeps `ShotAt`/`HitMeAt` per fighter and the own `MyShotAt`/`MyHitAt`/`MyKnockoutAt`.
+- **Cannons** (`MapView`): painted barrels per seat with a white band, gold hubs and trim, a waving pennant; empty
+  cannons nod and sway in a ripple down the row and puff smoke now and then; a fighter climbing in makes it hop; a
+  loaded one rumbles harder as its shot nears and its fuse fizzes with sparks; a shot kicks the barrel back, squashes
+  the carriage and throws a flash, smoke and confetti (`AimCannon`, `LoadCannon`, `FireCannon`, `AnimateCannons`).
+
+**Verified:** `compile_check.py` (editor) and `compile_check.py webgl`: pass. A Poki build was started at the end
+(see below). **Not verified:** everything by hand (the owner is testing the build); the probe was not re-run (bot
+matches will be slower to start fights: bots now walk into view before they shoot); the camera modes were not
+rendered; touch. Nothing committed.
+
+### Session 7 (2026-12-01/02, M1 chat) — crosshair, minimap, hands on the gun, shot markers, bots by ear, Blender art
+
+The owner asked (with a reference picture of a warm cartoon New York street) for: the crosshair visible while
+running; high environment quality, loaded in pieces; guns properly in the hands; a parachute and effects made with
+the Blender MCP; the map hidden or faded when an enemy is behind it (the **minimap**, clarified mid-session; buildings
+were faded first by mistake in the plan, never in code); bigger guns on the ground; a better cannon start, a proper
+cannon from Blender; the environment improved with Blender; a marker on whoever fires, by closeness, and nearby bots
+coming to gunfire, each choosing whom to follow. Then: crisp lighting, baked where? (answer and choice in the session
+7 table: AO baked into the props' vertex colours, light live in Unity). Decisions are in the session 7 table.
+
+What changed (code):
+- **UI:** the crosshair shows the whole time on foot (`ready` dims it and opens it wider when the gun is not up);
+  `PlayerControls.AimPoint` now moves on while not aiming. `FadeMinimap`: a CanvasGroup on the minimap and the camera
+  switch fades to 0.1 while any fighter's screen box or the crosshair overlaps them. `UpdateThreats` rewritten as shot
+  markers (on screen: a ring that pings with each shot, "!"/"!!" and the distance over the head; off screen: arrows
+  sized and coloured by the same bands with the distance inside); `offscreenWarnRange` gave way to `shotMarkers`,
+  `shotMarkerRange`, `shotMarkerBands`.
+- **Sim:** `BotDirector` keeps where and when each fighter last fired or set off a blast (`heardAt`, `heardTime`);
+  `BotBrain.Hear` scores every one it hears (distance, shots within 14 m of it, the fight's size, personality, health,
+  gun, the leader's knockouts, its current hunt, a little noise) against a keenness per personality, walks to the
+  heard spot, keeps the hunt in `Plan` while it still hears it, and counts the hunted fighter as nearer when picking a
+  target in sight. Deterministic (its own `MatchRandom`).
+- **Game:** `FighterView.HoldGun` (both hands by IK; see "Code layout"); `MatchViews` pickups at `pickupScale`, guns on
+  their side, centred, a bigger glow and a pool of light; `PropKit`, `CartoonFx`, the Blender parachute, the flight's
+  puff trail and speed lines, the Blender cannon on the old moving parts (muzzle and fuse from its empties),
+  `CannonBlast` on every shot, `Landing` rings, a bigger shake and zoom kick on your own launch; `MapDresser` props and
+  power lines; `CannonGame` sun from `sunColor`/`sunAngles`; ToonLit `_VertexAO`; the asset's sun 1.35, sky light a
+  little cooler, ground bounce warmer.
+- **Blender** (a subagent through the Blender MCP, ~40 min): the 11 models in `Resources/Props` (see the asset table),
+  AO baked, scripts in `Tools/Blender`. It found the FBX exporter bug (two-level nodes) and worked round it.
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass.
+- Headless `M1Probe.Run`: two 16-bot brawls finish with 69 and 71 knockouts (first at 18.6 s and 21 s; winners on 9
+  and 8), 0.1 ms per tick; lagged net session 0.010 m mean correction (max 1.7 m), 4.9 KB/s; parkour and the 3,200
+  arcs as before (0 through a roof). Blender props: all 11 import with the right axes (cannon muzzle at +Z 2.95,
+  barrel pivot 1.0 m up, fuse on top; parachute canopy 2.4 m up; awning and fire escape out from the wall to +Z; pole
+  wires at 7.05 m), readable, triangle counts as exported. Renders: `m1_cannon_model` (the row of painted cannons with
+  spoked wheels and cannonballs), `m1_parachute` (striped canopy over the street, water towers, fire escapes and
+  awnings behind), `m1_district` (power lines along the plaza, a water tower, warm light). The map dressing places
+  1,402 pieces.
+- Found by the renders and fixed: the gun dropped to the fighter's feet when no IK pass had posed it (the editor
+  renders run no IK; now it rides in the palm until one does); the parachute lines met above the head (now at the
+  chest bone).
+
+**Not verified:** the two-handed hold itself (the editor renders run no IK: it needs the game), and everything by
+hand. No WebGL build: one was started and stopped at the owner's word, after it had rewritten part of
+`Builds/WebGL_Poki` (`.data` newer than the `.wasm`), so **that folder is a broken mix until the next `BuildPoki`**.
+The renders `m1_gun_*` and `m1_street_props` were reframed after the run and not rendered again. The GDD was not
+updated (no access, see the top). Nothing committed.
+
+### Session 8 (2026-12-02, M1 chat) — isometric only, walk to a cannon, hold-aim-release, a readable path, easier bots early, 150 health
+
+The owner listed eight issues: the isometric camera should be the default with the others hidden; the cannon fired
+on any tap (wanted: hold, aim, release); the landing path did not read or give a sense of aim; the fighter should
+walk to a cannon and enter that cannon; movement on the deck jittered; bots too strong at the start (being knocked
+out right after landing); bot damage lower, rising a little over time; health up by half. Decisions are in the
+session 8 table; code in "Session 8 additions" under "Code layout".
+
+- **Why the deck jittered:** the own fighter was predicted only in `Ground` mode; on the deck it was drawn from
+  snapshots 100 ms in the past (15 a second, interpolated), and the input took a round trip to show. The deck runs
+  the same `FighterMotor` call on the authority, so `MatchClient` now predicts it too.
+- **Why a tap fired:** the cannon fired on any mouse or finger release (a tap is a press and a release); Space and
+  Enter fired at once. Now a release fires only after `cannonMinHold` or a drag past `cannonTapPixels`, a press
+  that started before the fighter was in the cannon is ignored until let go, and nothing fires on the deck.
+- **The path:** the old view sat low behind the barrel and drew 26 glow dots up to 100 m into the sky, so the arc
+  left the screen and the far ring was a few pixels. `MatchViews.Aim` draws the flight the rules fly (same
+  `FlightPath`), and the framed camera fits all of it (`FollowCamera.FramePose`, also used by the probe). Clouds
+  are hidden while aiming (they float at 95–145 m, under the camera). A drag changes the distance in proportion to
+  it (fine near, quick far).
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass.
+- Headless `M1Probe.Run` twice (0 compile errors in Unity): two 16-bot brawls finish as before (the bots climb into
+  their cannons by themselves; first landing 15.8 and 16.1 s; 38 and 58 knockouts; placements 1–16 once each;
+  0.1 ms per tick). Lagged net session (120 ms, ±20 ms, 5% loss): **on the deck 79 prediction corrections, mean
+  0.010 m, max 0.19 m**; the scripted player walked to its cannon and climbed in at 5.8 s; on foot 0.007 m mean;
+  5.2 KB/s. Arcs: 0 of 3,200 through a roof. **Player against 15 bots** (new `PlayerMatches`: a scripted player that
+  walks to its cannon, climbs in, fires at the plaza, picks up a gun and shoots the nearest bot in sight, with the
+  isometric screen for fair sight), old rules against new on the same four seeds: first knockout after landing
+  14.2 s / never / 36.1 s / 183.5 s before, 46.9 s / never / 92.6 s / 172.4 s now; damage taken in the first 30 s
+  132 / 0 / 0 / 0 (of 100) before, 47 / 0 / 16 / 42 (of 150) now; first hit after landing 6.6–27 s now (the 5 s
+  grace holds). Times knocked out over the whole match are about the same (7 and 7): the ease-in is for the start.
+  One seed's player never found a fight either way (it walks in straight lines and can get stuck).
+- Renders: `m1_view_cannon` (City Hall Plaza, 269 m, in frame with its name), `m1_view_cannon_far` (440 m),
+  `m1_view_cannon_portrait`, `m1_view_deck` (isometric, "[E] ENTER" and the ring round the cannon in reach).
+
+**Not verified:** anything by hand (hold, drag and release with a mouse and a finger, the tap hint, walking into a
+cannon, the camera blends deck → cannon → flight, the feel of the isometric camera in a fight), a WebGL build
+(none made; `Builds/WebGL_Poki` is still the broken mix from session 7), touch. In the battle royale the zone's
+times shift with the deck's length (the deck now ends when the player climbs in); the brawl has no zone. The GDD
+was not updated (no access). Nothing committed.
+
+### Session 9 (2026-12-02, M1 chat) — bots come to the players, 24 fighters, landscape phones, one view for all
+
+The owner asked: bots should go for a nearby player after 30 s (the city felt empty), maybe more players; phones
+landscape for now; every player and bot to have the same view; thoughts on Fun-Factory's Kadeo as the fighter with
+outfits and colours per player; what is left from the GDD and how much of it is done. Decisions are in the session 9
+table; code in "Session 9 additions".
+
+- **Kadeo** (`D:\Fun-Factory\Assets\Character\Kadeo`, read only): the owner's own character (Fun-Factory's
+  `AGENTS.md`: built by script in Blender from the Sniper hero; the name is a working name until a trademark check).
+  Humanoid avatar from the file with Mixamo bone names (52 + `Goggles` + `Wrench` bones), T-pose, 1.74 m, no clips.
+  8 skinned meshes (Body, Head, Hair 5.4k, Goggles, Eyes, Brows, Mouth, Wrench), 11.8k triangles, FBX 0.8 MB. URP
+  Lit; Body, Head, Goggles and Wrench share one outfit material on one 1024² atlas, so the outfits (Main, Night,
+  Summer) are texture swaps; face expressions move the UVs of the Eyes, Brows and Mouth meshes on a 2048² face sheet
+  (`CharacterFace.cs`, transparent materials). No WebGL texture overrides. To use him: copy the FBX and textures,
+  merge the meshes into one or two renderers (24 fighters × 8 skinned meshes is too many draw calls for phones), paint
+  him with our toon shader and outline, recolour per fighter (palette regions of the atlas, or vertex colours like
+  `Outfits`), cap the textures for WebGL (face 512–1024, outfit 512), check the scale against `fighterScale` and the
+  0.5 m hit radius. Not started; the owner decides.
+- **GDD coverage** (Codex's estimate, weighted by section): about 50% of the launch scope is in code. Done or
+  nearly: the match loop (now a brawl), camera and controls, cannon launch, zone, bots, the net session over the
+  Local backend. Missing: cars (0%), 8 of 12 guns, 5 of 6 throwables, crates, supply drops, breakable things,
+  ladders, the kill cam and slow-motion finish, hit and emote clips, online play (M2), private rooms, XP, coins,
+  cosmetics, missions, rewarded videos, the game's own sounds and music.
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass.
+- Headless `M1Probe.Run` (0 compile errors in Unity): two 24-bot brawls finish with 105 and 97 knockouts (first at
+  22.9 and 21.6 s, winners on 12 and 10), 0.25 and 0.23 ms per tick (0.1 at 16 fighters); lagged net session with 24
+  fighters: deck corrections mean 0.010 m (max 0.19), on foot 0.010 m (max 1.4), **7.8 KB/s** down (5.2 at 16; GDD
+  budget 20); arcs 0 of 3,200 through a roof. **Player against bots**, session 8's rules (16, no seekers) against the
+  new ones on the same four seeds: share of time on foot after 30 s with someone on the player's screen 26 → 32%,
+  20 → 51%, 14 → 25%, 71 → 34%; fighters within 25 m on average 0.49 → 0.80, 0.41 → 1.00, 0.29 → 0.70, 1.01 → 0.66
+  (the fourth seed's scripted player had found a crowd before and walks elsewhere now); first hit after landing
+  28.7 → 17.1 s, never → never, 26.9 → 12.8 s, 6.6 → 6.6 s; damage in the first 30 s after landing 31 → 132,
+  0 → 0, 5 → 38, 42 → 42 (of 150; the early hits come before the seekers start, from the crowd of 24); first
+  knockout 53 → 31 s, never, 102 → 46 s, 225 → 76 s after landing.
+
+**Not verified:** anything by hand (the seekers' feel, the turn card, landscape touch on a phone, the camera fit on
+a 4:3 or 16:10 window), a WebGL build (none made; `Builds/WebGL_Poki` is still the broken mix from session 7), the
+frame rate with 24 fighters. The GDD was not updated (no access). Nothing committed.
+
+Afterwards the owner moved M2 after M3 and M4 (decisions table) and asked for the Kadeo test and a fix for the far
+view looking pixelated on the web, both handed to a separate session (session 10) to keep this chat short.
+
+### Session 10 (2026-12-02, started from the session 9 chat) — a crisp far view on the web, Kadeo as the fighter
+
+The owner asked why the far view looked "too much pixelated in web" and whether to limit the view or add fog, and
+said "yes try kadeo" (with outfits and colours per fighter); midway, "build a build with whats done". Decisions are
+in the session 10 table; code in "Session 10 additions".
+
+- **Why it looked pixelated** (measured with `M1Probe.RunLook -lookStates legacy`, renders in
+  `Builds/Previews/look/before_*`): (1) the frame-rate ladder ran every frame, stepped down after any 2 s under
+  48 fps and never stepped up; its last rungs turned FXAA off and the render scale down to 0.65, then shadows off, so
+  a laptop that dipped (or a tab in the background) ended blurry, blocky and jagged; (2) WebGL builds use the
+  "Mobile" Quality level, whose pipeline asset has no soft shadows, so the 2048 shadow map's texels showed as stair
+  steps (about 8-10 px teeth at 1080p in the isometric view); (3) the Mini City atlas had no mipmaps; (4) the city
+  shader's windows, tiles, grout and grain, the box bevel and the ink outline had no fade once under a pixel (the
+  cannon view is about 0.4 m a pixel); (5) the haze reached only the city mesh, so from the cannon view the ground was
+  washed out and the buildings were not. The devicePixelRatio caps in the templates (2 desktop, 1.5 phones) were not
+  a cause and stay.
+- **Answer to the owner's question:** fog or a smaller view would only hide the far city; the fixes above make it
+  crisp. Fog is kept as a light aerial haze past the landing spot.
+- **Kadeo:** see the asset table and the builder's summary. Eight skinned meshes became one (7,058 vertices, 11,342
+  outfit + 456 face triangles, 54 bones, outfit/face/hull submeshes); the hair's colour ramp is painted into a free
+  corner of the outfit atlas; the face parts are cut from the 2048 sheet at the resting expression into a 512×256
+  texture (alpha clip, no shadows); the region map comes from the UV islands (5 sweater, 4 trouser, 14 skin) and the
+  texels' colour families. In the editor preview he first stood in a T-pose: the animator's
+  `CullUpdateTransforms` skips a body no camera has seen yet; the probe now checks that once a camera has seen him
+  his hand moves (0.61 m; the fat guy 0.75 m), and poses its lineup with `AlwaysAnimate`.
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass.
+- `M1Probe.RunLook` before/after (GTX 1650, D3D11 in the editor, 1080p desktop and 1266×585 phone): the iso and
+  cannon views at the top rung and the floor, crops `Builds/Previews/look/compare_cannon_floor.png` (the old floor
+  against the new one), `compare_cannon_top.png`, `compare_iso_shadows.png` (sent to the owner). Cost: the timings
+  (a frame rendered and read back at a time, best of four batches) stay within the run-to-run noise of about 1.5 ms:
+  top rung iso 5.7 ms (MSAA 2: 6.7, 2048 shadows: 5.7, hard shadows: 5.3), session 9's top 8.1-8.6 ms; this GPU is
+  too fast to separate the costs, and nothing was measured in a browser.
+- Headless `M1Probe.Run` (0 compile errors in Unity): the two 24-bot brawls, the player-against-bots runs, the lagged
+  net session (deck and foot mean 0.010 m, 7.8 KB/s) and the 3,200 arcs (0 through a roof) give session 9's numbers;
+  the Kadeo step builds him and passes the animator check. Renders `m1_kadeo_lineup`, `_close`, `_iso`, `_face`
+  (sent to the owner).
+- Poki build of the far-view fixes (before Kadeo): `BuildPoki` succeeded, 37.0 MB on disk, 13.9 MB gzip estimate
+  (session 5: 13.5); zipped as `Builds/CannonCity_Poki_20261202-1516.zip`; it loads on 127.0.0.1:8775 (served by
+  servers left from earlier sessions) to the home screen with the dev line showing `q0/7 desktop`.
+- Poki build with Kadeo (after the full probe): `BuildPoki` succeeded, 37.5 MB on disk, 14.3 MB gzip estimate:
+  Kadeo adds 0.45 MB to the data file and about 0.36 MB to the download (both bodies ship, so `?body=fat` works).
+  It loads on 127.0.0.1:8775 to the home screen with no console errors and `q0/7 desktop` on the dev line. Zipped as
+  the newest `Builds/CannonCity_Poki_*.zip`.
+
+**Not verified:** a match in the browser (this session was not open in a window, so the pane ran the page in the
+background: the home screen drew once, a match did not run), so neither the far view nor Kadeo were seen in a WebGL
+build in play; the frame rate and the cost of MSAA 4 and the 4096 shadow map in a browser or on a phone; the ladder
+stepping down and back up in a real browser; Kadeo by hand (moving, shooting, the two-handed hold on his body, the
+ragdoll, the parachute); phones. The GDD was not updated (no access). Nothing committed.
+
+### Session 11 (2026-12-02, started from the session 10 chat, finished in a second chat) — the flying pennants, the cutaway, fair sight past buildings, weaker bots, Blender pickups
+
+The owner reported "something is continusly flying around the environment" in session 10's build, sent a screen
+recording, then added: enemies still too strong; the med kit and other props "not made properly"; enemies shooting
+while hidden behind buildings; and no large buildings between the camera and the player. Decisions are in the
+session 11 table; code in "Session 11 additions". The first chat found and fixed the flying things, started the rest
+and stopped at the usage limit (with `CameraCut` written and the Blender items modelled in a dry run); a second chat
+picked it up from that chat's transcript and finished it.
+
+- **What flew:** the frames of the recording showed thin coloured plates about a metre up, swinging round the city,
+  in the cannon pennants' paint. `GreyboxKit.Box` set a part's world position and rotation to the offsets it was
+  given, and every caller passes offsets from the parent; so each cannon's pennant (a waving flag) sat near the
+  middle of the city and swung as its flag moved. The other callers built their parts while the parent stood at
+  the origin (the health bar) or only without the fighter kit (the toy figure, the umbrella), so they did not show it.
+- **Cutaway:** the rule lives in the sim (`CameraCut`) so the view and fair sight agree. The view (`MapView.Cutaway`)
+  tests each large building against the real camera every frame and fades it in both city shaders (the see-through
+  materials, so fighters, pickups and street props never fade); the full building still casts its shadow. At most 8
+  buildings fade at once (the shaders' arrays). It was first built as sinking the building to a 2.5 m stub with a
+  lid; the owner asked for invisible or 80% transparent instead, so it became a dithered fade (real transparency
+  would need every building in a transparent queue, out of the static batches). The owner then saw the skyline
+  towers outside the map block the view near the west edge (the isometric camera stands about 33 m south-west of
+  the fighter, behind them); they are see-through now and fade too, view only.
+- **Bots:** `ShareTurns` runs before the bots think, from what each wanted to do the tick before, so a bot that is
+  newly in view gets one tick free (it cannot fire in it: the reaction delay comes first).
+- **Roofs (owner, later the same day: "when we cross the roof player does not fall for first 1-2 seconds"):** the
+  probe's new `RoofEdges` walked and sprinted off every standable roof in 8 directions (2,216 runs): the fall starts
+  0.09 s after the body clears the edge (worst 0.13 s), no ledge grabs, so the rules were right. `KitRoofs` showed
+  the cause: a kit building was stretched to its box by its bounds, highest point included, so a penthouse, a
+  steeple, a pitched roof's ridge or a skyscraper's upper tower met the box top and the rest of the roof was drawn
+  metres below the surface fighters walk on (Apartments_02's top 2 m cover 5 × 5 m of its 10 × 11 m, House_11's
+  16 × 5 of 22 × 21, Skyscraper5's 10 × 10 of 19 × 18). Walking off the high part, a fighter walked on air to the
+  box edge. Measured main roofs (flat share, raised share): kept Apartments_01 (0.81, 0.04), _04, Block_01 (0.68,
+  0.15), Block_02 (0.70, 0.13), the four offices, the three shops, Skyscraper1 (0.91, 0) and 2 (1.00, 0); left out
+  Apartments_02 (0.68, 0.25) and _03 (0.61, 0.22), House_11 (0.37, 0.19), Skyscraper3 (0.61, 0.39), 4 (0.56, 0),
+  5 (0.26, 0.26) and **the City Hall model (0.58, 0)**: City Hall Plaza's building is now an ordinary flat-roofed
+  block (`kitRoofFlat` 0.55 would bring the model back, with fighters floating over its lower parts).
+- **Found on the way:** session 10's `MapDresser.CullDetail` set `Camera.layerCullSpherical` every frame, which URP
+  does not support, so the web build logged a warning every frame (seen in the browser console: one a frame);
+  logging every frame costs frame rate on the web. Fixed (the detail cull still works, measured along the view).
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass.
+- Blender, headless (`blender -b`; the Blender MCP did not connect): `make_items.py` built, baked and exported the
+  five pickups into `Resources/Props` (MedKit 696 triangles, 0.48 × 0.24 × 0.43 m; Bandage 680, 0.16 × 0.34 × 0.24;
+  Grenade 784, 0.18 × 0.16 × 0.23; Vest 820, 0.52 × 0.24 × 0.61; AmmoBox 840, 0.41 × 0.29 × 0.38) and
+  `check_items.py` re-imported them: one root each, every mesh a direct child with a known role and AO colours,
+  bounding boxes centred, no node transforms. The contact sheet (the first chat's dry run of the same scripts) reads
+  well from above.
+- Headless `M1Probe.Run`, twice (0 compile errors in Unity, no exceptions): two 24-bot brawls finish as before (105
+  and 97 knockouts, placements 1–24 once each, 0.15–0.2 ms per tick); lagged net session as in session 10 (deck and
+  foot mean 0.010 / 0.008 m, 8.1 KB/s); 0 of 3,200 arcs through a roof. **Player against bots**, now session 10's
+  bots against session 11's on eight seeds: times knocked out 17 → 11 in all, damage taken in the first minute after
+  landing 860 → 498 (309 → 195, 0, 160 → 86, 42 → 50, 0, 18 → 0, 331 → 167, 0), damage a minute on foot 864 → 661
+  summed (one seed rose, 142 → 176; the scripted player is noisy). **Cutaway** for the standard view: 397 of 900
+  street spots have a large building in the way (44%), 0.56 on average, at most 3; `m1_view_cutaway_off` shows a
+  glass tower filling the isometric view at the worst spot, `m1_view_cutaway` (then the sinking version) the street
+  and the fighter clear. (The first run had waiting bots hang back 3–8 m past their fighting distance; it was
+  tightened to 0–4 m before the second.)
+- Headless `M1Probe.RunAll` after the roof fix (city kit rebuilt with the roof measures, fighter kit, then `Run`):
+  the same match, net, parkour and arc results; roof edges as above; renders `m1_district` and `m1_view_flight`
+  show the city dressed with flat roofs and the roof props standing on them. `RunQuick` before the fix gave the
+  `KitRoofs` table (walls fill the bounds on every piece: no plinth margin) and listed the five pickups (696–840
+  triangles, centred).
+- Poki builds: the first (before the console and roof fixes) 37.54 MB on disk, 14.33 MB download estimate, loaded
+  in the browser pane with the Poki SDK up and no errors besides URP's usual HDRDebugView line, which is how the
+  per-frame `layerCullSpherical` warning was found. The last one: BUILD_RESULT.
+
+**Not verified:** a match in a browser (the fade going and coming back, how the dither reads at 1080p and on a
+phone screen, the pickup models from the
+game's camera, the thrown grenade, nothing left flying), the shaders' extra loop on a phone, how waiting bots look,
+and the fighter in the cutaway render stands in a T-pose (the probe does not animate it). The GDD was not updated
+(no access). Nothing committed.

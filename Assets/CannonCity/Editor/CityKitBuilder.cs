@@ -8,14 +8,19 @@ using UnityEngine;
 namespace CannonCity.EditorTools
 {
     /// <summary>
-    /// Fills Resources/CityKit.asset from the art copied out of Pocket Sniper into Assets/ThirdParty: picks the
+    /// Fills Streamed/CityKit.asset from the art copied out of Pocket Sniper into Assets/ThirdParty: picks the
     /// pieces, measures each one and works out the scale that makes it real size, makes the character materials and
-    /// an animator controller with one state per Mixamo clip. Run again after changing the picks.
+    /// an animator controller with one state per Mixamo clip. Run again after changing the picks. Since session 16
+    /// the kit streams in after the first download (Addressables, StreamSetup), so it is no longer in Resources; the
+    /// phones' lighter copy, Streamed/CityKitLite.asset, is made from it here too.
     /// Menu Cannon City/Build City Kit, or headless with -executeMethod CannonCity.EditorTools.CityKitBuilder.Build
     /// </summary>
     public static class CityKitBuilder
     {
-        public const string KitPath = "Assets/CannonCity/Resources/CityKit.asset";
+        public const string KitPath = "Assets/CannonCity/Streamed/CityKit.asset";
+        public const string LiteKitPath = "Assets/CannonCity/Streamed/CityKitLite.asset";
+        /// <summary>The Blender props that stream with the city (the rest stay in Resources/Props).</summary>
+        public const string StreamedPropsDir = "Assets/CannonCity/Streamed/Props";
         private const string GenDir = "Assets/CannonCity/Generated";
         private const string Mini = "Assets/ThirdParty/PolygonMini_City/Prefabs/";
 
@@ -32,6 +37,7 @@ namespace CannonCity.EditorTools
         public static void Build()
         {
             Directory.CreateDirectory(GenDir);
+            Directory.CreateDirectory(Path.GetDirectoryName(KitPath));
             CityKit kit = AssetDatabase.LoadAssetAtPath<CityKit>(KitPath);
             if (kit == null)
             {
@@ -81,83 +87,168 @@ namespace CannonCity.EditorTools
             kit.clouds = Pieces(14f, null, "Environment/SM_Env_Generic_Cloud_01", "Environment/SM_Env_Generic_Cloud_02", "Environment/SM_Env_Generic_Cloud_03");
             kit.skybox = SkyMaterial();
 
-            kit.barrel = PieceAt("Assets/ThirdParty/models/New folder/BarrelDanger.fbx", 0f, 1.25f);
-            kit.barrelMaterial = ToonMaterial("Barrel", Color.white);
-            kit.barrelMaterial.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ThirdParty/models/New folder/BarrelTexture.png"));
-            kit.barrelMaterial.SetFloat("_LitAmbient", 0.6f);
+            // Cannon City's props: Map 1's layout keeps the collision boxes, MapView fits these to them
+            kit.dumpster = Pieces(0f, 1.4f, "Props/SM_Prop_Dumpster_Closed_01").FirstOrDefault();
+            kit.planter = Pieces(0f, 0.9f, "Props/SM_Prop_Planter_01").FirstOrDefault();
+            kit.barrier = Pieces(0f, 1.1f, "Props/SM_Prop_Barrier_01").FirstOrDefault();
+            kit.petrolPump = Pieces(0f, 2f, "Props/SM_Prop_PetrolPump_01").FirstOrDefault();
+            kit.fountain = Pieces(0f, 2.4f, "Props/SM_Prop_Fountain_01").FirstOrDefault();
+            kit.bushes = Pieces(0f, 1.3f, "Environment/SM_Env_Generic_Bush_01", "Environment/SM_Env_Generic_Bush_02");
+            kit.cones = Pieces(0f, 0.75f, "Props/SM_Prop_Roadcone_01");
             // Mini City's cardboard box: the storage pack's crates use a vertex-colour surface shader with no URP version
             kit.crate = Pieces(0f, 1.3f, "Props/SM_Prop_CardboardBox_01").FirstOrDefault();
             kit.postProfile = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(UrpSetup.ProfilePath);
-            // The player and his rifle, as in Pocket Sniper: the hero lying prone with a Dragunov
-            kit.sniperRifle = PieceAt("Assets/ThirdParty/Low Poly Guns/Prefabs/Guns/Dragunov.prefab", 1f, 0f);
-            if (kit.sniperRifle != null)
-            {
-                float length = Mathf.Max(kit.sniperRifle.size.x, Mathf.Max(kit.sniperRifle.size.y, kit.sniperRifle.size.z));
-                float s = 1.25f / Mathf.Max(0.001f, length);
-                kit.sniperRifle.scale = s;
-                kit.sniperRifle.size *= s;
-                kit.sniperRifle.baseOffset *= s;
-                MeasureRifle(kit);
-            }
-            // The starting rifle, then the guns the weapon crate hands out, each with its perk
+            // Cannon City has its own fighters, guns and synthesised sounds: none of Ricochet Rush's ship with the kit
+            kit.sniperRifle = null;
             kit.guns = new List<CityKit.Gun>();
-            AddGun(kit, "Dragunov", "DRAGUNOV", "STANDARD ISSUE", 0, 0f);
-            AddGun(kit, "AK-47", "AK-47", "+1 POWER EVERY SHOT", 1, 0f);
-            AddGun(kit, "M16", "M16", "SMART ROUNDS: AIM ASSIST +40%", 0, 0.4f);
-            AddGun(kit, "Minigun", "MINIGUN", "+2 POWER EVERY SHOT", 2, 0.15f);
-            kit.playerModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Models 1/hero_color.fbx");
-            kit.playerScale = 1.75f / Mathf.Max(0.1f, MeasureHeight(kit.playerModel));
-
-            const string characterPath = "Assets/ThirdParty/Models 1/fatGuy_riggrd.fbx";
-            // Outfits paint the mesh with vertex colours at runtime, which needs its data on the CPU
-            if (AssetImporter.GetAtPath(characterPath) is ModelImporter characterImporter && !characterImporter.isReadable)
-            {
-                characterImporter.isReadable = true;
-                characterImporter.SaveAndReimport();
-            }
-            kit.characterModel = AssetDatabase.LoadAssetAtPath<GameObject>(characterPath);
-            kit.characterScale = 1.8f / Mathf.Max(0.1f, MeasureHeight(kit.characterModel));
-            kit.characterAnimator = BuildAnimator();
-            kit.outfitMaterial = ToonMaterial("Outfit", Color.white);
-            kit.outfitMaterial.SetFloat("_LitAmbient", 0.7f);
-            kit.outfitMaterial.SetFloat("_Rim", 0.3f);
-            kit.outfitMaterial.SetColor("_ShadowTint", new Color(0.82f, 0.78f, 0.92f));
-            kit.enemyMaterial = ToonMaterial("Enemy", new Color(0.86f, 0.16f, 0.16f));
-            kit.bossMaterial = ToonMaterial("Boss", new Color(1f, 0.76f, 0.18f));
-            kit.civilianMaterials = new List<Material>
-            {
-                ToonMaterial("Civilian_White", new Color(0.94f, 0.94f, 0.96f)), ToonMaterial("Civilian_Blue", new Color(0.42f, 0.66f, 0.95f)),
-                ToonMaterial("Civilian_Teal", new Color(0.36f, 0.82f, 0.78f)), ToonMaterial("Civilian_Lilac", new Color(0.72f, 0.64f, 0.95f)),
-                ToonMaterial("Civilian_Mint", new Color(0.62f, 0.90f, 0.62f)), ToonMaterial("Civilian_Sky", new Color(0.70f, 0.86f, 1f)),
-            };
+            kit.playerModel = null;
+            kit.characterModel = null;
+            kit.characterAnimator = null;
+            kit.outfitMaterial = null;
+            kit.enemyMaterial = kit.bossMaterial = null;
+            kit.civilianMaterials = new List<Material>();
+            kit.barrel = null;
+            kit.barrelMaterial = null;
 
             kit.hitEffect = Prefab("CartoonyPunchExtreme");
             kit.killPopEffect = Prefab("KaPow");
             kit.explosionEffect = Prefab("explosion_stylized_medium_originalFire");
-            kit.muzzleEffect = Prefab("GunFireYellow");
-            kit.sparkEffect = Prefab("SparkExplosionYellow");
-            kit.dustEffect = Prefab("DustDirtyPoof");
-            kit.confettiEffect = Prefab("ConfettiBlastOrangePurple");
-            kit.sparkleEffect = Prefab("SparkleYellow");
-            kit.startleEffect = Prefab("EmojiShocked");
-            kit.glassWindow = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Breakable Windows/Prefabs/Window.prefab");
-
-            kit.rifleShot = Clip("Rifle Shooting");
-            kit.bodyHit = Clip("zapsplat_impacts_body_hit");
-            kit.explosion = Clip("etfx_explosion_rocket");
-            kit.headshot = Clip("headshot");
-            kit.glassBreak = Clip("breakingwindow");
-            kit.levelComplete = Clip("Level Complete Ring");
-            kit.missed = Clip("missed key");
+            // Only the three MatchEffects uses: the others (Ricochet Rush's muzzle, sparks, dust, confetti, sparkles,
+            // the shocked emoji) were shipped and never shown (session 16)
+            kit.muzzleEffect = kit.sparkEffect = kit.dustEffect = kit.confettiEffect = kit.sparkleEffect = kit.startleEffect = null;
+            kit.glassWindow = null;
+            kit.props = StreamedProps();
+            kit.rifleShot = kit.bodyHit = kit.explosion = kit.headshot = kit.glassBreak = kit.levelComplete = kit.missed = null;
+            kit.extra = new List<AudioClip>();
 
             BuildLook(kit);
+            MakeReadable(pieces: kit);
             UrpSetup.PostProfile();
 
             EditorUtility.SetDirty(kit);
+            BuildLiteKit(kit);
             AssetDatabase.SaveAssets();
             Debug.Log($"[CannonCity] City kit: {kit.buildings.Count} buildings, {kit.tallBuildings.Count} towers, {kit.cars.Count} cars, " +
-                      $"{kit.bigVehicles.Count} big vehicles, {kit.sidewalkProps.Count} props, character scale {kit.characterScale:0.00}, " +
-                      $"rifle {(kit.sniperRifle != null ? "found" : "missing")}, effects {(kit.hitEffect != null && kit.explosionEffect != null ? "ok" : "MISSING")}");
+                      $"{kit.bigVehicles.Count} big vehicles, {kit.sidewalkProps.Count} props, {kit.trees.Count} trees, {kit.streetLights.Count} lights, " +
+                      $"{kit.props.Count} Blender props, effects {(kit.hitEffect != null && kit.explosionEffect != null && kit.killPopEffect != null ? "ok" : "MISSING")}");
+        }
+
+        /// <summary>The Blender city props in <see cref="StreamedPropsDir"/> (water towers, poles, awnings, fire escapes, solar panels).</summary>
+        private static List<GameObject> StreamedProps()
+        {
+            var props = new List<GameObject>();
+            if (!Directory.Exists(StreamedPropsDir)) return props;
+            foreach (string file in Directory.GetFiles(StreamedPropsDir, "*.fbx"))
+            {
+                GameObject go = AssetDatabase.LoadAssetAtPath<GameObject>(file.Replace('\\', '/'));
+                if (go != null) props.Add(go);
+            }
+            props.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            return props;
+        }
+
+        /// <summary>
+        /// The phones' lighter kit (owner, session 16): the same city without the skyscraper pack (MapDresser then takes
+        /// Mini City blocks for the tall buildings and the skyline) and without the art pack's effects (the game's own
+        /// procedural ones stay), with only the toon materials its pieces use, so nothing of the towers comes along.
+        /// </summary>
+        private static void BuildLiteKit(CityKit kit)
+        {
+            CityKit lite = AssetDatabase.LoadAssetAtPath<CityKit>(LiteKitPath);
+            if (lite == null)
+            {
+                lite = ScriptableObject.CreateInstance<CityKit>();
+                AssetDatabase.CreateAsset(lite, LiteKitPath);
+            }
+            EditorUtility.CopySerialized(kit, lite);
+            lite.name = Path.GetFileNameWithoutExtension(LiteKitPath);
+            lite.tallBuildings = new List<CityKit.Piece>();
+            lite.hitEffect = lite.killPopEffect = lite.explosionEffect = null;
+            var pieces = new List<CityKit.Piece>();
+            pieces.AddRange(lite.buildings);
+            pieces.AddRange(lite.streetLights);
+            pieces.AddRange(lite.trees);
+            pieces.AddRange(lite.sidewalkProps);
+            pieces.AddRange(lite.rooftopProps);
+            pieces.AddRange(lite.cars);
+            pieces.AddRange(lite.bigVehicles);
+            pieces.AddRange(lite.clouds);
+            pieces.AddRange(lite.bushes);
+            pieces.AddRange(lite.cones);
+            pieces.AddRange(new[] { lite.trafficLight, lite.busStop, lite.hotdogCart, lite.deliveryTruck, lite.crate, lite.dumpster, lite.planter, lite.barrier, lite.petrolPump, lite.fountain });
+            var used = new HashSet<Material>();
+            foreach (CityKit.Piece p in pieces)
+            {
+                if (p == null || p.prefab == null) continue;
+                foreach (Renderer r in p.prefab.GetComponentsInChildren<Renderer>(true))
+                foreach (Material m in r.sharedMaterials)
+                    if (m != null) used.Add(m);
+            }
+            var from = new List<Material>();
+            var to = new List<Material>();
+            for (int i = 0; i < kit.lookFrom.Count && i < kit.lookTo.Count; i++)
+            {
+                if (!used.Contains(kit.lookFrom[i])) continue;
+                from.Add(kit.lookFrom[i]);
+                to.Add(kit.lookTo[i]);
+            }
+            lite.lookFrom = from;
+            lite.lookTo = to;
+            lite.ResetLook();
+            EditorUtility.SetDirty(lite);
+            Debug.Log($"[CannonCity] Lite city kit (phones): {lite.buildings.Count} buildings, no towers, {to.Count} of {kit.lookTo.Count} toon materials, no art pack effects");
+        }
+
+        /// <summary>
+        /// The city is put together at run time and static-batched there (StaticBatchingUtility), which needs the
+        /// pieces' meshes readable on the CPU: a few hundred kilobytes for a few dozen draw calls instead of hundreds.
+        /// </summary>
+        private static void MakeReadable(CityKit pieces)
+        {
+            var all = new List<CityKit.Piece>();
+            all.AddRange(pieces.buildings);
+            all.AddRange(pieces.tallBuildings);
+            all.AddRange(pieces.streetLights);
+            all.AddRange(pieces.trees);
+            all.AddRange(pieces.sidewalkProps);
+            all.AddRange(pieces.rooftopProps);
+            all.AddRange(pieces.cars);
+            all.AddRange(pieces.bigVehicles);
+            all.AddRange(pieces.bushes);
+            all.AddRange(pieces.cones);
+            all.AddRange(pieces.clouds);
+            all.AddRange(new[] { pieces.trafficLight, pieces.busStop, pieces.hotdogCart, pieces.crate, pieces.dumpster, pieces.planter, pieces.barrier, pieces.petrolPump, pieces.fountain });
+            var paths = new HashSet<string>();
+            foreach (CityKit.Piece p in all)
+            {
+                if (p == null || p.prefab == null) continue;
+                foreach (MeshFilter mf in p.prefab.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf.sharedMesh != null) paths.Add(AssetDatabase.GetAssetPath(mf.sharedMesh));
+            }
+            int changed = 0;
+            foreach (string path in paths)
+            {
+                if (!(AssetImporter.GetAtPath(path) is ModelImporter mi) || mi.isReadable) continue;
+                mi.isReadable = true;
+                mi.SaveAndReimport();
+                changed++;
+            }
+            Debug.Log($"[CannonCity] City kit: {paths.Count} models, {changed} made readable for static batching");
+            MipmapAtlas();
+        }
+
+        /// <summary>
+        /// Polygon Mini City's atlas came without mipmaps, so far pieces sampled its window panes and stripes one
+        /// texel in many and sparkled (session 10, "the far view is shown too much pixelated"). Its colour swatches are
+        /// 32 texels, so mips only start mixing neighbours five levels down, on pieces a few pixels big.
+        /// </summary>
+        private static void MipmapAtlas()
+        {
+            const string atlas = "Assets/ThirdParty/PolygonMini_City/Materials/PolygonMinis_Texture_01.png";
+            if (!(AssetImporter.GetAtPath(atlas) is TextureImporter ti) || ti.mipmapEnabled) return;
+            ti.mipmapEnabled = true;
+            ti.SaveAndReimport();
+            Debug.Log("[CannonCity] City kit: mipmaps on for " + atlas);
         }
 
         /// <summary>
@@ -181,7 +272,9 @@ namespace CannonCity.EditorTools
             pieces.AddRange(kit.cars);
             pieces.AddRange(kit.bigVehicles);
             pieces.AddRange(kit.clouds);
-            pieces.AddRange(new[] { kit.trafficLight, kit.busStop, kit.hotdogCart, kit.deliveryTruck, kit.crate, kit.sniperRifle });
+            pieces.AddRange(kit.bushes);
+            pieces.AddRange(kit.cones);
+            pieces.AddRange(new[] { kit.trafficLight, kit.busStop, kit.hotdogCart, kit.deliveryTruck, kit.crate, kit.dumpster, kit.planter, kit.barrier, kit.petrolPump, kit.fountain });
             var from = new List<Material>();
             var to = new List<Material>();
             var models = new List<GameObject>();
@@ -403,13 +496,69 @@ namespace CannonCity.EditorTools
             go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             go.transform.localScale = Vector3.one;
             Bounds b = Measure(go);
-            Object.DestroyImmediate(go);
             float s = height > 0f ? height / Mathf.Max(0.001f, b.size.y) : scale;
+            RoofProfile(go, b, 1f / Mathf.Max(1e-4f, s), out float roof, out float flat, out float raised);
+            Object.DestroyImmediate(go);
             return new CityKit.Piece
             {
                 prefab = prefab, scale = s, size = b.size * s,
-                baseOffset = new Vector3(b.center.x, b.min.y, b.center.z) * s
+                baseOffset = new Vector3(b.center.x, b.min.y, b.center.z) * s,
+                roof = roof * s, flat = flat, raised = raised
             };
+        }
+
+        /// <summary>
+        /// The top of a model seen from above (session 11): on a 16 x 16 grid over its bounds, the highest surface at
+        /// each point; <paramref name="roof"/> is the median of those heights above the bounds' bottom (unscaled),
+        /// <paramref name="flat"/> the share within a metre of it and <paramref name="raised"/> the share more than
+        /// 1.5 m above it, in game metres (<paramref name="metre"/>: one game metre in the model's units).
+        /// </summary>
+        private static void RoofProfile(GameObject go, Bounds b, float metre, out float roof, out float flat, out float raised)
+        {
+            roof = flat = raised = 0f;
+            List<Vector3> tris = new List<Vector3>(8192);
+            foreach (MeshFilter mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                Mesh mesh = mf.sharedMesh;
+                if (mesh == null || !mesh.isReadable) continue;
+                Matrix4x4 w = mf.transform.localToWorldMatrix;
+                Vector3[] v = mesh.vertices;
+                int[] t = mesh.triangles;
+                for (int i = 0; i < t.Length; i++) tris.Add(w.MultiplyPoint3x4(v[t[i]]));
+            }
+            if (tris.Count == 0) return;
+            const int N = 16;
+            List<float> tops = new List<float>(N * N);
+            for (int gz = 0; gz < N; gz++)
+            for (int gx = 0; gx < N; gx++)
+            {
+                float x = Mathf.Lerp(b.min.x, b.max.x, (gx + 0.5f) / N), z = Mathf.Lerp(b.min.z, b.max.z, (gz + 0.5f) / N);
+                float top = float.NegativeInfinity;
+                for (int i = 0; i + 2 < tris.Count; i += 3)
+                {
+                    Vector3 a = tris[i], c = tris[i + 1], d = tris[i + 2];
+                    // Barycentric weights of (x, z) in the triangle's footprint
+                    float den = (c.z - d.z) * (a.x - d.x) + (d.x - c.x) * (a.z - d.z);
+                    if (Mathf.Abs(den) < 1e-9f) continue;
+                    float u = ((c.z - d.z) * (x - d.x) + (d.x - c.x) * (z - d.z)) / den;
+                    float w2 = ((d.z - a.z) * (x - d.x) + (a.x - d.x) * (z - d.z)) / den;
+                    if (u < 0f || w2 < 0f || u + w2 > 1f) continue;
+                    float y = u * a.y + w2 * c.y + (1f - u - w2) * d.y;
+                    if (y > top) top = y;
+                }
+                if (!float.IsNegativeInfinity(top)) tops.Add(top - b.min.y);
+            }
+            if (tops.Count == 0) return;
+            tops.Sort();
+            roof = tops[tops.Count / 2];
+            int near = 0, above = 0;
+            foreach (float h in tops)
+            {
+                if (Mathf.Abs(h - roof) <= metre) near++;
+                if (h > roof + 1.5f * metre) above++;
+            }
+            flat = near / (float)tops.Count;
+            raised = above / (float)tops.Count;
         }
 
         private static Bounds Measure(GameObject go)

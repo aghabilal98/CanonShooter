@@ -8,6 +8,12 @@
       "port": 8775
     },
     {
+      "name": "cannon-poki-third",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8778", "--bind", "127.0.0.1", "--directory", "Builds/WebGL_Poki_ThirdPerson"],
+      "port": 8778
+    },
+    {
       "name": "cannon-youtube",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8776", "--bind", "127.0.0.1", "--directory", "Builds/WebGL_YouTube"],

@@ -592,7 +592,7 @@ ModelImporter:
     - serializedVersion: 16
       name: IdleLadder_Left
       takeName: IdleLadder
-      internalID: 0
+      internalID: 7400000
       firstFrame: 0
       lastFrame: 75
       wrapMode: 0
@@ -601,8 +601,8 @@ ModelImporter:
       cycleOffset: 0
       loop: 0
       hasAdditiveReferencePose: 0
-      loopTime: 0
-      loopBlend: 0
+      loopTime: 1
+      loopBlend: 1
       loopBlendOrientation: 1
       loopBlendPositionY: 1
       loopBlendPositionXZ: 1
@@ -614,192 +614,14 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events: []
-      transformMask:
-      - path: 
-        weight: 1
-      - path: Armature
-        weight: 1
-      - path: Armature/VBOT_:Hips
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/leftFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End/VBOT_:LeftToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/rightFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End/VBOT_:RightToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4/VBOT_:LeftHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4/VBOT_:LeftHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4/VBOT_:LeftHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4/VBOT_:LeftHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4/VBOT_:LeftHandThumb4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End/VBOT_:HeadTop_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4/VBOT_:RightHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4/VBOT_:RightHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4/VBOT_:RightHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4/VBOT_:RightHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4/VBOT_:RightHandThumb4_end
-        weight: 0
-      - path: Mesh_LOD
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD0
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD1
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD2
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD3
-        weight: 0
-      - path: ragdollAudioSource
-        weight: 0
-      - path: ragdollAudioSource/collisionAudio
-        weight: 0
+      transformMask: []
       maskType: 3
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
       name: ClimbLadder_Left
       takeName: ClimbLadder_Single
-      internalID: 0
+      internalID: 7400002
       firstFrame: 0
       lastFrame: 26
       wrapMode: 0
@@ -808,8 +630,8 @@ ModelImporter:
       cycleOffset: 0
       loop: 0
       hasAdditiveReferencePose: 0
-      loopTime: 0
-      loopBlend: 0
+      loopTime: 1
+      loopBlend: 1
       loopBlendOrientation: 1
       loopBlendPositionY: 0
       loopBlendPositionXZ: 1
@@ -821,192 +643,14 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events: []
-      transformMask:
-      - path: 
-        weight: 1
-      - path: Armature
-        weight: 1
-      - path: Armature/VBOT_:Hips
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/leftFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End/VBOT_:LeftToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/rightFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End/VBOT_:RightToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4/VBOT_:LeftHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4/VBOT_:LeftHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4/VBOT_:LeftHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4/VBOT_:LeftHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4/VBOT_:LeftHandThumb4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End/VBOT_:HeadTop_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4/VBOT_:RightHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4/VBOT_:RightHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4/VBOT_:RightHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4/VBOT_:RightHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4/VBOT_:RightHandThumb4_end
-        weight: 0
-      - path: Mesh_LOD
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD0
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD1
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD2
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD3
-        weight: 0
-      - path: ragdollAudioSource
-        weight: 0
-      - path: ragdollAudioSource/collisionAudio
-        weight: 0
+      transformMask: []
       maskType: 3
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
       name: EnterLadderBottom_Left
       takeName: EnterLadderBottom
-      internalID: 0
+      internalID: 7400004
       firstFrame: 0
       lastFrame: 28
       wrapMode: 0
@@ -1028,192 +672,14 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events: []
-      transformMask:
-      - path: 
-        weight: 1
-      - path: Armature
-        weight: 1
-      - path: Armature/VBOT_:Hips
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/leftFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End/VBOT_:LeftToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/rightFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End/VBOT_:RightToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4/VBOT_:LeftHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4/VBOT_:LeftHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4/VBOT_:LeftHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4/VBOT_:LeftHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4/VBOT_:LeftHandThumb4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End/VBOT_:HeadTop_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4/VBOT_:RightHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4/VBOT_:RightHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4/VBOT_:RightHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4/VBOT_:RightHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4/VBOT_:RightHandThumb4_end
-        weight: 0
-      - path: Mesh_LOD
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD0
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD1
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD2
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD3
-        weight: 0
-      - path: ragdollAudioSource
-        weight: 0
-      - path: ragdollAudioSource/collisionAudio
-        weight: 0
+      transformMask: []
       maskType: 3
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
       name: EnterLadderTop_Left
       takeName: EnterLadderTop
-      internalID: 0
+      internalID: 7400006
       firstFrame: 0
       lastFrame: 56
       wrapMode: 0
@@ -1235,192 +701,14 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events: []
-      transformMask:
-      - path: 
-        weight: 1
-      - path: Armature
-        weight: 1
-      - path: Armature/VBOT_:Hips
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/leftFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End/VBOT_:LeftToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/rightFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End/VBOT_:RightToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4/VBOT_:LeftHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4/VBOT_:LeftHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4/VBOT_:LeftHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4/VBOT_:LeftHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4/VBOT_:LeftHandThumb4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End/VBOT_:HeadTop_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4/VBOT_:RightHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4/VBOT_:RightHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4/VBOT_:RightHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4/VBOT_:RightHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4/VBOT_:RightHandThumb4_end
-        weight: 0
-      - path: Mesh_LOD
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD0
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD1
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD2
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD3
-        weight: 0
-      - path: ragdollAudioSource
-        weight: 0
-      - path: ragdollAudioSource/collisionAudio
-        weight: 0
+      transformMask: []
       maskType: 3
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
       name: ExitLadderTop_Left
       takeName: ExitLadderTop
-      internalID: 0
+      internalID: 7400008
       firstFrame: 0
       lastFrame: 62
       wrapMode: 0
@@ -1442,192 +730,14 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events: []
-      transformMask:
-      - path: 
-        weight: 1
-      - path: Armature
-        weight: 1
-      - path: Armature/VBOT_:Hips
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/leftFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End/VBOT_:LeftToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/rightFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End/VBOT_:RightToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4/VBOT_:LeftHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4/VBOT_:LeftHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4/VBOT_:LeftHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4/VBOT_:LeftHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4/VBOT_:LeftHandThumb4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End/VBOT_:HeadTop_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4/VBOT_:RightHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4/VBOT_:RightHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4/VBOT_:RightHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4/VBOT_:RightHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4/VBOT_:RightHandThumb4_end
-        weight: 0
-      - path: Mesh_LOD
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD0
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD1
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD2
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD3
-        weight: 0
-      - path: ragdollAudioSource
-        weight: 0
-      - path: ragdollAudioSource/collisionAudio
-        weight: 0
+      transformMask: []
       maskType: 3
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
       name: ExitLadderBottom_Left
       takeName: ExitLadderBottom
-      internalID: 0
+      internalID: 7400010
       firstFrame: 0
       lastFrame: 22
       wrapMode: 0
@@ -1649,192 +759,14 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events: []
-      transformMask:
-      - path: 
-        weight: 1
-      - path: Armature
-        weight: 1
-      - path: Armature/VBOT_:Hips
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/leftFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End/VBOT_:LeftToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/rightFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End/VBOT_:RightToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4/VBOT_:LeftHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4/VBOT_:LeftHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4/VBOT_:LeftHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4/VBOT_:LeftHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4/VBOT_:LeftHandThumb4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End/VBOT_:HeadTop_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4/VBOT_:RightHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4/VBOT_:RightHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4/VBOT_:RightHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4/VBOT_:RightHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4/VBOT_:RightHandThumb4_end
-        weight: 0
-      - path: Mesh_LOD
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD0
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD1
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD2
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD3
-        weight: 0
-      - path: ragdollAudioSource
-        weight: 0
-      - path: ragdollAudioSource/collisionAudio
-        weight: 0
+      transformMask: []
       maskType: 3
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
       name: ExitLadderJumping_Left
       takeName: ExitLadderJumping
-      internalID: 0
+      internalID: 7400012
       firstFrame: 0
       lastFrame: 30
       wrapMode: 0
@@ -1856,185 +788,7 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events: []
-      transformMask:
-      - path: 
-        weight: 1
-      - path: Armature
-        weight: 1
-      - path: Armature/VBOT_:Hips
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/leftFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:LeftUpLeg/VBOT_:LeftLeg/VBOT_:LeftFoot/VBOT_:LeftToeBase/VBOT_:LeftToe_End/VBOT_:LeftToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/rightFoot_trigger
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:RightUpLeg/VBOT_:RightLeg/VBOT_:RightFoot/VBOT_:RightToeBase/VBOT_:RightToe_End/VBOT_:RightToe_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandIndex1/VBOT_:LeftHandIndex2/VBOT_:LeftHandIndex3/VBOT_:LeftHandIndex4/VBOT_:LeftHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandMiddle1/VBOT_:LeftHandMiddle2/VBOT_:LeftHandMiddle3/VBOT_:LeftHandMiddle4/VBOT_:LeftHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandPinky1/VBOT_:LeftHandPinky2/VBOT_:LeftHandPinky3/VBOT_:LeftHandPinky4/VBOT_:LeftHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandRing1/VBOT_:LeftHandRing2/VBOT_:LeftHandRing3/VBOT_:LeftHandRing4/VBOT_:LeftHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:LeftShoulder/VBOT_:LeftArm/VBOT_:LeftForeArm/VBOT_:LeftHand/VBOT_:LeftHandThumb1/VBOT_:LeftHandThumb2/VBOT_:LeftHandThumb3/VBOT_:LeftHandThumb4/VBOT_:LeftHandThumb4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:Neck/VBOT_:Head/VBOT_:HeadTop_End/VBOT_:HeadTop_End_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandIndex1/VBOT_:RightHandIndex2/VBOT_:RightHandIndex3/VBOT_:RightHandIndex4/VBOT_:RightHandIndex4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandMiddle1/VBOT_:RightHandMiddle2/VBOT_:RightHandMiddle3/VBOT_:RightHandMiddle4/VBOT_:RightHandMiddle4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandPinky1/VBOT_:RightHandPinky2/VBOT_:RightHandPinky3/VBOT_:RightHandPinky4/VBOT_:RightHandPinky4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandRing1/VBOT_:RightHandRing2/VBOT_:RightHandRing3/VBOT_:RightHandRing4/VBOT_:RightHandRing4_end
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3
-        weight: 1
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4
-        weight: 0
-      - path: Armature/VBOT_:Hips/VBOT_:Spine/VBOT_:Spine1/VBOT_:Spine2/VBOT_:RightShoulder/VBOT_:RightArm/VBOT_:RightForeArm/VBOT_:RightHand/VBOT_:RightHandThumb1/VBOT_:RightHandThumb2/VBOT_:RightHandThumb3/VBOT_:RightHandThumb4/VBOT_:RightHandThumb4_end
-        weight: 0
-      - path: Mesh_LOD
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD0
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD1
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD2
-        weight: 0
-      - path: Mesh_LOD/VBOT_:VBOT_LOD3
-        weight: 0
-      - path: ragdollAudioSource
-        weight: 0
-      - path: ragdollAudioSource/collisionAudio
-        weight: 0
+      transformMask: []
       maskType: 3
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
@@ -2087,8 +841,869 @@ ModelImporter:
   importAnimation: 1
   humanDescription:
     serializedVersion: 3
-    human: []
-    skeleton: []
+    human:
+    - boneName: VBOT_:Hips
+      humanName: Hips
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftUpLeg
+      humanName: LeftUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightUpLeg
+      humanName: RightUpperLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftLeg
+      humanName: LeftLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightLeg
+      humanName: RightLowerLeg
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftFoot
+      humanName: LeftFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightFoot
+      humanName: RightFoot
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:Spine
+      humanName: Spine
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:Spine1
+      humanName: Chest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:Neck
+      humanName: Neck
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:Head
+      humanName: Head
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftShoulder
+      humanName: LeftShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightShoulder
+      humanName: RightShoulder
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftArm
+      humanName: LeftUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightArm
+      humanName: RightUpperArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftForeArm
+      humanName: LeftLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightForeArm
+      humanName: RightLowerArm
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHand
+      humanName: LeftHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHand
+      humanName: RightHand
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftToeBase
+      humanName: LeftToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightToeBase
+      humanName: RightToes
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandThumb1
+      humanName: Left Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandThumb2
+      humanName: Left Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandThumb3
+      humanName: Left Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandIndex1
+      humanName: Left Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandIndex2
+      humanName: Left Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandIndex3
+      humanName: Left Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandMiddle1
+      humanName: Left Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandMiddle2
+      humanName: Left Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandMiddle3
+      humanName: Left Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandRing1
+      humanName: Left Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandRing2
+      humanName: Left Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandRing3
+      humanName: Left Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandPinky1
+      humanName: Left Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandPinky2
+      humanName: Left Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:LeftHandPinky3
+      humanName: Left Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandThumb1
+      humanName: Right Thumb Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandThumb2
+      humanName: Right Thumb Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandThumb3
+      humanName: Right Thumb Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandIndex1
+      humanName: Right Index Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandIndex2
+      humanName: Right Index Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandIndex3
+      humanName: Right Index Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandMiddle1
+      humanName: Right Middle Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandMiddle2
+      humanName: Right Middle Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandMiddle3
+      humanName: Right Middle Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandRing1
+      humanName: Right Ring Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandRing2
+      humanName: Right Ring Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandRing3
+      humanName: Right Ring Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandPinky1
+      humanName: Right Little Proximal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandPinky2
+      humanName: Right Little Intermediate
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:RightHandPinky3
+      humanName: Right Little Distal
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    - boneName: VBOT_:Spine2
+      humanName: UpperChest
+      limit:
+        min: {x: 0, y: 0, z: 0}
+        max: {x: 0, y: 0, z: 0}
+        value: {x: 0, y: 0, z: 0}
+        length: 0
+        modified: 0
+    skeleton:
+    - name: Ladder_Action_Animation_L(Clone)
+      parentName: 
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Armature
+      parentName: Ladder_Action_Animation_L(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0.000000081460335, y: -0, z: -0, w: 1}
+      scale: {x: 0.01, y: 0.01, z: 0.01}
+    - name: VBOT_:Hips
+      parentName: Armature
+      position: {x: 0.00016212533, y: 101.33137, z: 13.431498}
+      rotation: {x: 0.022720799, y: 0.00000087110163, z: -0.00001442486, w: 0.99974185}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:LeftUpLeg
+      parentName: VBOT_:Hips
+      position: {x: -10.920647, y: -5.3976464, z: 1.9481007}
+      rotation: {x: -0.0053856755, y: 0.14214946, z: 0.988288, w: 0.055239946}
+      scale: {x: 1.0000803, y: 1.0000002, z: 1.0000001}
+    - name: VBOT_:LeftLeg
+      parentName: VBOT_:LeftUpLeg
+      position: {x: 0.000001373686, y: 46.4423, z: -0.00000012147937}
+      rotation: {x: -0.25762787, y: -0.014592011, z: 0.0061045033, w: 0.96611476}
+      scale: {x: 0.9999995, y: 0.9999993, z: 0.9999998}
+    - name: VBOT_:LeftFoot
+      parentName: VBOT_:LeftLeg
+      position: {x: 0.00000043968424, y: 42.52575, z: 0.0000009657814}
+      rotation: {x: 0.5660943, y: 0.01475591, z: 0.045174237, w: 0.8229695}
+      scale: {x: 1.0000001, y: 1, z: 1.0000004}
+    - name: leftFoot_trigger
+      parentName: VBOT_:LeftFoot
+      position: {x: 0.01, y: 8.91, z: -6.67}
+      rotation: {x: 0.003784216, y: 0.44498438, z: 0.89552945, w: 0.0012697623}
+      scale: {x: 99.99203, y: 100.00004, z: 100.000015}
+    - name: VBOT_:LeftToeBase
+      parentName: VBOT_:LeftFoot
+      position: {x: -0.0000004688045, y: 16.945314, z: -0.0000008046626}
+      rotation: {x: 0.30737463, y: 0.05506234, z: -0.017816061, w: 0.94982713}
+      scale: {x: 0.9999997, y: 0.9999995, z: 0.99999946}
+    - name: VBOT_:LeftToe_End
+      parentName: VBOT_:LeftToeBase
+      position: {x: -0.0000015217809, y: 6.208491, z: 0.000000059604645}
+      rotation: {x: -0.000000012223608, y: -0.000004991947, z: 0.00000046117927, w: 1}
+      scale: {x: 1, y: 1.0000001, z: 1}
+    - name: VBOT_:LeftToe_End_end
+      parentName: VBOT_:LeftToe_End
+      position: {x: -0, y: 6.20849, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightUpLeg
+      parentName: VBOT_:Hips
+      position: {x: 10.920648, y: -5.3976483, z: 1.6830438}
+      rotation: {x: 0.0041492013, y: 0.11820754, z: 0.9923496, w: -0.035384513}
+      scale: {x: 1.0005851, y: 0.99999964, z: 1.0000213}
+    - name: VBOT_:RightLeg
+      parentName: VBOT_:RightUpLeg
+      position: {x: 0.0000003669938, y: 46.442978, z: 0.00000006676418}
+      rotation: {x: -0.26831076, y: 0.008006962, z: -0.007534667, w: 0.9632697}
+      scale: {x: 0.99999946, y: 1.0000006, z: 0.9999998}
+    - name: VBOT_:RightFoot
+      parentName: VBOT_:RightLeg
+      position: {x: 0.00000071883176, y: 42.515278, z: -0.0000045327465}
+      rotation: {x: 0.5976003, y: -0.0044121123, z: -0.026083441, w: 0.8013577}
+      scale: {x: 1.0000006, y: 1.0000002, z: 0.9999993}
+    - name: rightFoot_trigger
+      parentName: VBOT_:RightFoot
+      position: {x: -0.01, y: 8.86, z: -6.73}
+      rotation: {x: -0.0036968633, y: 0.44809806, z: 0.893976, w: -0.0012214006}
+      scale: {x: 99.94154, y: 100.00002, z: 99.99792}
+    - name: VBOT_:RightToeBase
+      parentName: VBOT_:RightFoot
+      position: {x: 0.000000012107192, y: 17.102888, z: 0.0000004842877}
+      rotation: {x: 0.30412894, y: -0.055209752, z: 0.017741166, w: 0.9508642}
+      scale: {x: 0.9999993, y: 1.0000002, z: 0.9999997}
+    - name: VBOT_:RightToe_End
+      parentName: VBOT_:RightToeBase
+      position: {x: 0.000000996515, y: 6.241361, z: -0.0000001788139}
+      rotation: {x: 4.5922853e-12, y: 0.000034487937, z: -0.00000013315805, w: 1}
+      scale: {x: 1, y: 1, z: 0.99999994}
+    - name: VBOT_:RightToe_End_end
+      parentName: VBOT_:RightToe_End
+      position: {x: -0, y: 6.2414274, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:Spine
+      parentName: VBOT_:Hips
+      position: {x: -1.6871124e-10, y: 9.702705, z: -0.15236208}
+      rotation: {x: -0.007850864, y: -0.00000059645015, z: 0.000014437651, w: 0.9999692}
+      scale: {x: 1, y: 1.0000002, z: 1.0000002}
+    - name: VBOT_:Spine1
+      parentName: VBOT_:Spine
+      position: {x: 1.02090515e-11, y: 11.321213, z: -0.0000001788139}
+      rotation: {x: -0.0000000027936586, y: 4.6559617e-10, z: -2.583078e-12, w: 1}
+      scale: {x: 1, y: 0.9999999, z: 0.9999999}
+    - name: VBOT_:Spine2
+      parentName: VBOT_:Spine1
+      position: {x: 0.00000022858657, y: 12.938549, z: 0.0000012744288}
+      rotation: {x: 0.009410268, y: -0.078707434, z: 0.0005961724, w: 0.9968532}
+      scale: {x: 1, y: 0.9999999, z: 0.9999999}
+    - name: VBOT_:LeftShoulder
+      parentName: VBOT_:Spine2
+      position: {x: -6.233017, y: 12.723451, z: -0.060752567}
+      rotation: {x: 0.5655507, y: -0.42279142, z: 0.5711599, w: 0.41854063}
+      scale: {x: 0.99999946, y: 0.9999997, z: 0.9999995}
+    - name: VBOT_:LeftArm
+      parentName: VBOT_:LeftShoulder
+      position: {x: -0.00000041723246, y: 12.885075, z: 0.000009480863}
+      rotation: {x: -0.1409432, y: -0.25057128, z: -0.007107853, w: 0.95775706}
+      scale: {x: 0.9999999, y: 1.0000001, z: 1.0000001}
+    - name: VBOT_:LeftForeArm
+      parentName: VBOT_:LeftArm
+      position: {x: -0.00000024976904, y: 28.782936, z: 0.000004796884}
+      rotation: {x: -0.01278205, y: 0.065098934, z: -0.02193621, w: 0.99755585}
+      scale: {x: 1.0000001, y: 0.9999997, z: 0.9999999}
+    - name: VBOT_:LeftHand
+      parentName: VBOT_:LeftForeArm
+      position: {x: -0.00000031946905, y: 29.885254, z: -0.000005662033}
+      rotation: {x: -0.03146093, y: 0.113808155, z: 0.08047845, w: 0.9897379}
+      scale: {x: 1.0000005, y: 1, z: 1.0000001}
+    - name: VBOT_:LeftHandIndex1
+      parentName: VBOT_:LeftHand
+      position: {x: 3.306355, y: 10.214577, z: 0.16185996}
+      rotation: {x: 0.051986765, y: -0.053658053, z: -0.007811282, w: 0.9971746}
+      scale: {x: 0.99999946, y: 1.0000005, z: 0.9999995}
+    - name: VBOT_:LeftHandIndex2
+      parentName: VBOT_:LeftHandIndex1
+      position: {x: -0.0022915674, y: 3.7429478, z: -0.0000026019693}
+      rotation: {x: 0.03400804, y: -0.000080075086, z: 0.00076600997, w: 0.9994213}
+      scale: {x: 0.9999999, y: 0.99999964, z: 1.0000001}
+    - name: VBOT_:LeftHandIndex3
+      parentName: VBOT_:LeftHandIndex2
+      position: {x: 0.0010102539, y: 3.357671, z: 0.0000006369954}
+      rotation: {x: 0.03400123, y: -0.00015157154, z: 0.00036589685, w: 0.9994217}
+      scale: {x: 1, y: 0.9999997, z: 1}
+    - name: VBOT_:LeftHandIndex4
+      parentName: VBOT_:LeftHandIndex3
+      position: {x: 0.0012789349, y: 3.0745409, z: -0.000010158708}
+      rotation: {x: 0.000000078579404, y: -0.000000075165104, z: 0.000000031622942, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:LeftHandIndex4_end
+      parentName: VBOT_:LeftHandIndex4
+      position: {x: -0, y: 3.0745401, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:LeftHandMiddle1
+      parentName: VBOT_:LeftHand
+      position: {x: 1.1613122, y: 10.023253, z: -0.011463714}
+      rotation: {x: 0.052330624, y: -0.049642786, z: -0.007850438, w: 0.99736434}
+      scale: {x: 1, y: 1.0000005, z: 0.9999997}
+    - name: VBOT_:LeftHandMiddle2
+      parentName: VBOT_:LeftHandMiddle1
+      position: {x: -0.00060562877, y: 4.0604153, z: 0.000001076325}
+      rotation: {x: 0.034090344, y: -0.00002189725, z: -0.0000828949, w: 0.9994188}
+      scale: {x: 1, y: 0.9999993, z: 1.0000004}
+    - name: VBOT_:LeftHandMiddle3
+      parentName: VBOT_:LeftHandMiddle2
+      position: {x: -0.0018412618, y: 3.8137584, z: 0.0000071693203}
+      rotation: {x: 0.034088444, y: -0.000059808484, z: 0.00066511263, w: 0.9994186}
+      scale: {x: 1, y: 1.0000006, z: 0.9999998}
+    - name: VBOT_:LeftHandMiddle4
+      parentName: VBOT_:LeftHandMiddle3
+      position: {x: 0.0024508962, y: 3.6274834, z: -0.00000015503119}
+      rotation: {x: -0.00000016415085, y: 0.00000009071311, z: 0.00000010500886, w: 1}
+      scale: {x: 1, y: 1.0000002, z: 1}
+    - name: VBOT_:LeftHandMiddle4_end
+      parentName: VBOT_:LeftHandMiddle4
+      position: {x: -0, y: 3.6274853, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:LeftHandPinky1
+      parentName: VBOT_:LeftHand
+      position: {x: -3.1376708, y: 9.433374, z: 0.09271452}
+      rotation: {x: 0.053079832, y: -0.022132324, z: -0.007862811, w: 0.9983141}
+      scale: {x: 1, y: 0.9999998, z: 1}
+    - name: VBOT_:LeftHandPinky2
+      parentName: VBOT_:LeftHandPinky1
+      position: {x: -0.0039647813, y: 3.2343886, z: -0.000012723378}
+      rotation: {x: 0.03421115, y: 0.0000067483616, z: 0.0010452004, w: 0.9994141}
+      scale: {x: 1.0000001, y: 0.9999998, z: 0.9999997}
+    - name: VBOT_:LeftHandPinky3
+      parentName: VBOT_:LeftHandPinky2
+      position: {x: -0.00007703411, y: 2.6718636, z: 0.000018784818}
+      rotation: {x: 0.034213603, y: -0.0000008110474, z: 0.0013463974, w: 0.99941367}
+      scale: {x: 0.9999999, y: 1.0000007, z: 1.0000002}
+    - name: VBOT_:LeftHandPinky4
+      parentName: VBOT_:LeftHandPinky3
+      position: {x: 0.0040414683, y: 2.2874384, z: 0.00000053431444}
+      rotation: {x: -0.00000015660518, y: 0.000000058733924, z: 0.000000040140396, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:LeftHandPinky4_end
+      parentName: VBOT_:LeftHandPinky4
+      position: {x: -0, y: 2.2874296, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:LeftHandRing1
+      parentName: VBOT_:LeftHand
+      position: {x: -1.3299953, y: 10.050946, z: -0.0104290685}
+      rotation: {x: 0.052768264, y: -0.035099864, z: -0.0075230883, w: 0.9979614}
+      scale: {x: 0.99999946, y: 1.0000001, z: 0.9999998}
+    - name: VBOT_:LeftHandRing2
+      parentName: VBOT_:LeftHandRing1
+      position: {x: 0.00056505756, y: 3.2887826, z: -0.00001606815}
+      rotation: {x: 0.03416225, y: -0.000017546115, z: -0.000031174506, w: 0.99941635}
+      scale: {x: 1, y: 0.9999999, z: 1.0000002}
+    - name: VBOT_:LeftHandRing3
+      parentName: VBOT_:LeftHandRing2
+      position: {x: -0.00015043419, y: 3.256652, z: 0.000012098185}
+      rotation: {x: 0.034168884, y: -0.000020962712, z: 0.000042414737, w: 0.9994161}
+      scale: {x: 1.0000001, y: 0.9999999, z: 0.99999964}
+    - name: VBOT_:LeftHandRing4
+      parentName: VBOT_:LeftHandRing3
+      position: {x: -0.00041106943, y: 2.9664993, z: 0.00002689682}
+      rotation: {x: 0.00000013622547, y: -0.00000011233658, z: 0.00000004836966, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:LeftHandRing4_end
+      parentName: VBOT_:LeftHandRing4
+      position: {x: -0, y: 2.966476, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:LeftHandThumb1
+      parentName: VBOT_:LeftHand
+      position: {x: 2.207032, y: 2.891597, z: 1.3849902}
+      rotation: {x: 0.0047155097, y: 0.022736125, z: -0.47864723, w: 0.8777002}
+      scale: {x: 1, y: 1.0000002, z: 0.9999997}
+    - name: VBOT_:LeftHandThumb2
+      parentName: VBOT_:LeftHandThumb1
+      position: {x: -0.4968084, y: 3.0740163, z: 0.0000138506275}
+      rotation: {x: -0.005392751, y: 0.021865819, z: 0.13331386, w: 0.99081796}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: VBOT_:LeftHandThumb3
+      parentName: VBOT_:LeftHandThumb2
+      position: {x: 0.37320492, y: 3.4936538, z: 0.0000001788139}
+      rotation: {x: -0.0032930367, y: 0.023831794, z: -0.03524981, w: 0.99908894}
+      scale: {x: 1, y: 0.9999999, z: 0.99999946}
+    - name: VBOT_:LeftHandThumb4
+      parentName: VBOT_:LeftHandThumb3
+      position: {x: 0.12361198, y: 3.4833508, z: -0.0000095997275}
+      rotation: {x: -0.000000008033076, y: -0.0000000859005, z: 0.00000008150233, w: 1}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: VBOT_:LeftHandThumb4_end
+      parentName: VBOT_:LeftHandThumb4
+      position: {x: -0, y: 3.4855406, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:Neck
+      parentName: VBOT_:Spine2
+      position: {x: -1.8170866e-11, y: 14.5558195, z: -0.0000001788139}
+      rotation: {x: 0.00784941, y: 0.00000005373426, z: -0.000000116791114, w: 0.9999692}
+      scale: {x: 1, y: 0.99999964, z: 0.99999964}
+    - name: VBOT_:Head
+      parentName: VBOT_:Neck
+      position: {x: -7.3683655e-12, y: 5.69728, z: 2.4140098}
+      rotation: {x: 0.000000003757341, y: 1.8380852e-11, z: 2.831299e-10, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:HeadTop_End
+      parentName: VBOT_:Head
+      position: {x: -1.5957928e-11, y: 20.432783, z: 8.657652}
+      rotation: {x: 1.6653348e-16, y: 4.387005e-19, z: 9.1814114e-20, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:HeadTop_End_end
+      parentName: VBOT_:HeadTop_End
+      position: {x: -0, y: 22.19128, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightShoulder
+      parentName: VBOT_:Spine2
+      position: {x: 6.233019, y: 12.722447, z: 0.0031886697}
+      rotation: {x: 0.568461, y: 0.4206153, z: -0.5682299, w: 0.4207727}
+      scale: {x: 0.9999998, y: 1.0000004, z: 0.99999946}
+    - name: VBOT_:RightArm
+      parentName: VBOT_:RightShoulder
+      position: {x: -0.00000042188907, y: 12.88506, z: -0.000003330409}
+      rotation: {x: -0.126193, y: 0.19224855, z: -0.07102371, w: 0.97060364}
+      scale: {x: 0.9999999, y: 0.99999934, z: 0.9999998}
+    - name: VBOT_:RightForeArm
+      parentName: VBOT_:RightArm
+      position: {x: 0.0000005218607, y: 28.777094, z: -0.00000024959442}
+      rotation: {x: -0.010868148, y: -0.05505672, z: 0.027543534, w: 0.9980441}
+      scale: {x: 0.9999995, y: 1.0000006, z: 1.0000001}
+    - name: VBOT_:RightHand
+      parentName: VBOT_:RightForeArm
+      position: {x: 0.0000002084125, y: 29.88406, z: 0.000014346091}
+      rotation: {x: 0.013748095, y: 0.025603551, z: -0.08808502, w: 0.995689}
+      scale: {x: 1.0000007, y: 1, z: 1}
+    - name: VBOT_:RightHandIndex1
+      parentName: VBOT_:RightHand
+      position: {x: -3.2609918, y: 10.302796, z: 0.20424765}
+      rotation: {x: 0.068115756, y: -0.008030854, z: 0.032669738, w: 0.9971101}
+      scale: {x: 1, y: 0.9999997, z: 0.9999998}
+    - name: VBOT_:RightHandIndex2
+      parentName: VBOT_:RightHandIndex1
+      position: {x: -0.002191752, y: 3.5275145, z: -0.000007362105}
+      rotation: {x: 0.029949065, y: 0.00007495283, z: -0.00019388832, w: 0.9995514}
+      scale: {x: 0.9999999, y: 0.99999964, z: 1.0000005}
+    - name: VBOT_:RightHandIndex3
+      parentName: VBOT_:RightHandIndex2
+      position: {x: -0.0061550727, y: 3.336971, z: 0.000005274079}
+      rotation: {x: 0.029601166, y: 0.000027054224, z: 0.0027680295, w: 0.99955803}
+      scale: {x: 1, y: 1.0000004, z: 1}
+    - name: VBOT_:RightHandIndex4
+      parentName: VBOT_:RightHandIndex3
+      position: {x: 0.008348471, y: 2.9180095, z: -0.000013535252}
+      rotation: {x: -0.000000039439048, y: 0.000000042483766, z: 0.00000009523782, w: 1}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: VBOT_:RightHandIndex4_end
+      parentName: VBOT_:RightHandIndex4
+      position: {x: -0, y: 2.9180162, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightHandMiddle1
+      parentName: VBOT_:RightHand
+      position: {x: -1.0459455, y: 9.890944, z: -0.12528582}
+      rotation: {x: 0.068074524, y: -0.013527215, z: 0.03447027, w: 0.9969928}
+      scale: {x: 0.99999934, y: 0.9999995, z: 0.9999997}
+    - name: VBOT_:RightHandMiddle2
+      parentName: VBOT_:RightHandMiddle1
+      position: {x: 0.0060392907, y: 4.100815, z: 0.00001388043}
+      rotation: {x: 0.029806465, y: -0.000050759874, z: 0.00035619427, w: 0.99955565}
+      scale: {x: 1, y: 0.9999995, z: 0.9999998}
+    - name: VBOT_:RightHandMiddle3
+      parentName: VBOT_:RightHandMiddle2
+      position: {x: 0.0041791643, y: 3.861288, z: -0.000013139097}
+      rotation: {x: 0.029003905, y: 0.00011140158, z: -0.0014011419, w: 0.9995783}
+      scale: {x: 1, y: 1.0000007, z: 0.9999999}
+    - name: VBOT_:RightHandMiddle4
+      parentName: VBOT_:RightHandMiddle3
+      position: {x: -0.010216356, y: 3.6506305, z: -0.000020992311}
+      rotation: {x: -0.00000023695831, y: -0.00000021598467, z: -0.000000024429394, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightHandMiddle4_end
+      parentName: VBOT_:RightHandMiddle4
+      position: {x: -0, y: 3.650653, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightHandPinky1
+      parentName: VBOT_:RightHand
+      position: {x: 3.229885, y: 8.635466, z: 0.26456282}
+      rotation: {x: 0.06804973, y: -0.018491311, z: 0.0314634, w: 0.9970143}
+      scale: {x: 0.999999, y: 0.9999995, z: 1.0000002}
+    - name: VBOT_:RightHandPinky2
+      parentName: VBOT_:RightHandPinky1
+      position: {x: 0.0000063971374, y: 3.5136409, z: 0.0000012964008}
+      rotation: {x: 0.030249938, y: 0.0000016782425, z: 0.00093280105, w: 0.99954194}
+      scale: {x: 1, y: 0.9999998, z: 0.999999}
+    - name: VBOT_:RightHandPinky3
+      parentName: VBOT_:RightHandPinky2
+      position: {x: 0.00017850238, y: 2.8926263, z: -0.0000014435498}
+      rotation: {x: 0.030337358, y: 0.000002123571, z: 0.0008385864, w: 0.99953943}
+      scale: {x: 1.0000001, y: 1.0000004, z: 1.0000002}
+    - name: VBOT_:RightHandPinky4
+      parentName: VBOT_:RightHandPinky3
+      position: {x: -0.00018662258, y: 2.5621457, z: 0.000004511172}
+      rotation: {x: 0.00000015770317, y: -0.000000006998574, z: 0.000000047595456, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightHandPinky4_end
+      parentName: VBOT_:RightHandPinky4
+      position: {x: -0, y: 2.562149, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightHandRing1
+      parentName: VBOT_:RightHand
+      position: {x: 1.0770532, y: 9.615877, z: -0.04499008}
+      rotation: {x: 0.06806885, y: -0.01918579, z: 0.031562082, w: 0.9969967}
+      scale: {x: 0.9999992, y: 0.9999997, z: 1}
+    - name: VBOT_:RightHandRing2
+      parentName: VBOT_:RightHandRing1
+      position: {x: 0.00086446095, y: 3.5615304, z: -0.000015171245}
+      rotation: {x: 0.029929407, y: -0.0000016801059, z: 0.0003527715, w: 0.999552}
+      scale: {x: 1, y: 0.9999999, z: 1}
+    - name: VBOT_:RightHandRing3
+      parentName: VBOT_:RightHandRing2
+      position: {x: -0.0008447821, y: 3.4413192, z: 0.000004537403}
+      rotation: {x: 0.029246032, y: 0.00000033387033, z: 0.00069973705, w: 0.99957204}
+      scale: {x: 0.9999999, y: 1, z: 0.9999997}
+    - name: VBOT_:RightHandRing4
+      parentName: VBOT_:RightHandRing3
+      position: {x: -0.000018300634, y: 3.1309988, z: -0.00001278799}
+      rotation: {x: -0.00000006545715, y: -0.000000051837365, z: 0.000000050617338, w: 1}
+      scale: {x: 1, y: 1, z: 0.9999999}
+    - name: VBOT_:RightHandRing4_end
+      parentName: VBOT_:RightHandRing4
+      position: {x: -0, y: 3.1309977, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightHandThumb1
+      parentName: VBOT_:RightHand
+      position: {x: -2.1773484, y: 2.860778, z: 1.5000123}
+      rotation: {x: -0.06383831, y: -0.05486513, z: 0.4635166, w: 0.882081}
+      scale: {x: 1.0000001, y: 0.9999995, z: 0.99999964}
+    - name: VBOT_:RightHandThumb2
+      parentName: VBOT_:RightHandThumb1
+      position: {x: 0.4479191, y: 3.0840445, z: 0.0000027716155}
+      rotation: {x: -0.0036521258, y: -0.021652944, z: -0.14895812, w: 0.9885997}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:RightHandThumb3
+      parentName: VBOT_:RightHandThumb2
+      position: {x: -0.26757833, y: 3.5406926, z: 0.000021934506}
+      rotation: {x: 0.0016359319, y: -0.025816113, z: -0.028597044, w: 0.99925625}
+      scale: {x: 1, y: 0.99999964, z: 1.0000001}
+    - name: VBOT_:RightHandThumb4
+      parentName: VBOT_:RightHandThumb3
+      position: {x: -0.18033841, y: 3.4578044, z: -0.000013939198}
+      rotation: {x: -0.00000014582632, y: 0.00000008741205, z: -0.00000021985392, w: 1}
+      scale: {x: 1.0000002, y: 1, z: 1}
+    - name: VBOT_:RightHandThumb4_end
+      parentName: VBOT_:RightHandThumb4
+      position: {x: -0, y: 3.4625075, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Mesh_LOD
+      parentName: Ladder_Action_Animation_L(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: VBOT_:VBOT_LOD0
+      parentName: Mesh_LOD
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0.00000013315805, y: -6.123235e-17, z: -6.123233e-17, w: 1}
+      scale: {x: 0.01, y: 0.009999999, z: 0.01}
+    - name: VBOT_:VBOT_LOD1
+      parentName: Mesh_LOD
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0.00000013315805, y: -6.123235e-17, z: -6.123233e-17, w: 1}
+      scale: {x: 0.01, y: 0.009999999, z: 0.01}
+    - name: VBOT_:VBOT_LOD2
+      parentName: Mesh_LOD
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0.00000013315805, y: -6.123235e-17, z: -6.123233e-17, w: 1}
+      scale: {x: 0.01, y: 0.009999999, z: 0.01}
+    - name: VBOT_:VBOT_LOD3
+      parentName: Mesh_LOD
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0.00000013315805, y: -6.123235e-17, z: -6.123233e-17, w: 1}
+      scale: {x: 0.01, y: 0.009999999, z: 0.01}
+    - name: ragdollAudioSource
+      parentName: Ladder_Action_Animation_L(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: collisionAudio
+      parentName: ragdollAudioSource
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
     armTwist: 0.5
     foreArmTwist: 0.5
     upperLegTwist: 0.5
@@ -2101,7 +1716,7 @@ ModelImporter:
     hasTranslationDoF: 0
     hasExtraRoot: 0
     skeletonHasParents: 0
-  lastHumanDescriptionAvatarSource: {fileID: 9000000, guid: 340f99b8334a14c4a8a01dce6e1e5348, type: 3}
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
   autoGenerateAvatarMappingIfUnspecified: 1
   animationType: 3
   humanoidOversampling: 1

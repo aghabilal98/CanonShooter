@@ -15,7 +15,11 @@ namespace CannonCity
         Pickup = 5,
         LootBurst = 6,
         Knockout = 7,
-        Confetti = 8
+        Confetti = 8,
+        /// <summary>A cartoon "KA-POW" pop on a knockout (Epic Toon FX through the city kit, else a big burst).</summary>
+        KaPow = 9,
+        /// <summary>A cartoon punch splash on a heavy hit.</summary>
+        BigHit = 10
     }
 
     /// <summary>
@@ -42,6 +46,11 @@ namespace CannonCity
         {
             if (build == null) return;
             _table[id] = new Entry { build = build, scale = scale };
+            // Registered again (the streamed art pack's effect over the procedural one): the old pooled copies go
+            if (!_pools.TryGetValue(id, out List<PooledEffect> pool)) return;
+            foreach (PooledEffect p in pool)
+                GreyboxKit.Kill(p.go);
+            _pools.Remove(id);
         }
 
         public static bool Has(RushVfxId id) => _table.ContainsKey(id);

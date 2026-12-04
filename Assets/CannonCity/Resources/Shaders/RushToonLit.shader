@@ -19,6 +19,18 @@ Shader "CannonCity/ToonLit"
         _NightMap ("Night Windows (lit by the global _RushNight)", 2D) = "black" {}
         _NightGlow ("Night Glow", Float) = 0
         _SeeThrough ("See-Through Near The Followed Fighter (0 off, 1 on)", Range(0,1)) = 0
+        _VertexAO ("Vertex Colour Is Baked AO (0 paint, 1 ambient occlusion)", Range(0,1)) = 0
+        // Cannon City, session 10 (Kadeo): recolour regions of the base map per fighter, and alpha-clipped face decals
+        [Toggle(_REGIONS)] _Regions ("Recolour Regions", Float) = 0
+        _RegionMap ("Regions (R top, G trousers, B skin, A hair)", 2D) = "black" {}
+        _RegionRef ("Regions' Own Luminance (linear)", Vector) = (0.5, 0.5, 0.5, 0.5)
+        _RegionMix ("Recolour (0 own colours, 1 the fighter's)", Range(0,1)) = 0
+        _RegionTop ("Top", Color) = (1,1,1,1)
+        _RegionPants ("Trousers", Color) = (1,1,1,1)
+        _RegionSkin ("Skin", Color) = (1,1,1,1)
+        _RegionHair ("Hair", Color) = (1,1,1,1)
+        [Toggle(_ALPHATEST_ON)] _AlphaClip ("Alpha Clip", Float) = 0
+        _Cutoff ("Alpha Cutoff", Range(0,1)) = 0.5
     }
 
     // 1. Universal Render Pipeline (URP) SubShader
@@ -43,19 +55,51 @@ Shader "CannonCity/ToonLit"
             half _LitAmbient;
             half _NightGlow;
             half _SeeThrough;
+            half _VertexAO;
+            float4 _RegionRef;
+            half _RegionMix;
+            half4 _RegionTop;
+            half4 _RegionPants;
+            half4 _RegionSkin;
+            half4 _RegionHair;
+            half _Cutoff;
         CBUFFER_END
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_RegionMap);
         TEXTURE2D(_NightMap);
         // 0 by day, 1 at night: windows light up (set by CityBuilder.ApplyLighting)
         float _RushNight;
         // The followed fighter in view space (FollowCamera): xy = view-space x/z and y/z, z = their depth, w = hole radius / depth (0 = off)
         float4 _CCSeeThrough;
+        // The cutaway (MapView.Cutaway): up to 8 large buildings in the way of the camera, faded to a ghost. Rect xy =
+        // footprint min (x, z), zw = max (with a margin for what hangs on the walls); keep x = the share of their
+        // pixels still drawn (1 whole, 0 gone), a dithered screen so the opaque city can fade
+        float4 _CCCutRect[8];
+        float4 _CCCutKeep[8];
+        float _CCCutCount;
 
-        // Cuts a dithered hole round the followed fighter in see-through materials that stand in front of them
+        void CutawayClip(float3 positionWS, float2 pixel)
+        {
+            const float bayer4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+            int2 p = int2(fmod(floor(pixel), 4.0));
+            float bayer = (bayer4[p.y * 4 + p.x] + 0.5) / 16.0;
+            [unroll]
+            for (int k = 0; k < 8; k++)
+            {
+                float4 r = _CCCutRect[k];
+                if (k < (int)_CCCutCount && positionWS.x > r.x && positionWS.x < r.z && positionWS.z > r.y && positionWS.z < r.w)
+                    clip(_CCCutKeep[k].x - bayer);
+            }
+        }
+
+        // Cuts a dithered hole round the followed fighter in see-through materials that stand in front of them, and
+        // fades the cutaway's buildings
         void SeeThroughClip(float3 positionWS, float2 pixel)
         {
-            if (_SeeThrough < 0.5 || _CCSeeThrough.w <= 0.0) return;
+            if (_SeeThrough < 0.5) return;
+            CutawayClip(positionWS, pixel);
+            if (_CCSeeThrough.w <= 0.0) return;
             float3 pv = TransformWorldToView(positionWS);
             float depth = -pv.z;
             if (depth <= 0.01 || depth > _CCSeeThrough.z - 0.6) return;
@@ -80,6 +124,8 @@ Shader "CannonCity/ToonLit"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
+            #pragma shader_feature_local_fragment _REGIONS
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes
@@ -89,6 +135,18 @@ Shader "CannonCity/ToonLit"
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
             };
+
+            // A fighter's own colours on the regions of the base map (the region map's channels): each texel keeps
+            // its painted shading as its luminance over the region's own, times the new colour
+            half3 Recolour(half3 c, float2 uv)
+            {
+                half4 m = SAMPLE_TEXTURE2D(_RegionMap, sampler_BaseMap, uv) * _RegionMix;
+                half4 k = min(dot(c, half3(0.2126, 0.7152, 0.0722)) / max(_RegionRef, 0.02), 1.4);
+                c = lerp(c, _RegionTop.rgb * k.x, m.r);
+                c = lerp(c, _RegionPants.rgb * k.y, m.g);
+                c = lerp(c, _RegionSkin.rgb * k.z, m.b);
+                return lerp(c, _RegionHair.rgb * k.w, m.a);
+            }
 
             struct Varyings
             {
@@ -125,14 +183,24 @@ Shader "CannonCity/ToonLit"
                 half diffuse = lerp(smoothstep(0.0, 0.55, wrapped), cel, _Toon);
                 half lit = diffuse * light.shadowAttenuation;
 
-                half3 texCol = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;
+                half4 texel = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                #if defined(_ALPHATEST_ON)
+                    clip(texel.a - _Cutoff);
+                #endif
+                half3 texCol = texel.rgb;
+                #if defined(_REGIONS)
+                    texCol = Recolour(texCol, i.uv);
+                #endif
                 half3 vCol = (i.vertColor.r + i.vertColor.g + i.vertColor.b > 0.01) ? i.vertColor.rgb : half3(1,1,1);
-                half3 albedo = texCol * _BaseColor.rgb * vCol;
+                // The vertex colour is paint (the outfits), or with _VertexAO ambient occlusion baked in Blender (the
+                // props): it darkens the sky light fully and the sun partly, so creases go deep and lit faces stay crisp
+                half ao = lerp(1.0, vCol.r, _VertexAO);
+                half3 albedo = texCol * _BaseColor.rgb * lerp(vCol, half3(1,1,1), _VertexAO);
 
                 half3 ambient = SampleSH(n);
                 // Sunlit faces take only part of the sky light, so sun + sky no longer stack up to white on the tops
                 half3 shade = lerp(_ShadowTint.rgb * max(ambient, half3(0.28, 0.30, 0.38)) * 1.45, max(ambient, half3(0.35, 0.38, 0.45)) * _LitAmbient, lit);
-                half3 col = albedo * (shade + light.color * lit);
+                half3 col = albedo * (shade * ao + light.color * lit * lerp(1.0, ao, 0.45));
 
                 float3 v = normalize(GetWorldSpaceViewDir(i.positionWS));
                 float3 h = normalize(light.direction + v);

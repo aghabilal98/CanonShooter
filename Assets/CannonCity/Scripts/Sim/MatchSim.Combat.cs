@@ -53,16 +53,134 @@ namespace CannonCity
             float speed01 = Mathf.Clamp01(new Vector2(f.motion.velocity.x, f.motion.velocity.z).magnitude / cfg.runSpeed);
             float spread = gun.spread + gun.moveSpread * speed01;
             if (crouched || f.input.Has(InputButtons.Aim)) spread *= cfg.steadySpread;
-            float maxDist = gun.range * 2.5f;
+            float maxDist = gun.range * Mathf.Max(1f, cfg.bulletReach);
             int rewind = RewindTicks(f);
+            // Flying bullets aim their height once, at whoever stands on the aim line (GDD: height is aimed for you)
+            float slope = gun.bulletSpeed > 0f ? AimSlope(f, muzzle, dir, maxDist) : 0f;
 
             for (int p = 0; p < gun.pellets; p++)
             {
                 // Triangular spread: most shots near the middle
                 float yaw = f.yaw + (Rng.Value + Rng.Value - 1f) * spread;
                 Vector3 d = FighterInput.YawToDirection(yaw);
-                Shoot(f, gun, muzzle, d, maxDist, rewind);
+                if (gun.bulletSpeed > 0f) SpawnBullet(f, gun, muzzle, d, slope, maxDist);
+                else Shoot(f, gun, muzzle, d, maxDist, rewind);
             }
+        }
+
+        /// <summary>A bullet in flight, stepped every tick by <see cref="StepBullets"/> (authority only: clients draw theirs from the Shot events).</summary>
+        public struct Bullet
+        {
+            public Fighter owner;
+            public GunStats gun;
+            public Vector3 position, direction;
+            public float speed, travelled, wallDistance;
+        }
+
+        public readonly List<Bullet> Bullets = new List<Bullet>(128);
+
+        /// <summary>
+        /// Rise or fall per metre towards the first fighter on the aim line whose chest the muzzle can see, so bullets
+        /// reach someone on a crate or a roof; 0 (flat) when nobody is there.
+        /// </summary>
+        private float AimSlope(Fighter shooter, Vector3 muzzle, Vector3 dir, float maxDist)
+        {
+            float best = maxDist, slope = 0f;
+            foreach (Fighter t in Fighters)
+            {
+                if (t == shooter || !t.Damageable) continue;
+                Vector3 rel = t.motion.position - muzzle;
+                float along = rel.x * dir.x + rel.z * dir.z;
+                if (along < 0.5f || along > best) continue;
+                if (Mathf.Abs(rel.x * dir.z - rel.z * dir.x) > cfg.fighterRadius * 1.6f) continue;
+                Vector3 chest = t.motion.position + Vector3.up * Fighter.ChestHeight(t.Crouched);
+                if (!map.collision.LineClear(muzzle, chest, SolidFlags.Shots)) continue;
+                best = along;
+                float dy = chest.y - muzzle.y;
+                slope = Mathf.Abs(dy) > 0.35f ? Mathf.Clamp(dy / along, -1.5f, 1.5f) : 0f;
+            }
+            return slope;
+        }
+
+        private void SpawnBullet(Fighter f, GunStats gun, Vector3 muzzle, Vector3 flatDir, float slope, float maxDist)
+        {
+            Vector3 d = (flatDir + Vector3.up * slope).normalized;
+            float wall = map.collision.Raycast(muzzle, d, maxDist, SolidFlags.Shots, out RayHit hit) ? hit.distance : maxDist;
+            Bullets.Add(new Bullet { owner = f, gun = gun, position = muzzle, direction = d, speed = gun.bulletSpeed, wallDistance = wall });
+            Emit(new SimEvent
+            {
+                kind = SimEventKind.Shot, a = f.id, pos = muzzle, pos2 = muzzle + d * wall, item = (byte)gun.kind, flags = 2,
+                value = Mathf.RoundToInt(gun.bulletSpeed * 10f)
+            });
+        }
+
+        /// <summary>
+        /// Moves every bullet one tick: the first fighter whose body the step crosses takes the hit (a hit near the
+        /// middle of the body is a head shot) and a shove along the bullet; otherwise it stops at its wall.
+        /// </summary>
+        private void StepBullets()
+        {
+            float r = cfg.fighterRadius;
+            for (int i = Bullets.Count - 1; i >= 0; i--)
+            {
+                Bullet b = Bullets[i];
+                float step = Mathf.Min(b.speed * dt, b.wallDistance - b.travelled);
+                Vector2 h = new Vector2(b.direction.x, b.direction.z);
+                float h2 = Mathf.Max(1e-6f, h.sqrMagnitude);
+                Fighter hitF = null;
+                float hitAt = float.MaxValue, hitPerp = 0f;
+                foreach (Fighter t in Fighters)
+                {
+                    if (t == b.owner || !t.Damageable) continue;
+                    Vector2 c = new Vector2(t.motion.position.x - b.position.x, t.motion.position.z - b.position.z);
+                    float s = Mathf.Clamp((c.x * h.x + c.y * h.y) / h2, 0f, step);
+                    Vector2 closest = h * s - c;
+                    float d2 = closest.sqrMagnitude;
+                    if (d2 > r * r) continue;
+                    float enter = Mathf.Max(0f, s - Mathf.Sqrt(r * r - d2) / Mathf.Sqrt(h2));
+                    float y = b.position.y + b.direction.y * enter - t.motion.position.y;
+                    if (y < -0.1f || y > Fighter.BodyHeight(t.Crouched) + 0.1f || enter >= hitAt) continue;
+                    hitAt = enter;
+                    hitF = t;
+                    hitPerp = Mathf.Sqrt(d2);
+                }
+                if (hitF != null)
+                {
+                    Vector3 at = b.position + b.direction * hitAt;
+                    float dist = b.travelled + hitAt;
+                    GunStats gun = b.gun;
+                    bool head = hitPerp < r * 0.3f;
+                    float falloff = dist <= gun.range ? 1f : Mathf.Lerp(1f, 0.5f, (dist - gun.range) / gun.range);
+                    Damage(hitF, b.owner, gun.damage * falloff * (head ? gun.headMultiplier : 1f), gun.kind, at, (byte)(head ? 1 : 0), false);
+                    hitF.pendingKnock += new Vector3(b.direction.x, 0f, b.direction.z).normalized * gun.knockback;
+                    Bullets.RemoveAt(i);
+                    continue;
+                }
+                b.position += b.direction * step;
+                b.travelled += step;
+                if (b.travelled >= b.wallDistance - 1e-3f) Bullets.RemoveAt(i);
+                else Bullets[i] = b;
+            }
+        }
+
+        /// <summary>
+        /// This tick's knockback: a shove, or past flingKnockback a launch (Smash style): no control until the feet
+        /// are back on the ground, no stun after it (blasts still stun).
+        /// </summary>
+        private void ApplyKnockback(Fighter f)
+        {
+            Vector3 k = f.pendingKnock;
+            f.pendingKnock = Vector3.zero;
+            if (f.mode != FighterMode.Ground || k.sqrMagnitude < 1e-4f) return;
+            float mag = k.magnitude;
+            if (mag >= cfg.flingKnockback)
+            {
+                f.motion.velocity = k + Vector3.up * (2.5f + mag * 0.35f);
+                f.motion.Set(MotionFlags.Grounded, false);
+                f.motion.Set(MotionFlags.Flung, true);
+                if (f.Healing) CancelHeal(f);
+            }
+            else f.motion.velocity += k;
         }
 
         /// <summary>Ticks to rewind the others by for this shooter (what they saw, at most lagCompensationMs).</summary>
@@ -257,11 +375,20 @@ namespace CannonCity
             }
         }
 
+        /// <summary>
+        /// The share of their damage bots deal to players (owner, 2026-12-02: less, rising a little over the match):
+        /// from botDamageToPlayers.x at the launch to .y after botDamageRampSeconds.
+        /// </summary>
+        public float BotDamageToPlayers =>
+            Mathf.Lerp(cfg.botDamageToPlayers.x, cfg.botDamageToPlayers.y, Mathf.Clamp01(SinceLaunch / Mathf.Max(1f, cfg.botDamageRampSeconds)));
+
         /// <summary>Applies damage (armour first unless <paramref name="ignoreArmour"/>); knocks out at 0 health.</summary>
         public void Damage(Fighter victim, Fighter attacker, float amount, GunKind gun, Vector3 at, byte flags, bool ignoreArmour)
         {
-            if (!victim.Damageable || amount <= 0f || Phase == MatchPhase.Lobby) return;
+            // No damage on the deck, and none after the final whistle (the scores are in)
+            if (!victim.Damageable || amount <= 0f || Phase == MatchPhase.Lobby || Phase == MatchPhase.Ended) return;
             if (Time < victim.protectedUntil && (flags & 8) == 0) return;
+            if (attacker != null && attacker.isBot && !victim.isBot) amount *= BotDamageToPlayers;
             float rest = amount;
             if (!ignoreArmour && victim.armour > 0f)
             {
@@ -271,6 +398,9 @@ namespace CannonCity
                 flags |= 2;
             }
             victim.health = Mathf.Max(0f, victim.health - rest);
+            victim.emote = 0;
+            // Training: the practice enemy stays up on 1 health until the player has switched guns (MatchSim.Tutorial.cs)
+            if (IsDummy(victim) && !TutorialSwitched) victim.health = Mathf.Max(1f, victim.health);
             if (attacker != null && attacker != victim) attacker.damageDealt += amount;
             Emit(new SimEvent
             {
@@ -284,9 +414,21 @@ namespace CannonCity
         private void KnockOut(Fighter victim, Fighter attacker, GunKind gun)
         {
             victim.mode = FighterMode.Out;
-            victim.placement = AliveCount;
             victim.knockedOutBy = attacker != null ? attacker.id : NetId.None;
-            AliveCount--;
+            if (Brawl)
+            {
+                // Back in a few seconds: no placement until the clock runs out
+                victim.deaths++;
+                victim.placement = 0;
+                victim.respawnAt = Time + cfg.respawnSeconds;
+            }
+            else
+            {
+                victim.placement = AliveCount;
+                AliveCount--;
+            }
+            victim.pendingKnock = Vector3.zero;
+            victim.emote = 0;
             if (attacker != null && attacker != victim) attacker.knockouts++;
             victim.reloadEnd = 0f;
             victim.healEnd = 0f;

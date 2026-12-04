@@ -6,6 +6,8 @@
         "CannonCity.Sim",
         "CannonCity.Net",
         "CannonCity.Portal",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.TextMeshPro",

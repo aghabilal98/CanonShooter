@@ -15,6 +15,7 @@ namespace CannonCity
             if (want != f.activeSlot)
             {
                 f.activeSlot = want;
+                NoteSwitch(f);
                 f.reloadEnd = 0f;
                 f.nextFireTime = Mathf.Max(f.nextFireTime, Time + 0.25f);
             }
@@ -55,7 +56,7 @@ namespace CannonCity
         {
             // A medkit when badly hurt, bandages otherwise (they only heal up to 75)
             int kind = 0;
-            if (f.medkits > 0 && (f.health < 50f || (f.bandages == 0 && f.health < cfg.maxHealth))) kind = 2;
+            if (f.medkits > 0 && (f.health < cfg.maxHealth * 0.5f || (f.bandages == 0 && f.health < cfg.maxHealth))) kind = 2;
             else if (f.bandages > 0 && f.health < cfg.bandageCap) kind = 1;
             else if (f.medkits > 0 && f.health < cfg.maxHealth) kind = 2;
             if (kind == 0) return;

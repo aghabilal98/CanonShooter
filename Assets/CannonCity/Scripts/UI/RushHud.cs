@@ -38,7 +38,7 @@ namespace CannonCity
         public void BuildUI()
         {
             if (_canvas != null) return;
-            // Portrait on phones, landscape on tablets and desktops; the layout follows the screen either way
+            // Landscape on touch devices for now (settings: phoneOrientation); the layout follows the screen either way
             RushScreenLayout.PreferDeviceOrientation();
             if (FindFirstObjectByType<EventSystem>() == null)
             {
@@ -64,6 +64,7 @@ namespace CannonCity
             _showDev = CannonSettings.Current.showFps || (Application.absoluteURL ?? "").Contains("fps=1");
 
             BuildMatchHud(_safeRoot);
+            BuildTutorial(_matchRoot);
             BuildTouch(_safeRoot);
             BuildResults(_safeRoot);
             BuildHome(_safeRoot);
@@ -74,14 +75,54 @@ namespace CannonCity
             _dev = CreateText("Dev", _safeRoot, "", RushUi.Caption * 0.8f, RushUi.Muted, TextAlignmentOptions.BottomLeft,
                 new Vector2(0f, 0f), new Vector2(330f, 16f), new Vector2(640f, 30f), true);
             _dev.gameObject.SetActive(_showDev);
+            BuildTurnCard((RectTransform)_canvas.transform);
             ApplyOrientation(true);
+        }
+
+        private RectTransform _turn, _turnPhone;
+
+        /// <summary>
+        /// Landscape only on touch devices for now (owner, 2026-12-02): a full-screen card over everything, shown while
+        /// the device is held upright, with a phone that tips over to show which way to turn it. Browsers lock the
+        /// orientation only in fullscreen (iOS never), so this is what holds most phones to landscape.
+        /// </summary>
+        private void BuildTurnCard(RectTransform root)
+        {
+            _turn = (RectTransform)CreateFullScreenLayer("TurnYourPhone", root, new Color(0.03f, 0.05f, 0.11f, 0.97f)).transform;
+            _turn.GetComponent<Image>().raycastTarget = true;
+            _turnPhone = CreateRect("Phone", _turn, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(150f, 260f));
+            CreatePanel("Body", _turnPhone, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 260f), RushUi.Gold);
+            CreatePanel("Screen", _turnPhone, new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(122f, 200f), RushUi.GlassSolid);
+            CreatePanel("Button", _turnPhone, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(34f, 10f), RushUi.Darker(RushUi.Gold), true);
+            CreateText("Title", _turn, "TURN YOUR PHONE", RushUi.Title, RushUi.Gold, TextAlignmentOptions.Center,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, -110f), new Vector2(640f, 80f), true);
+            CreateText("Line", _turn, "Cannon City plays sideways", RushUi.Label, RushUi.Muted, TextAlignmentOptions.Center,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, -180f), new Vector2(640f, 60f), true);
+            _turn.gameObject.SetActive(false);
+        }
+
+        private void UpdateTurnCard()
+        {
+            bool turn = RushScreenLayout.ShouldTurn;
+            if (_turn.gameObject.activeSelf != turn) _turn.gameObject.SetActive(turn);
+            if (!turn) return;
+            // Upright, tip over a quarter turn, hold, tip back: every 2.4 s
+            float c = Mathf.Repeat(Time.unscaledTime / 2.4f, 1f);
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.4f, c)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 0.95f, c)));
+            _turnPhone.localEulerAngles = new Vector3(0f, 0f, -90f * k);
         }
 
         private void Update()
         {
             ApplySafeArea(false);
             ApplyOrientation(false);
-            if (Input.touchCount > 0) TouchControls.Active = true;
+            UpdateTurnCard();
+            // A touch screen that did not say so (a touch laptop): the touch layout from the first touch on
+            if (Input.touchCount > 0 && !TouchControls.Active)
+            {
+                TouchControls.Active = true;
+                ApplyOrientation(true);
+            }
 
             _frames++;
             _fpsTime += Time.unscaledDeltaTime;
@@ -96,6 +137,7 @@ namespace CannonCity
             bool playing = runner != null && runner.Playing;
             if (_home.gameObject.activeSelf == playing) _home.gameObject.SetActive(!playing);
             UpdateMatchHud(runner);
+            UpdateTutorial(runner);
             UpdateTouch(runner);
             UpdateResults(runner);
 
@@ -136,6 +178,7 @@ namespace CannonCity
                 _scaler.matchWidthOrHeight = portrait ? 0f : 1f;
             }
             LayoutMatchHud(portrait);
+            LayoutTutorial(portrait);
             LayoutTouch(portrait);
         }
 
@@ -146,7 +189,8 @@ namespace CannonCity
             _home = CreateStretch("Home", root);
             CreateText("Title", _home, "CANNON CITY", RushUi.Title * 1.5f, RushUi.Gold, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(900f, 110f), true);
-            CreateText("Subtitle", _home, "16 FIGHTERS · ONE CANNON EACH · LAST ONE STANDING", RushUi.Label, RushUi.Text, TextAlignmentOptions.Center,
+            int fighters = CannonSettings.Current.lobbySize;
+            CreateText("Subtitle", _home, CannonSettings.Current.matchMode == MatchMode.Brawl ? fighters + " FIGHTERS · FIRED FROM CANNONS · MOST KNOCKOUTS WINS" : fighters + " FIGHTERS · ONE CANNON EACH · LAST ONE STANDING", RushUi.Label, RushUi.Text, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(700f, 80f), true);
 
             RectTransform card = CreateGlassCard("Card", _home, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(620f, 330f), RushUi.Gold);
@@ -165,10 +209,11 @@ namespace CannonCity
             CannonGame game = CannonGame.Instance;
             NetServices net = game != null ? game.Net : null;
             _text.Clear();
-            if (net != null && net.Identity != null) _text.Append("<color=#FFC83D>").Append(net.Identity.DisplayName).Append("</color>\n");
+            if (net != null && net.Identity != null) _text.Append("<color=#FFC83D>").Append(net.Identity.DisplayName).Append("</color>");
+            _text.Append("  <color=#FFD24A>").Append(Coins.Total).Append(" COINS</color>\n");
             _text.Append(TouchControls.Active
                 ? "Left stick: move · right stick: aim, push to the edge to fire"
-                : "WASD move · mouse aim · click fire · G grenade · E pick up · R reload · H heal");
+                : "WASD move · mouse aim · click fire · G grenade · E pick up · R reload · H heal · B dance");
             _homeInfo.text = _text.ToString();
             if (_soundLabel != null) _soundLabel.text = RushAudio.Muted ? "SOUND OFF" : "SOUND ON";
         }
@@ -178,6 +223,8 @@ namespace CannonCity
             if (!_showDev || _dev == null) return;
             _text.Clear();
             _text.Append(Mathf.RoundToInt(_fps)).Append(" FPS · ").Append(Screen.width).Append('x').Append(Screen.height);
+            // The quality ladder's rung (RushPerformance): 0 is the top
+            _text.Append(" · q").Append(RushPerformance.Rung).Append('/').Append(RushPerformance.Rungs - 1).Append(' ').Append(RushPerformance.Tier.name);
             if (runner != null && runner.Session != null)
             {
                 MatchClient c = runner.Client;

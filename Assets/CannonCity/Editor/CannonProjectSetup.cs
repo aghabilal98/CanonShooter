@@ -29,6 +29,7 @@ namespace CannonCity.EditorTools
             EnsureMainScene();
             AnimationImportSetup.Apply();
             FighterKitBuilder.Build();
+            StreamSetup.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log("[CannonCity] Project setup applied");
         }

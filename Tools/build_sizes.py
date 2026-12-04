@@ -35,16 +35,19 @@ def measure(folder):
 
 def main():
     builds = sys.argv[1] if len(sys.argv) > 1 else "Builds"
-    print(f"{'build':<18}{'on disk':>10}{'download':>10}{'budget':>9}   (Poki download = gzip estimate)")
-    for entry in sorted(os.listdir(builds)):
+    entries = sorted(e for e in os.listdir(builds) if os.path.isdir(os.path.join(builds, e)))
+    width = max([18] + [len(e) + 2 for e in entries])
+    print(f"{'build':<{width}}{'on disk':>10}{'download':>10}{'budget':>9}   (Poki download = gzip estimate)")
+    for entry in entries:
         folder = os.path.join(builds, entry)
         if not os.path.isdir(folder):
             continue
         raw, packed = measure(folder)
         portal = entry.replace("WebGL_", "")
-        budget = BUDGET_MB.get(portal)
+        # A variant of a portal's build (WebGL_Poki_ThirdPerson) has that portal's budget
+        budget = BUDGET_MB.get(portal, BUDGET_MB.get(portal.split("_")[0]))
         verdict = "" if budget is None else f"{budget:>7.1f}  {'OK' if mb(packed) <= budget else 'OVER'}"
-        print(f"{entry:<18}{mb(raw):>8.2f}MB{mb(packed):>8.2f}MB  {verdict}")
+        print(f"{entry:<{width}}{mb(raw):>8.2f}MB{mb(packed):>8.2f}MB  {verdict}")
 
 
 if __name__ == "__main__":

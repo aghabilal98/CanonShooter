@@ -158,6 +158,23 @@ namespace CannonCity
             return true;
         }
 
+        private static readonly int RegionMix = Shader.PropertyToID("_RegionMix"), RegionTop = Shader.PropertyToID("_RegionTop"),
+            RegionPants = Shader.PropertyToID("_RegionPants"), RegionSkin = Shader.PropertyToID("_RegionSkin"), RegionHair = Shader.PropertyToID("_RegionHair");
+
+        /// <summary>
+        /// Kadeo's colours for <paramref name="look"/> (session 10): his sweater, trousers, skin and hair take the
+        /// look's top, trousers, skin and hair (the toon shader's _REGIONS keeps the painted shading and details);
+        /// <paramref name="own"/> keeps Kadeo's own colours (the player).
+        /// </summary>
+        public static void Regions(MaterialPropertyBlock block, Look look, bool own)
+        {
+            block.SetFloat(RegionMix, own ? 0f : 1f);
+            block.SetColor(RegionTop, look.top);
+            block.SetColor(RegionPants, look.pants);
+            block.SetColor(RegionSkin, look.skin);
+            block.SetColor(RegionHair, look.hair);
+        }
+
         /// <summary>Top of the head in the model's space (for markers and bubbles).</summary>
         public static float HeadTop => _headCenter.y + _headSize.y * 0.5f;
 

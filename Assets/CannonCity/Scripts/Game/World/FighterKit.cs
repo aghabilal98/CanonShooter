@@ -37,6 +37,12 @@ namespace CannonCity
         [Tooltip("White toon material the outfits are painted on with vertex colours (see Outfits).")]
         public Material outfitMaterial;
 
+        [Header("Kadeo (session 10; CannonSettings.fighterBody picks him)")]
+        [Tooltip("Kadeo, the owner's character from Fun-Factory, as one skinned mesh (Generated/Kadeo, made by KadeoKitBuilder): outfit, face and ink-outline submeshes.")]
+        public GameObject kadeoModel;
+        [Tooltip("Scale that makes Kadeo 1.8 m tall, like the fat guy (the hand and gun poses are tuned for that).")]
+        public float kadeoScale = 1f;
+
         [Header("Guns")]
         public List<GunModel> guns = new List<GunModel>();
 

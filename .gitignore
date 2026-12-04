@@ -50,3 +50,7 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Python caches (Tools/Blender, Tools/*.py)
+__pycache__/
+*.pyc

@@ -31,8 +31,14 @@ namespace CannonCity
     public enum PropKind : byte
     {
         Car, Dumpster, Barrier, Crate, Container, Planter, Fountain, Statue, Tree, Hedge, Pond, Bandstand, Stall, Pump,
-        Canopy, Platform, Pipes, Mixer, Plank, Steps, Post
+        Canopy, Platform, Pipes, Mixer, Plank, Steps, Post,
+        // Session 15's layout pass: a bus shelter (soft cover: hides, stops no bullets), a newsstand, a low wall, and
+        // a landmark (its colour byte says which, LandmarkKind)
+        Shelter, Kiosk, Wall, Landmark
     }
+
+    /// <summary>What a <see cref="PropKind.Landmark"/> is (kept in its colour byte).</summary>
+    public enum LandmarkKind : byte { ClockTower, Crane, Pylon, Arch, Obelisk, Billboard }
 
     public struct Prop
     {
@@ -52,9 +58,10 @@ namespace CannonCity
     /// the south edge, eight named places, about 250 loot spots. Generated in code from a fixed seed, so the
     /// authority and every client build the same city without loading anything; the view dresses it (MapView).
     /// M1's blockout: solid buildings, fights outdoors only, roofs reached by landing or by crate stairs. x is east,
-    /// z is north, the street level is y = 0.
+    /// z is north, the street level is y = 0. Session 15's layout pass (MapLayout.Shooter.cs) reworks the blocks and
+    /// streets by shooter level-design rules; <see cref="CannonSettings.shooterLayout"/> off builds the city before it.
     /// </summary>
-    public sealed class MapLayout
+    public sealed partial class MapLayout
     {
         public const int Blocks = 5;
         public const float BlockSize = 70f;
@@ -77,24 +84,113 @@ namespace CannonCity
 
         private MatchRandom _rng = new MatchRandom(LayoutSeed);
 
+        /// <summary>Built with session 15's layout pass (<see cref="CannonSettings.shooterLayout"/>).</summary>
+        public readonly bool shooter;
+
         private static MapLayout _map1;
 
         /// <summary>Map 1, built on first use and shared (it never changes during a match).</summary>
-        public static MapLayout Map1 => _map1 ?? (_map1 = new MapLayout());
+        public static MapLayout Map1 => _map1 ?? (_map1 = new MapLayout(CannonSettings.Current.shooterLayout));
+
+        /// <summary>A Map 1 of its own, with or without the layout pass (the probe compares the two).</summary>
+        public static MapLayout Make(bool shooterLayout) => new MapLayout(shooterLayout);
 
         public static float BlockMin(int i) => -Half + StreetWidth + i * (BlockSize + StreetWidth);
         public static float StreetCenter(int i) => -Half + StreetWidth * 0.5f + i * (BlockSize + StreetWidth);
 
-        private MapLayout()
+        private MapLayout(bool shooterLayout)
         {
+            shooter = shooterLayout;
             BuildEdges();
             BuildPier();
             for (int j = 0; j < Blocks; j++)
             for (int i = 0; i < Blocks; i++)
+            {
+                // Each block draws from its own numbers in the new layout, so changing one leaves the rest alone
+                if (shooter) _rng = BlockRandom(i, j);
                 BuildBlock(i, j);
-            BuildStreets();
+            }
+            if (shooter) ShooterStreets();
+            else BuildStreets();
             collision.Build(-Half - 10f, PierZ - 30f, Half + 10f, Half + 10f);
+            if (shooter) ClearSpots();
             nav = new NavGrid(collision, -Half, -Half, Half, Half, 2f, CannonSettings.Current.stepHeight);
+            BuildLadders();
+        }
+
+        /// <summary>The roof ladders (they live with the collision, which the motor climbs them by).</summary>
+        public List<Ladder> Ladders => collision.ladders;
+
+        /// <summary>
+        /// Roof ladders (GDD: low buildings with ladders up to flat roofs, sniper perches but exposed): on up to
+        /// <see cref="CannonSettings.roofLadders"/> houses, shops and warehouses of a climbable height, in the middle of a
+        /// wall with open street at its foot and room to stand on the roof above it. Drawn from their own random
+        /// numbers, so the rest of the city stays as it was.
+        /// </summary>
+        private void BuildLadders()
+        {
+            CannonSettings cfg = CannonSettings.Current;
+            if (cfg.roofLadders <= 0) return;
+            float r = cfg.fighterRadius;
+            MatchRandom rng = new MatchRandom(LayoutSeed ^ 0x1ADDE5UL);
+            int[] order = new int[buildings.Count];
+            for (int i = 0; i < order.Length; i++) order[i] = i;
+            for (int i = order.Length - 1; i > 0; i--)
+            {
+                int k = rng.Range(0, i + 1);
+                (order[i], order[k]) = (order[k], order[i]);
+            }
+            foreach (int bi in order)
+            {
+                if (collision.ladders.Count >= cfg.roofLadders) break;
+                Building b = buildings[bi];
+                float h = b.max.y;
+                if (h < cfg.ladderHeights.x || h > cfg.ladderHeights.y) continue;
+                if (b.style != BuildingStyle.House && b.style != BuildingStyle.Shop && b.style != BuildingStyle.Warehouse) continue;
+                int first = rng.Range(0, 4);
+                for (int s = 0; s < 4; s++)
+                {
+                    byte side = (byte)((first + s) % 4 + 1);
+                    if (LadderFits(b, side, r, out Ladder l))
+                    {
+                        collision.ladders.Add(l);
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>A ladder up the middle of one wall of <paramref name="b"/> (<paramref name="side"/>: the wall from the climber, as FighterMotion.wall) if its foot and the roof above are open.</summary>
+        private bool LadderFits(Building b, byte side, float r, out Ladder l)
+        {
+            Vector3 c = (b.min + b.max) * 0.5f, wd = FighterMotion.WallDir(side);
+            float gap = r + 0.02f;
+            Vector3 foot;
+            switch (side)
+            {
+                case 1: foot = new Vector3(b.min.x - gap, 0f, c.z); break;
+                case 2: foot = new Vector3(b.max.x + gap, 0f, c.z); break;
+                case 3: foot = new Vector3(c.x, 0f, b.min.z - gap); break;
+                default: foot = new Vector3(c.x, 0f, b.max.z + gap); break;
+            }
+            float step = CannonSettings.Current.stepHeight;
+            foot.y = collision.GroundHeight(foot.x, foot.z, r * 0.6f, 1f);
+            Vector3 roof = foot + wd * (r * 2f + 0.3f);
+            roof.y = b.max.y;
+            l = new Ladder
+            {
+                foot = foot, side = side, top = b.max.y, roof = roof,
+                roofMin = new Vector2(b.min.x, b.min.z), roofMax = new Vector2(b.max.x, b.max.z)
+            };
+            // A wall long enough, open ground at the foot and a step back from it, on the city's land
+            float wall = side <= 2 ? b.max.z - b.min.z : b.max.x - b.min.x;
+            if (wall < 4f || foot.y > 0.5f || Mathf.Abs(foot.x) > Half - 4f || Mathf.Abs(foot.z) > Half - 4f) return false;
+            if (collision.Blocked(foot, r, 2f, step) || collision.Blocked(foot - wd * 1.4f, r, 2f, step)) return false;
+            // Room to stand on the roof just past the edge, and the roof is this building's
+            Vector3 on = foot + wd * (r * 2f + 0.45f);
+            on.y = b.max.y;
+            if (collision.GroundHeight(on.x, on.z, r * 0.6f, b.max.y + 0.1f) < b.max.y - 0.05f) return false;
+            return !collision.Blocked(on, r, 1.7f, 0.05f);
         }
 
         /// <summary>The named place at a point, or null on an ordinary block or street.</summary>
@@ -131,7 +227,7 @@ namespace CannonCity
         private void BuildEdges()
         {
             const float h = 30f, t = 2f;
-            SolidFlags wall = SolidFlags.Move | SolidFlags.Shots | SolidFlags.Sight;
+            SolidFlags wall = SolidFlags.Move | SolidFlags.Shots | SolidFlags.Sight | SolidFlags.Unseen;
             collision.Add(new Solid(new Vector3(-Half - t, 0f, -Half - t), new Vector3(Half + t, h, -Half), wall));
             collision.Add(new Solid(new Vector3(-Half - t, 0f, Half), new Vector3(Half + t, h, Half + t), wall));
             collision.Add(new Solid(new Vector3(-Half - t, 0f, -Half), new Vector3(-Half, h, Half), wall));
@@ -175,7 +271,8 @@ namespace CannonCity
                 case 24: RooftopRow(min, max); return;
             }
             int ring = Mathf.Max(Mathf.Abs(i - 2), Mathf.Abs(j - 2));
-            RegularBlock(min, max, ring);
+            if (shooter) ShooterBlock(min, max, ring, i * Blocks + j);
+            else RegularBlock(min, max, ring);
         }
 
         private MapPlace AddPlace(string name, PlaceKind kind, Vector2 min, Vector2 max, int tier)
@@ -195,7 +292,7 @@ namespace CannonCity
                 colour = (byte)_rng.Range(0, 8)
             };
             buildings.Add(b);
-            collision.Add(new Solid(b.min, b.max, SolidFlags.Solid));
+            collision.Add(new Solid(b.min, b.max, SolidFlags.Solid | SolidFlags.Building));
         }
 
         private void AddProp(PropKind kind, Vector3 min, Vector3 max, SolidFlags flags, byte colour = 0)
@@ -275,6 +372,8 @@ namespace CannonCity
             AddPlace("CITY HALL PLAZA", PlaceKind.Plaza, min, max, 2);
             Vector2 c = (min + max) * 0.5f;
             AddBuilding(c.x - 20f, max.y - 19f, c.x + 20f, max.y - 3f, 14f, BuildingStyle.CityHall);
+            // Session 15: a clock tower on City Hall, the map's middle seen from anywhere (a landmark)
+            if (shooter) AddPropAt(PropKind.Landmark, c.x, max.y - 11f, new Vector3(6f, 12f, 6f), SolidFlags.Solid, 14f, (byte)LandmarkKind.ClockTower);
             AddPropAt(PropKind.Steps, c.x, max.y - 21f, new Vector3(24f, 0.4f, 4f), SolidFlags.Walkable | SolidFlags.Shots);
             AddPropAt(PropKind.Fountain, c.x, c.y - 2f, new Vector3(7f, 1f, 7f), SolidFlags.Solid);
             foreach (float sx in new[] { -16f, 16f })
@@ -315,6 +414,8 @@ namespace CannonCity
         {
             AddPlace("CAR LOT", PlaceKind.CarLot, min, max, 1);
             AddBuilding(max.x - 17f, max.y - 15f, max.x - 3f, max.y - 3f, 6f, BuildingStyle.Shop);
+            // Session 15: the lot's sign on a tall pole at its street corner (a landmark)
+            if (shooter) AddPropAt(PropKind.Landmark, max.x - 5f, min.y + 5f, new Vector3(3.2f, 11f, 0.8f), SolidFlags.Solid, 0f, (byte)LandmarkKind.Pylon);
             for (int row = 0; row < 4; row++)
             {
                 float z = min.y + 10f + row * 13f;
@@ -344,6 +445,8 @@ namespace CannonCity
                 AddPropAt(PropKind.Post, c.x - 8f, c.y + pz * 1.6f, new Vector3(0.5f, 5f, 0.5f), SolidFlags.Move | SolidFlags.Shots);
             AddPropAt(PropKind.Car, c.x - 13f, c.y - 2.5f, new Vector3(4.4f, 1.5f, 2.1f), SolidFlags.Solid, 0f, (byte)_rng.Range(0, 8));
             AddPropAt(PropKind.Car, min.x + 8f, max.y - 8f, new Vector3(2.1f, 1.5f, 4.4f), SolidFlags.Solid, 0f, (byte)_rng.Range(0, 8));
+            // Session 15: the price sign on its pole by the street (a landmark)
+            if (shooter) AddPropAt(PropKind.Landmark, min.x + 5f, min.y + 6f, new Vector3(0.8f, 12f, 3.2f), SolidFlags.Solid, 0f, (byte)LandmarkKind.Pylon);
             for (int k = 0; k < 9; k++) AddSpot(_rng.Range(min.x + 5f, max.x - 22f), _rng.Range(min.y + 5f, max.y - 5f), 1);
             AddSpot(max.x - 11f, c.y - 12f, 1);
         }
@@ -353,6 +456,8 @@ namespace CannonCity
             AddPlace("CONSTRUCTION SITE", PlaceKind.Construction, min, max, 1);
             // A concrete core nobody can climb, and a two-level scaffold reached by crate stairs (1.1 m a step)
             AddBuilding(max.x - 18f, max.y - 18f, max.x - 6f, max.y - 6f, 24f, BuildingStyle.Unfinished);
+            // Session 15: a tower crane over the site (GDD: a crane), its mast the solid part (a landmark)
+            if (shooter) AddPropAt(PropKind.Landmark, max.x - 10f, min.y + 10f, new Vector3(2.4f, 32f, 2.4f), SolidFlags.Solid, 0f, (byte)LandmarkKind.Crane);
             float px = min.x + 12f, pz = min.y + 30f;
             AddPropAt(PropKind.Platform, px + 10f, pz, new Vector3(20f, 0.4f, 7f), SolidFlags.Walkable | SolidFlags.Shots | SolidFlags.Move, 2.9f);
             AddPropAt(PropKind.Platform, px + 14f, pz + 2f, new Vector3(12f, 0.4f, 4f), SolidFlags.Walkable | SolidFlags.Shots | SolidFlags.Move, 6.2f);
@@ -384,18 +489,22 @@ namespace CannonCity
             foreach (float sx in new[] { -4f, 4f })
             foreach (float sz in new[] { -4f, 4f })
                 AddPropAt(PropKind.Post, c.x - 10f + sx, c.y + 10f + sz, new Vector3(0.35f, 3.3f, 0.35f), SolidFlags.Move | SolidFlags.Shots, 0.5f);
+            // Session 15: an obelisk in the park's south-west lawn (a landmark)
+            if (shooter) AddPropAt(PropKind.Landmark, c.x - 16f, c.y - 16f, new Vector3(2.2f, 14f, 2.2f), SolidFlags.Solid, 0f, (byte)LandmarkKind.Obelisk);
             // Hedges hide you but stop no bullets (GDD)
             for (int k = 0; k < 9; k++)
             {
                 bool alongX = _rng.Chance(0.5f);
-                AddPropAt(PropKind.Hedge, _rng.Range(min.x + 6f, max.x - 6f), _rng.Range(min.y + 6f, max.y - 6f),
-                    alongX ? new Vector3(8f, 1.5f, 1.2f) : new Vector3(1.2f, 1.5f, 8f), SolidFlags.Move | SolidFlags.Sight);
+                float x = _rng.Range(min.x + 6f, max.x - 6f), z = _rng.Range(min.y + 6f, max.y - 6f);
+                if (shooter && Mathf.Abs(x - (c.x - 16f)) < (alongX ? 6f : 2.5f) && Mathf.Abs(z - (c.y - 16f)) < (alongX ? 2.5f : 6f)) continue;
+                AddPropAt(PropKind.Hedge, x, z, alongX ? new Vector3(8f, 1.5f, 1.2f) : new Vector3(1.2f, 1.5f, 8f), SolidFlags.Move | SolidFlags.Sight);
             }
             for (int k = 0; k < 22; k++)
             {
                 float x = _rng.Range(min.x + 3f, max.x - 3f), z = _rng.Range(min.y + 3f, max.y - 3f);
                 if (Mathf.Abs(x - (c.x + 12f)) < 10f && Mathf.Abs(z - (c.y - 14f)) < 7f) continue;
                 if (Mathf.Abs(x - (c.x - 10f)) < 7f && Mathf.Abs(z - (c.y + 10f)) < 7f) continue;
+                if (shooter && Mathf.Abs(x - (c.x - 16f)) < 3f && Mathf.Abs(z - (c.y - 16f)) < 3f) continue;
                 AddPropAt(PropKind.Tree, x, z, new Vector3(0.7f, 4.5f, 0.7f), SolidFlags.Move | SolidFlags.Shots);
             }
             for (int k = 0; k < 9; k++) AddSpot(_rng.Range(min.x + 5f, max.x - 5f), _rng.Range(min.y + 5f, max.y - 5f), 1);
@@ -416,6 +525,14 @@ namespace CannonCity
                 if (_rng.Chance(0.8f)) AddPropAt(PropKind.Stall, x + 3f, c + 7f, new Vector3(3.2f, 2.3f, 2.2f), SolidFlags.Solid, 0f, (byte)_rng.Range(0, 6));
                 if (_rng.Chance(0.25f)) AddPropAt(PropKind.Crate, x + 1.5f, c + _rng.Range(-2f, 2f), new Vector3(1.1f, 1.1f, 1.1f), SolidFlags.Solid, 0f, 0);
             }
+            // Session 15: a gate arch over each end of the lane (a landmark); only its two posts are solid
+            if (shooter)
+                foreach (float x in new[] { min.x + 1.6f, max.x - 1.6f })
+                {
+                    AddProp(PropKind.Landmark, new Vector3(x - 0.5f, 0f, c - 11.5f), new Vector3(x + 0.5f, 7f, c + 11.5f), SolidFlags.None, (byte)LandmarkKind.Arch);
+                    foreach (float z in new[] { c - 11f, c + 11f })
+                        collision.Add(Solid.FromCenter(new Vector3(x, 0f, z), new Vector3(1f, 6.2f, 1f), SolidFlags.Solid));
+                }
             for (int k = 0; k < 12; k++) AddSpot(_rng.Range(bx0 + 3f, bx1 - 3f), c + _rng.Range(-4.5f, 4.5f), 1);
         }
 
@@ -439,6 +556,8 @@ namespace CannonCity
             float sx = min.x + Sidewalk + 2f, sz = z0 - 1.2f;
             for (int k = 0; k < 5; k++)
                 AddPropAt(PropKind.Crate, sx + k * 1.3f, sz, new Vector3(1.25f, 1.1f * (k + 1), 1.25f), SolidFlags.Solid, 0f, (byte)(k % 4));
+            // Session 15: a billboard on the middle north roof, over both streets (a landmark)
+            if (shooter) AddPropAt(PropKind.Landmark, min.x + Sidewalk + w * 1.5f + gap, z1 + d - 2.5f, new Vector3(9f, 4.5f, 0.6f), SolidFlags.Solid, roof, (byte)LandmarkKind.Billboard);
             for (int k = 0; k < 6; k++) AddSpot(_rng.Range(min.x + 5f, max.x - 5f), (min.y + max.y) * 0.5f + _rng.Range(-4f, 4f), 1);
         }
 

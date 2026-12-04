@@ -90,11 +90,16 @@ namespace CannonCity
             return m;
         }
 
+        /// <summary>
+        /// A box under <paramref name="parent"/>, its <paramref name="center"/> and <paramref name="rotation"/> in the
+        /// parent's own space. (They were world values until session 11: every caller passes offsets from the parent, so
+        /// a part of a moving parent, such as a cannon's pennant, sat far off and swung round the city.)
+        /// </summary>
         public static GameObject Box(Transform parent, string name, Vector3 center, Vector3 size, Quaternion rotation, Material material)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.transform.SetPositionAndRotation(center, rotation);
+            go.transform.SetLocalPositionAndRotation(center, rotation);
             go.transform.localScale = size;
             go.AddComponent<MeshFilter>().sharedMesh = Cube;
             MeshRenderer r = go.AddComponent<MeshRenderer>();

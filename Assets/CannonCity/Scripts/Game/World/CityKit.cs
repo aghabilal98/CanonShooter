@@ -5,15 +5,16 @@ using UnityEngine;
 namespace CannonCity
 {
     /// <summary>
-    /// Every piece of third-party art the levels use, in one asset (Resources/CityKit, filled by the editor menu
-    /// Cannon City/Build City Kit from Assets/ThirdParty). Only what this asset references ships in a build.
+    /// Every piece of third-party art the levels use, in one asset (Streamed/CityKit, filled by the editor menu
+    /// Cannon City/Build City Kit from Assets/ThirdParty). Since session 16 it is not in the first download: it streams
+    /// in through Addressables after the game starts (<see cref="ArtStream"/>), with a lighter copy for phones
+    /// (Streamed/CityKitPhone), and the city is the box blockout until it lands.
     /// Packs come at different scales (Polygon Mini City is a miniature), so each piece carries the scale that makes
     /// it real size, and its footprint at that scale.
     /// </summary>
     [CreateAssetMenu(fileName = "CityKit", menuName = "Cannon City/City Kit")]
     public sealed class CityKit : ScriptableObject
     {
-        public const string ResourcePath = "CityKit";
 
         [Serializable]
         public sealed class Piece
@@ -28,6 +29,19 @@ namespace CannonCity
             public float yaw;
             /// <summary>How far to sink it into the ground (Mini City buildings stand on a diorama plinth).</summary>
             public float sink;
+            /// <summary>
+            /// Height of its main roof above the bounds' bottom at <see cref="scale"/>: the height most of the top stands
+            /// at, seen from above (session 11; 0: not measured). A building is fitted to its box up to this, not up to
+            /// its highest point, so the roof drawn is the roof walked on.
+            /// </summary>
+            public float roof;
+            /// <summary>Share of the footprint whose top is within a metre of <see cref="roof"/> (a flat roof is near 1).</summary>
+            public float flat;
+            /// <summary>Share of the footprint that rises more than 1.5 m above <see cref="roof"/> (penthouses, towers, ridges).</summary>
+            public float raised;
+
+            /// <summary>The height fitted to a building's box (its main roof; the whole height when not measured).</summary>
+            public float FitHeight => roof > 0f ? roof : size.y;
         }
 
         [Header("Street")]
@@ -46,6 +60,15 @@ namespace CannonCity
         public List<Piece> clouds = new List<Piece>();
         [Tooltip("Procedural sky (made by Build City Kit).")]
         public Material skybox;
+
+        [Header("Cannon City props (their collision boxes come from Map 1's layout; the art is fitted to them)")]
+        public Piece dumpster;
+        public Piece planter;
+        public Piece barrier;
+        public Piece petrolPump;
+        public Piece fountain;
+        public List<Piece> bushes = new List<Piece>();
+        public List<Piece> cones = new List<Piece>();
 
         [Header("Gameplay pieces")]
         public Piece barrel;
@@ -136,6 +159,17 @@ namespace CannonCity
         /// <summary>Forget the swap table (the editor rebuilds the lists).</summary>
         public void ResetLook() => _look = null;
 
+        [Header("Blender props that stream with the city (Streamed/Props: water towers, power poles, awnings, fire escapes, solar panels; see PropKit)")]
+        public List<GameObject> props = new List<GameObject>();
+
+        /// <summary>A streamed Blender prop by its file name, or null.</summary>
+        public GameObject Prop(string name)
+        {
+            for (int i = 0; i < props.Count; i++)
+                if (props[i] != null && props[i].name == name) return props[i];
+            return null;
+        }
+
         [Header("Effects")]
         public GameObject hitEffect;
         public GameObject killPopEffect;
@@ -160,7 +194,18 @@ namespace CannonCity
 
         private static CityKit _current;
 
-        public static CityKit Current => _current != null ? _current : (_current = Resources.Load<CityKit>(ResourcePath));
+        /// <summary>
+        /// The kit once it has arrived (<see cref="Arrive"/>), null before. In the editor outside play mode it comes
+        /// straight from the project (<see cref="EditorLoad"/>, set by the editor's StreamSetup), so the probe and the
+        /// kit tools see it as they did when it lived in Resources.
+        /// </summary>
+        public static CityKit Current => _current != null ? _current : !Application.isPlaying && EditorLoad != null ? EditorLoad() : null;
+
+        /// <summary>The editor's way to the kit asset outside play mode (no Addressables build needed).</summary>
+        public static Func<CityKit> EditorLoad;
+
+        /// <summary>The streamed kit has landed (ArtStream); null forgets it.</summary>
+        public static void Arrive(CityKit kit) => _current = kit;
 
         public Piece Pick(List<Piece> list, System.Random rng) => list.Count == 0 ? null : list[rng.Next(list.Count)];
     }

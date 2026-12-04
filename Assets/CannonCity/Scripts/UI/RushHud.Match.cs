@@ -29,6 +29,8 @@ namespace CannonCity
 
         private RectTransform _mini;
         private RectTransform _miniMe, _miniZone, _miniNext, _miniAim;
+        private CanvasGroup _miniGroup;
+        private readonly Vector3[] _miniCorners = new Vector3[4];
         private readonly StringBuilder _sb = new StringBuilder(128);
 
         private void BuildMatchHud(RectTransform root)
@@ -81,6 +83,11 @@ namespace CannonCity
             _progressLabel = CreateText("Label", (RectTransform)_progressRoot.transform, "", RushUi.Caption, RushUi.Text, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(300f, 30f), true);
             _progress = CreateBar("Bar", (RectTransform)_progressRoot.transform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(260f, 12f), RushUi.Cyan);
             _progressRoot.SetActive(false);
+
+            // The aim and danger layer (RushHud.Crosshair.cs): off-screen arrows under the crosshair, the camera button
+            BuildThreats(_matchRoot);
+            BuildCrosshair(_matchRoot);
+            BuildCameraButton(_matchRoot);
             _matchRoot.gameObject.SetActive(false);
         }
 
@@ -96,11 +103,23 @@ namespace CannonCity
             if (_bottom == null) return;
             // Portrait: the stats sit higher, above the thumbs' area; landscape: at the bottom between the controls
             bool touch = TouchControls.Active;
-            _bottom.anchoredPosition = new Vector2(0f, portrait ? (touch ? 330f : 120f) : 110f);
+            // Landscape touch: the bar keeps clear of the buttons on the right (330 units wide); a narrow screen (16:9,
+            // a 4:3 tablet) moves it left, a wide phone keeps it centred
+            float units = _scaler != null ? _scaler.referenceResolution.y : 720f;
+            float width = Screen.safeArea.width * units / Mathf.Max(1f, Screen.height);
+            float cx = touch && !portrait ? Mathf.Min(0f, width * 0.5f - 640f) : 0f;
+            _bottom.anchoredPosition = new Vector2(cx, portrait ? (touch ? 330f : 120f) : 110f);
             _context.rectTransform.anchoredPosition = new Vector2(0f, portrait ? (touch ? 540f : 330f) : 330f);
             _mini.anchoredPosition = portrait ? new Vector2(-MiniSize * 0.5f - 14f, -MiniSize * 0.5f - 100f) : new Vector2(-MiniSize * 0.5f - 18f, -MiniSize * 0.5f - 18f);
             _top.anchoredPosition = new Vector2(portrait ? 0f : -40f, -44f);
-            _feedRoot.anchoredPosition = portrait ? new Vector2(230f, -100f) : new Vector2(230f, -60f);
+            // The kill feed under the top pills (a brawl fills it fast); the banners clear of the minimap in portrait
+            _feedRoot.anchoredPosition = portrait ? new Vector2(230f, -330f) : new Vector2(230f, -96f);
+            _banner.rectTransform.anchoredPosition = new Vector2(0f, portrait ? -360f : -150f);
+            _subBanner.rectTransform.anchoredPosition = new Vector2(0f, portrait ? -420f : -210f);
+            // The camera switch under the minimap
+            Vector2 under = _mini.anchoredPosition + new Vector2(0f, -MiniSize * 0.5f - 44f);
+            _camButton.anchoredPosition = under;
+            _camHint.rectTransform.anchoredPosition = under + new Vector2(0f, 12f);
         }
 
         // ------------------------------------------------------------------ minimap
@@ -108,6 +127,7 @@ namespace CannonCity
         private void BuildMinimap(RectTransform root)
         {
             _mini = CreateGlassCard("Minimap", root, new Vector2(1f, 1f), new Vector2(-MiniSize * 0.5f - 18f, -MiniSize * 0.5f - 18f), new Vector2(MiniSize + 12f, MiniSize + 12f), new Color(0f, 0f, 0f, 0f));
+            _miniGroup = _mini.gameObject.AddComponent<CanvasGroup>();
             RectTransform img = CreateRect("Map", _mini, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(MiniSize, MiniSize));
             RawImage raw = img.gameObject.AddComponent<RawImage>();
             raw.texture = MinimapTexture(MapLayout.Map1);
@@ -165,38 +185,85 @@ namespace CannonCity
             MatchClient c = runner != null ? runner.Client : null;
             bool on = runner != null && runner.Playing && c != null && c.InMatch && c.HasSnapshot && c.MyIndex >= 0 && c.MyIndex < c.FighterCount;
             if (_matchRoot.gameObject.activeSelf != on) _matchRoot.gameObject.SetActive(on);
-            if (!on) return;
+            if (!on)
+            {
+                if (_cursorHidden)
+                {
+                    Cursor.visible = true;
+                    _cursorHidden = false;
+                }
+                return;
+            }
 
             SnapFighter me = c.Fighters[c.MyIndex];
+            UpdateCrosshair(runner, c, me, on);
+            UpdateThreats(runner, c, me);
+            UpdateCameraButton(runner, me);
             PrivateState mine = c.Me;
             CannonSettings cfg = CannonSettings.Current;
             ZoneState z = c.ZoneNow;
 
-            _alive.text = c.Alive + " LEFT";
             _kos.text = mine.knockouts + " KO";
-            if (!z.shown) _zone.text = "";
-            else if (z.phase > c.Zone.Phases) _zone.text = "GAS EVERYWHERE";
-            else _zone.text = (z.closing ? "GAS CLOSING " : "GAS IN ") + Clock(z.secondsLeft);
+            if (c.Brawl)
+            {
+                // The brawl's clock, your place and the best score so far
+                _alive.text = c.Phase == MatchPhase.Play ? Clock(c.SecondsLeftInPhase) : c.Phase == MatchPhase.Ended ? "TIME UP" : Clock(cfg.brawlSeconds);
+                int best = 0;
+                for (int i = 0; i < c.FighterCount; i++) best = Mathf.Max(best, c.Fighters[i].kills);
+                _sb.Clear();
+                _sb.Append("YOU #").Append(runner.RankOf(c.MyIndex)).Append("  ·  BEST ").Append(best).Append(" KO");
+                _zone.text = _sb.ToString();
+            }
+            else
+            {
+                _alive.text = c.Alive + " LEFT";
+                if (!z.shown) _zone.text = "";
+                else if (z.phase > c.Zone.Phases) _zone.text = "GAS EVERYWHERE";
+                else _zone.text = (z.closing ? "GAS CLOSING " : "GAS IN ") + Clock(z.secondsLeft);
+            }
 
             // Phase banners
             string banner = "", sub = "";
+            bool touchUi = TouchControls.Active;
             if (me.mode == FighterMode.Deck)
             {
-                banner = "LAUNCH IN " + Mathf.CeilToInt(c.SecondsLeftInPhase);
-                sub = "Brawl on the deck. Fists only, nobody gets hurt.";
+                // The deck (owner, 2026-12-02): walk to a cannon and climb in
+                banner = runner.BoardCannon >= 0 ? (touchUi ? "TAP ENTER" : "PRESS E") : "PICK A CANNON";
+                sub = (runner.BoardCannon >= 0 ? "Climb in, or walk right into it" : "Walk up to any free cannon and climb in") +
+                      " · launch in " + Mathf.CeilToInt(c.SecondsLeftInPhase);
+            }
+            else if (me.mode == FighterMode.Cannon && c.Phase == MatchPhase.Lobby)
+            {
+                banner = "READY!";
+                sub = "Waiting for the others to climb in · launch in " + Mathf.CeilToInt(c.SecondsLeftInPhase);
+            }
+            else if (c.Brawl && runner.MeOut && !runner.Over)
+            {
+                banner = "KNOCKED OUT!";
+                sub = "Back in your cannon in " + Mathf.Max(1, Mathf.CeilToInt(runner.RespawnAt - Time.time));
             }
             else if (me.mode == FighterMode.Cannon)
             {
-                banner = "AIM YOUR CANNON";
-                sub = (TouchControls.Active ? "Drag to move the ring, let go to fire" : "Hold the mouse and drag, let go to fire (or Space)") +
-                      " · auto-fire in " + Mathf.CeilToInt(c.SecondsLeftInPhase);
+                // Hold, aim, release (owner, 2026-12-02): a tap does not fire, and says so
+                bool respawn = c.Brawl && c.Phase == MatchPhase.Play;
+                bool held = runner.Controls.CannonHeld, tapped = Time.time - runner.Controls.CannonTapAt < 2f;
+                bool ring = cfg.cannonCamera == CannonCameraMode.Overhead;
+                banner = held ? "LET GO TO FIRE!" : tapped ? "HOLD TO AIM" : respawn ? "BACK IN THE CANNON" : "AIM YOUR CANNON";
+                string how = held
+                    ? ring ? "Drag the ring where you want to land" : "Drag up to fly further, sideways to turn"
+                    : tapped ? (touchUi ? "Keep your finger down, drag, then let go" : "Keep the button down, drag, then let go")
+                    : touchUi ? "Press and hold, drag to aim, let go to fire"
+                    : "Hold the mouse (or Space), drag to aim, let go to fire";
+                float left = respawn ? runner.CannonFiresAt - Time.time : c.SecondsLeftInPhase;
+                sub = how + " · fires by itself in " + Mathf.Max(1, Mathf.CeilToInt(left));
             }
             else if (me.mode == FighterMode.Flying)
             {
                 banner = "";
                 sub = TouchControls.Active ? "Steer with the stick · DIVE to land sooner" : "Steer with WASD · Space to dive";
             }
-            else if (runner.Won) banner = "LAST ONE STANDING!";
+            else if (runner.Won) banner = c.Tutorial ? "TRAINING DONE!" : c.Brawl ? "YOU WIN!" : "LAST ONE STANDING!";
+            else if (runner.Over && c.Brawl) banner = "TIME UP!";
             else if (runner.Over && !runner.MeOut) banner = "MATCH OVER";
             if (_banner.text != banner) _banner.text = banner;
             if (_subBanner.text != sub) _subBanner.text = sub;
@@ -209,7 +276,7 @@ namespace CannonCity
             if (_lastHealth >= 0 && hp < _lastHealth) _hitUntil = Time.time + 0.35f;
             _lastHealth = me.mode == FighterMode.Out ? -1 : hp;
             float hit = Mathf.Clamp01((_hitUntil - Time.time) / 0.35f);
-            _hitFlash.color = new Color(1f, 0.15f, 0.2f, hit * 0.55f + (hp < 30 && me.mode == FighterMode.Ground ? 0.2f + Mathf.Sin(Time.time * 6f) * 0.08f : 0f));
+            _hitFlash.color = new Color(1f, 0.15f, 0.2f, hit * 0.55f + (hp < cfg.maxHealth * 0.3f && me.mode == FighterMode.Ground ? 0.2f + Mathf.Sin(Time.time * 6f) * 0.08f : 0f));
             bool outside = me.mode == FighterMode.Ground && z.Outside(me.position);
             Color gas = _gasTint.color;
             gas.a = Mathf.MoveTowards(gas.a, outside ? 0.65f : 0f, Time.deltaTime * 2f);
@@ -240,9 +307,17 @@ namespace CannonCity
                 if (!free && Items.Gun(gun.type) != mine.Gun(active).kind)
                     context = (TouchControls.Active ? "PICK UP " : "[E] PICK UP ") + Items.Title(gun.type);
             }
+            if (me.Has(SnapFlags.Hanging)) context = TouchControls.Active ? "JUMP: CLIMB UP · CROUCH: LET GO" : "[SPACE] CLIMB UP · MOVE SIDEWAYS ALONG THE LEDGE · [C] LET GO";
+            else if (me.Has(SnapFlags.Ladder)) context = TouchControls.Active ? "STICK UP: CLIMB · DOWN: DOWN · JUMP: JUMP OFF" : "PUSH INTO THE WALL TO CLIMB · BACK TO GO DOWN · [SPACE] JUMP OFF";
+            else if (ground && c.Map.collision.LadderAt(me.position, cfg.ladderReach + 0.6f) >= 0)
+                context = TouchControls.Active ? "PUSH INTO THE WALL TO CLIMB THE LADDER" : "WALK INTO THE WALL TO CLIMB THE LADDER";
+            else if (ground && cfg.ladderMountSeconds > 0f && me.Has(SnapFlags.Grounded) && c.Map.collision.LadderTopAt(me.position, cfg.ladderReach + 0.6f) >= 0)
+                context = TouchControls.Active ? "WALK OVER THE EDGE TO CLIMB DOWN THE LADDER" : "WALK OVER THE EDGE (OR [E]) TO CLIMB DOWN THE LADDER";
             if (outside) context = "YOU ARE IN THE GAS: GET INSIDE THE CIRCLE";
+            bool board = me.mode == FighterMode.Deck && runner.BoardCannon >= 0;
+            if (board) context = touchUi ? "ENTER CANNON" : "[E] ENTER CANNON";
             if (_context.text != context) _context.text = context;
-            UpdateUseButton(ground && context.StartsWith("PICK"), context);
+            UpdateUseButton((ground && context.StartsWith("PICK")) || board, context);
 
             // Reload and heal progress
             bool reloading = mine.reload01 > 0f, healing = mine.healKind != 0;
@@ -259,6 +334,13 @@ namespace CannonCity
             {
                 string by = runner.KnockedOutBy.IsValid ? c.NameOf(runner.KnockedOutBy) : "THE GAS";
                 spec = "KNOCKED OUT BY " + by;
+                // The kill cam (GDD): with what, and the health they have left
+                int killer = (int)runner.KnockedOutBy.Value - 1;
+                if (runner.InKillCam && killer >= 0 && killer < c.FighterCount)
+                {
+                    GunStats with = cfg.Gun(runner.KillCamGun);
+                    spec += (with != null ? "  ·  " + with.title : "") + "  ·  " + c.Fighters[killer].health + " HP LEFT";
+                }
             }
             if (_spectating.text != spec) _spectating.text = spec;
 
@@ -278,6 +360,37 @@ namespace CannonCity
             }
 
             UpdateMinimap(c, me, z, runner);
+            FadeMinimap(runner, c);
+        }
+
+        /// <summary>
+        /// Fades the minimap and the camera switch under it nearly away while a fighter (or the crosshair) is under
+        /// them on screen (owner, 2026-12-01), so nobody can hide behind the map.
+        /// </summary>
+        private void FadeMinimap(MatchRunner runner, MatchClient c)
+        {
+            Camera cam = runner.Cam != null ? runner.Cam.Cam : null;
+            bool covered = false;
+            if (cam != null)
+            {
+                // The map's screen rectangle (an overlay canvas: world corners are pixels), down to the camera switch
+                _mini.GetWorldCorners(_miniCorners);
+                float scale = _canvas.scaleFactor > 0f ? _canvas.scaleFactor : 1f, pad = 20f * scale;
+                Rect area = Rect.MinMaxRect(_miniCorners[0].x - pad, _miniCorners[0].y - pad - 70f * scale, _miniCorners[2].x + pad, _miniCorners[2].y + pad);
+                for (int i = 0; i < c.FighterCount && !covered; i++)
+                {
+                    SnapFighter o = c.Fighters[i];
+                    if (o.mode != FighterMode.Ground && o.mode != FighterMode.Flying) continue;
+                    Vector3 feet = cam.WorldToScreenPoint(o.position), head = cam.WorldToScreenPoint(o.position + Vector3.up * 2.4f);
+                    if (feet.z <= 0f || head.z <= 0f) continue;
+                    float r = Mathf.Abs(head.y - feet.y) * 0.3f;
+                    Rect body = Rect.MinMaxRect(Mathf.Min(feet.x, head.x) - r, Mathf.Min(feet.y, head.y), Mathf.Max(feet.x, head.x) + r, Mathf.Max(feet.y, head.y));
+                    covered = body.Overlaps(area);
+                }
+                if (!covered && _cross.gameObject.activeSelf) covered = area.Contains(new Vector2(_cross.position.x, _cross.position.y));
+            }
+            float alpha = Mathf.MoveTowards(_miniGroup.alpha, covered ? 0.1f : 1f, Time.unscaledDeltaTime * 6f);
+            _miniGroup.alpha = _camGroup.alpha = _camHintGroup.alpha = alpha;
         }
 
         private void UpdateMinimap(MatchClient c, SnapFighter me, ZoneState z, MatchRunner runner)

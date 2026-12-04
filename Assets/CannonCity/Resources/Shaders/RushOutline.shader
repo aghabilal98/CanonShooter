@@ -30,6 +30,9 @@ Shader "CannonCity/Outline"
                 half4 _Color;
                 float _Width;
             CBUFFER_END
+            // Cannon City (CannonGame, CannonSettings.outlineMinPixels): the line is never thinner than this many
+            // pixels, so far away it stays a steady line instead of a flickering sub-pixel one
+            float _CCOutlineMinPixels;
 
             struct Attributes
             {
@@ -47,7 +50,10 @@ Shader "CannonCity/Outline"
             {
                 Varyings o;
                 float3 ws = TransformObjectToWorld(i.positionOS.xyz);
-                ws += normalize(TransformObjectToWorldNormal(i.normalOS)) * _Width;
+                // Metres per pixel at this vertex: its view depth (clip w) over the projection's scale and the target's height
+                float depth = TransformWorldToHClip(ws).w;
+                float perPixel = 2.0 * depth / (abs(UNITY_MATRIX_P[1][1]) * _ScreenParams.y);
+                ws += normalize(TransformObjectToWorldNormal(i.normalOS)) * max(_Width, _CCOutlineMinPixels * perPixel);
                 o.positionCS = TransformWorldToHClip(ws);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;

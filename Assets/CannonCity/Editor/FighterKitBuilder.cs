@@ -28,15 +28,20 @@ namespace CannonCity.EditorTools
         private const string Actions = Anim + "Invector/BasicLocomotion/Basic_Actions.fbx";
         private const string Shooter = Anim + "Invector/Shooter/Shooter_StrafeMoveset.fbx";
         private const string Shots = Anim + "Invector/Shooter/Shooter_Shot&Reload.fbx";
+        private const string Ladder = Anim + "Invector/BasicLocomotion/Ladder_Action_Animation_L.fbx";
         private const string Punch = Anim + "Mixamo/Extras/Standing Melee Punch.fbx";
+        private const string Extras = Anim + "UFE/Extras/";
+        /// <summary>The emotes' dances, by emote number (1..3); the last is the winner's victory dance by default (CannonSettings.victoryEmote).</summary>
+        public static readonly string[] Dances = { "Ymca Dance", "danceanimm", "Northern Soul Spin Combo" };
 
         // Clips the blend trees loop
         private static readonly Dictionary<string, string[]> Loops = new Dictionary<string, string[]>
         {
-            { Free, new[] { "Idle", "Walk", "Run", "Sprint", "Crouch_Idle", "Crouch_Walk" } },
+            { Free, new[] { "Idle", "Walk", "Run", "Sprint", "Crouch_Idle", "Crouch_Walk", "Turn_90_L", "Turn_90_R" } },
             { Strafe, new[] { "WalkBack", "WalkBackRight", "WalkForwardRight", "WalkRight", "RunBack", "RunBackRight", "RunForwardRight", "RunRight" } },
             { Shooter, new[] { "AimedIdle", "AimedWalk", "AimedWalkBack", "AimedWalkLeft", "AimedWalkRight", "AimedCrouchIdle", "AimedCrouchWalk", "AimedCrouchWalkBack", "AimedCrouchWalkLeft", "AimedCrouchWalkRight", "AimedRunForward/Back", "AimedRunRight/Left" } },
             { Actions, new[] { "Falling" } },
+            { Ladder, new[] { "IdleLadder_Left", "ClimbLadder_Left" } },
         };
 
         private static readonly List<string> Missing = new List<string>();
@@ -73,11 +78,13 @@ namespace CannonCity.EditorTools
                 Gun(GunKind.Shotgun, "Shotgun", 1.0f),
                 Gun(GunKind.AK47, "AK-47", 0.9f),
             }.Where(g => g != null).ToList();
+            var kadeo = new System.Text.StringBuilder();
+            KadeoKitBuilder.Build(kit, kadeo);
 
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             Debug.Log($"[CannonCity] Fighter kit built: scale {kit.scale:0.00}, {kit.guns.Count} guns" +
-                      (Missing.Count > 0 ? ", missing clips: " + string.Join(", ", Missing) : ", every clip found"));
+                      (Missing.Count > 0 ? ", missing clips: " + string.Join(", ", Missing) : ", every clip found") + "." + kadeo);
         }
 
         /// <summary>Locomotion clips must loop in the blend trees; the copied Invector settings are kept otherwise.</summary>
@@ -116,8 +123,15 @@ namespace CannonCity.EditorTools
             AnimatorController ac = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             foreach (string p in new[] { FighterView.Params.MoveX, FighterView.Params.MoveZ, FighterView.Params.Speed })
                 ac.AddParameter(p, AnimatorControllerParameterType.Float);
-            foreach (string p in new[] { FighterView.Params.Armed, FighterView.Params.Heavy, FighterView.Params.Crouch, FighterView.Params.Grounded, FighterView.Params.Flying, FighterView.Params.Sprint })
+            ac.AddParameter(new AnimatorControllerParameter { name = FighterView.Params.TurnRate, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            ac.AddParameter(FighterView.Params.LadderRate, AnimatorControllerParameterType.Float);
+            ac.AddParameter(FighterView.Params.ClimbDownTime, AnimatorControllerParameterType.Float);
+            foreach (string p in new[] { FighterView.Params.Armed, FighterView.Params.Heavy, FighterView.Params.Crouch, FighterView.Params.Grounded, FighterView.Params.Flying, FighterView.Params.Sprint,
+                         FighterView.Params.WallRun, FighterView.Params.WallClimb, FighterView.Params.Hang, FighterView.Params.Climb,
+                         FighterView.Params.TurnLeft, FighterView.Params.TurnRight, FighterView.Params.Ladder, FighterView.Params.ClimbDown,
+                         FighterView.Params.Down, FighterView.Params.DownBack })
                 ac.AddParameter(p, AnimatorControllerParameterType.Bool);
+            ac.AddParameter(FighterView.Params.Emote, AnimatorControllerParameterType.Int);
             foreach (string p in new[] { FighterView.Params.Shoot, FighterView.Params.Reload, FighterView.Params.Throw, FighterView.Params.Punch, FighterView.Params.Land })
                 ac.AddParameter(p, AnimatorControllerParameterType.Trigger);
 
@@ -188,6 +202,119 @@ namespace CannonCity.EditorTools
             Link(sSprint, sArmed, 0.15f, (S, false), (A, true));
             Link(sSprint, sUnarmed, 0.15f, (S, false), (A, false));
 
+            // Turning on the spot (owner, 2026-12-04: third person like Fortnite): Invector's turn clips step the feet
+            // round while FighterView turns the body (root motion stays off, so the clips' own turn is dropped); played
+            // at the view's turn speed (turnOnSpotSpeed against the clip's 90 degrees), doubled by TurnRate
+            float turnSpeed = CannonSettings.Current.turnOnSpotSpeed;
+            foreach ((string name, string param, Vector3 at) in new[] { ("TurnLeft", FighterView.Params.TurnLeft, new Vector3(560f, 180f)), ("TurnRight", FighterView.Params.TurnRight, new Vector3(560f, 240f)) })
+            {
+                AnimationClip turn = Clip(Free, name == "TurnLeft" ? "Turn_90_L" : "Turn_90_R");
+                if (turn == null) continue;
+                AnimatorState s = sm.AddState(name, at);
+                s.motion = turn;
+                s.speed = Mathf.Clamp(turnSpeed * turn.length / 90f, 0.5f, 3f);
+                s.speedParameter = FighterView.Params.TurnRate;
+                s.speedParameterActive = true;
+                Link(sUnarmed, s, 0.12f, (param, true));
+                Link(sArmed, s, 0.12f, (param, true));
+                Link(s, sUnarmed, 0.15f, (param, false), (A, false));
+                Link(s, sArmed, 0.15f, (param, false), (A, true));
+                Link(s, sCrouch, 0.15f, (C, true));
+                Link(s, sSprint, 0.15f, (S, true));
+            }
+
+            // Parkour (owner, 2026-11-30): the wall run and the run up a wall on Invector's sprint (FighterView
+            // tilts the body), the hang on the ladder idle (hands up on the wall), the pull-up on the ladder's top exit
+            string WR = FighterView.Params.WallRun, WC = FighterView.Params.WallClimb, HG = FighterView.Params.Hang, CL = FighterView.Params.Climb;
+            AnimatorState sWallRun = sm.AddState("WallRun", new Vector3(40f, -260f));
+            sWallRun.motion = Clip(Free, "Sprint");
+            sWallRun.speed = 1.25f;
+            AnimatorState sWallClimb = sm.AddState("WallClimb", new Vector3(240f, -260f));
+            sWallClimb.motion = Clip(Free, "Sprint");
+            sWallClimb.speed = 1.45f;
+            AnimatorState sHang = sm.AddState("Hang", new Vector3(440f, -260f));
+            sHang.motion = Clip(Ladder, "IdleLadder_Left");
+            AnimatorState sClimb = sm.AddState("Climb", new Vector3(640f, -260f));
+            AnimationClip exit = Clip(Ladder, "ExitLadderTop_Left");
+            sClimb.motion = exit;
+            // Played over the rules' pull-up time
+            if (exit != null) sClimb.speed = Mathf.Clamp(exit.length / Mathf.Max(0.2f, CannonSettings.Current.climbSeconds), 0.5f, 3f);
+            // Roof ladders (GDD): Invector's ladder climb, run by the climb's speed (LadderRate, m/s: backwards on the
+            // way down, still between); its own rise per second (root motion, off here) sets the pace. Over the top
+            // is the pull-up above (the ladder's top exit)
+            string LD = FighterView.Params.Ladder;
+            AnimatorState sLadder = sm.AddState("Ladder", new Vector3(840f, -260f));
+            AnimationClip rungs = Clip(Ladder, "ClimbLadder_Left");
+            sLadder.motion = rungs;
+            float rise = rungs != null ? Mathf.Abs(rungs.averageSpeed.y) : 0f;
+            sLadder.speed = 1f / Mathf.Clamp(rise > 0.3f ? rise : 1.1f, 0.5f, 2.5f);
+            Debug.Log($"[CannonCity] Ladder climb clip rises {rise:0.00} m/s (state speed {sLadder.speed:0.00} per m/s of climb).");
+            sLadder.speedParameter = FighterView.Params.LadderRate;
+            sLadder.speedParameterActive = true;
+            // Onto a ladder from its roof (session 14): the pull-up backwards, its time set by the view (ClimbDownTime, 1 to 0)
+            string CD = FighterView.Params.ClimbDown;
+            AnimatorState sClimbDown = sm.AddState("ClimbDown", new Vector3(1040f, -260f));
+            sClimbDown.motion = exit;
+            sClimbDown.timeParameter = FighterView.Params.ClimbDownTime;
+            sClimbDown.timeParameterActive = true;
+            foreach ((AnimatorState state, string param) in new[] { (sClimb, CL), (sLadder, LD), (sClimbDown, CD), (sHang, HG), (sWallClimb, WC), (sWallRun, WR) })
+            {
+                AnimatorStateTransition into = sm.AddAnyStateTransition(state);
+                into.AddCondition(AnimatorConditionMode.If, 0f, param);
+                into.duration = state == sClimb ? 0.06f : 0.12f;
+                into.canTransitionToSelf = false;
+                AnimatorStateTransition outAir = state.AddTransition(sAir);
+                outAir.AddCondition(AnimatorConditionMode.IfNot, 0f, param);
+                outAir.AddCondition(AnimatorConditionMode.IfNot, 0f, G);
+                outAir.duration = 0.15f;
+                AnimatorStateTransition outGround = state.AddTransition(sUnarmed);
+                outGround.AddCondition(AnimatorConditionMode.IfNot, 0f, param);
+                outGround.AddCondition(AnimatorConditionMode.If, 0f, G);
+                outGround.duration = 0.15f;
+            }
+
+            // Emotes and the victory dance (GDD; session 14): the kung fu project's dances (Mixamo's, facing forward)
+            // over the whole body, by the Emote number (1..3; the snapshot's), back to the legs' state when it ends
+            string E = FighterView.Params.Emote;
+            for (int k = 0; k < Dances.Length; k++)
+            {
+                AnimationClip dance = AssetDatabase.LoadAssetAtPath<AnimationClip>(Extras + Dances[k] + ".anim");
+                if (dance == null)
+                {
+                    Missing.Add("UFE/Extras/" + Dances[k]);
+                    continue;
+                }
+                AnimatorState s = sm.AddState("Emote" + (k + 1), new Vector3(40f + 220f * k, 320f));
+                s.motion = dance;
+                AnimatorStateTransition into = sm.AddAnyStateTransition(s);
+                into.AddCondition(AnimatorConditionMode.Equals, k + 1, E);
+                into.duration = 0.2f;
+                into.canTransitionToSelf = false;
+                AnimatorStateTransition done = s.AddTransition(sUnarmed);
+                done.AddCondition(AnimatorConditionMode.NotEqual, k + 1, E);
+                done.duration = 0.2f;
+            }
+
+            // Down after a blast (session 14): Invector's get-ups, from the back or the front (they face forward; the
+            // UFE knock-downs keep a fighting game's side-on stance), paced to the rules' time down
+            string D = FighterView.Params.Down, DB = FighterView.Params.DownBack;
+            foreach ((string name, bool fromBack) in new[] { ("GetUpFromBack", true), ("GetUpFromBelly", false) })
+            {
+                AnimationClip getUp = Clip(Actions, name);
+                if (getUp == null) continue;
+                AnimatorState s = sm.AddState(name, new Vector3(fromBack ? 40f : 260f, 440f));
+                s.motion = getUp;
+                s.speed = Mathf.Clamp(getUp.length / Mathf.Max(0.3f, CannonSettings.Current.blastGetUpSeconds), 0.5f, 3f);
+                AnimatorStateTransition into = sm.AddAnyStateTransition(s);
+                into.AddCondition(AnimatorConditionMode.If, 0f, D);
+                into.AddCondition(fromBack ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot, 0f, DB);
+                into.duration = 0.1f;
+                into.canTransitionToSelf = false;
+                AnimatorStateTransition done = s.AddTransition(sUnarmed);
+                done.AddCondition(AnimatorConditionMode.IfNot, 0f, D);
+                done.duration = 0.2f;
+            }
+
             AnimatorStateTransition toAir = sm.AddAnyStateTransition(sAir);
             toAir.AddCondition(AnimatorConditionMode.If, 0f, F);
             toAir.duration = 0.15f;
@@ -195,6 +322,7 @@ namespace CannonCity.EditorTools
             AnimatorStateTransition fall = sm.AddAnyStateTransition(sAir);
             fall.AddCondition(AnimatorConditionMode.IfNot, 0f, G);
             fall.AddCondition(AnimatorConditionMode.IfNot, 0f, F);
+            foreach (string p in new[] { WR, WC, HG, CL, LD, CD }) fall.AddCondition(AnimatorConditionMode.IfNot, 0f, p);
             fall.duration = 0.2f;
             fall.canTransitionToSelf = false;
             AnimatorStateTransition land = sAir.AddTransition(sLand);
@@ -213,6 +341,8 @@ namespace CannonCity.EditorTools
             AvatarMask mask = UpperBodyMask();
             ac.AddLayer("Upper");
             AnimatorControllerLayer[] layers = ac.layers;
+            // The base layer's IK pass lets FighterIK turn the torso and head to the aim while the legs run
+            layers[0].iKPass = true;
             layers[1].avatarMask = mask;
             layers[1].defaultWeight = 1f;
             layers[1].blendingMode = AnimatorLayerBlendingMode.Override;

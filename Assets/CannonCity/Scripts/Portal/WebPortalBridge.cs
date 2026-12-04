@@ -12,7 +12,8 @@ namespace CannonCity
     /// </summary>
     public static class WebPortalBridge
     {
-        private static bool _firstBreakSkipped;
+        // A match has started this session: from then on a break may run (never before the first gameplay)
+        private static bool _playedOnce;
         // Real time when the last ad of any kind ended, for pacing interstitials on portals that do not pace them
         private static float _lastAdEnd = -9999f;
 
@@ -32,6 +33,7 @@ namespace CannonCity
 
         public static void NotifyGameplayStart()
         {
+            _playedOnce = true;
             if (PlatformManager.Instance != null) PlatformManager.Instance.GameplayStart();
         }
 
@@ -91,16 +93,15 @@ namespace CannonCity
         }
 
         /// <summary>
-        /// Interstitial at a natural break, right before gameplay restarts (Retry / Next contract / back from the Safehouse).
-        /// The portals forbid an ad before the very first match, so the first call of a session runs
-        /// <paramref name="onComplete"/> straight away. Poki and CrazyGames rate-limit the rest themselves; on the
+        /// Interstitial at a natural break, right before gameplay restarts (PLAY AGAIN, PLAY FOR REAL after the training).
+        /// The portals forbid an ad before the very first gameplay, so until a match has started this session
+        /// <paramref name="onComplete"/> runs straight away. Poki and CrazyGames rate-limit the rest themselves; on the
         /// other portals the game keeps at least CannonSettings.minSecondsBetweenBreaks since the last ad of any kind.
         /// </summary>
         public static void CommercialBreak(Action onComplete)
         {
-            if (!_firstBreakSkipped || PlatformManager.Instance == null)
+            if (!_playedOnce || PlatformManager.Instance == null)
             {
-                _firstBreakSkipped = true;
                 onComplete?.Invoke();
                 return;
             }

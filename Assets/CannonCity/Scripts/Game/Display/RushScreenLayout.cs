@@ -4,10 +4,11 @@ using UnityEngine;
 namespace CannonCity
 {
     /// <summary>
-    /// How the HUD fits the screen: landscape on desktops and tablets (iPads included), portrait on phones. The HUD
-    /// and camera follow whichever way the screen actually is, so a device held the "wrong" way stays playable.
-    /// Builds other than YouTube Playables (which must not lock the orientation) also ask the browser for the
-    /// device's orientation on each tap until it agrees; browsers only allow that in fullscreen.
+    /// How the HUD fits the screen: landscape everywhere for now (owner, 2026-12-02; <see cref="CannonSettings.phoneOrientation"/>),
+    /// or portrait on phones. The HUD and camera follow whichever way the screen actually is; a touch device held
+    /// upright while the game wants landscape gets a TURN YOUR PHONE card. Builds other than YouTube Playables (which
+    /// must not lock the orientation) also ask the browser for the orientation on each tap until it agrees;
+    /// browsers only allow that in fullscreen.
     /// </summary>
     public static class RushScreenLayout
     {
@@ -34,13 +35,24 @@ namespace CannonCity
 #endif
 
         /// <summary>
-        /// Asks for portrait on phones and landscape on tablets, where the platform allows it (native mobile, or a
-        /// browser in fullscreen). Desktops are left alone: the window is what it is.
+        /// Touch devices are played sideways (<see cref="CannonSettings.phoneOrientation"/> Landscape, owner
+        /// 2026-12-02). Not on YouTube Playables, which must not lock the orientation: there phones play upright.
+        /// </summary>
+        public static bool WantsLandscape =>
+            AllowsOrientationLock && IsTouchPrimary && CannonSettings.Current.phoneOrientation == PhoneOrientation.Landscape;
+
+        /// <summary>A touch device held upright while the game wants it sideways: the HUD asks the player to turn it.</summary>
+        public static bool ShouldTurn => WantsLandscape && IsPortrait;
+
+        /// <summary>
+        /// Asks for landscape on touch devices (or portrait on phones when <see cref="CannonSettings.phoneOrientation"/>
+        /// says so), where the platform allows it (native mobile, or a browser in fullscreen; iOS browsers never).
+        /// Desktops are left alone: the window is what it is.
         /// </summary>
         public static void PreferDeviceOrientation()
         {
             if (!AllowsOrientationLock || !IsTouchPrimary) return;
-            bool portrait = IsPhone;
+            bool portrait = IsPhone && !WantsLandscape;
 #if UNITY_WEBGL && !UNITY_EDITOR
             RushJS_PreferOrientation(portrait ? 1 : 0);
 #else
