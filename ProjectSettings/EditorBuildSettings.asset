@@ -8,5 +8,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/CannonCity/Scenes/Main.unity
     guid: e8ee7cda507e2994f897e51dc9519dd9
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 0cab0a25ef291e34eb3c4cc8bb8f4f43, type: 2}
   m_UseUCBPForAssetBundles: 0

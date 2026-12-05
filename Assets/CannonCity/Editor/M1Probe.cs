@@ -46,11 +46,13 @@ namespace CannonCity.EditorTools
             StringBuilder log = new StringBuilder();
             log.AppendLine("M1 quick probe " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             Step(log, "Map", () => MapStats(log));
+            Step(log, "Layout", () => LayoutProbe.Measures(log));
             Step(log, "Parkour", () => Parkour(log));
             Step(log, "Roof edges", () => RoofEdges(log));
             Step(log, "Kit roofs", () => KitRoofs(log));
             Step(log, "Cannon arcs", () => Arcs(log));
             Step(log, "Blender props", () => Props(log));
+            Step(log, "Streaming", () => Streaming(log));
             Step(log, "Previews", () => Previews(log));
             Step(log, "Kadeo", () => KadeoRenders(log));
             Step(log, "Moves", () => MoveRenders(log));
@@ -66,6 +68,7 @@ namespace CannonCity.EditorTools
             StringBuilder log = new StringBuilder();
             log.AppendLine("M1 probe " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             Step(log, "Map", () => MapStats(log));
+            Step(log, "Layout", () => LayoutProbe.Measures(log));
             Step(log, "Bot match", () => BotMatch(log, 0xC0FFEE12UL));
             Step(log, "Bot match 2", () => BotMatch(log, 0xBADA55UL));
             Step(log, "Player against bots", () => PlayerMatches(log));
@@ -74,6 +77,7 @@ namespace CannonCity.EditorTools
             Step(log, "Roof edges", () => RoofEdges(log));
             Step(log, "Cannon arcs", () => Arcs(log));
             Step(log, "Blender props", () => Props(log));
+            Step(log, "Streaming", () => Streaming(log));
             Step(log, "Previews", () => Previews(log));
             Step(log, "Kadeo", () => KadeoRenders(log));
             Step(log, "Moves", () => MoveRenders(log));
@@ -84,7 +88,10 @@ namespace CannonCity.EditorTools
         /// <summary>The report being written: saved after every step, so a run that dies (out of memory) keeps what it did.</summary>
         private static string _report = "m1_probe.txt";
 
-        private static void Step(StringBuilder log, string name, Action a)
+        /// <summary>The report file the steps save to (LayoutProbe writes its own).</summary>
+        internal static string Report { get => _report; set => _report = value; }
+
+        internal static void Step(StringBuilder log, string name, Action a)
         {
             log.AppendLine().AppendLine("== " + name);
             try { a(); }
@@ -116,6 +123,7 @@ namespace CannonCity.EditorTools
             StringBuilder log = new StringBuilder();
             log.AppendLine("M1 probe (simulation and moves) " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             Step(log, "Map", () => MapStats(log));
+            Step(log, "Layout", () => LayoutProbe.Measures(log));
             Step(log, "Bot match", () => BotMatch(log, 0xC0FFEE12UL));
             Step(log, "Bot match 2", () => BotMatch(log, 0xBADA55UL));
             Step(log, "Player against bots", () => PlayerMatches(log));
@@ -127,7 +135,7 @@ namespace CannonCity.EditorTools
             Debug.Log("[CannonCity] M1 probe (simulation and moves)\n" + log);
         }
 
-        private static void MapStats(StringBuilder log)
+        internal static void MapStats(StringBuilder log)
         {
             Stopwatch sw = Stopwatch.StartNew();
             MapLayout map = MapLayout.Map1;
@@ -159,7 +167,7 @@ namespace CannonCity.EditorTools
             log.AppendLine($"street-level loot spots reachable from the plaza: {street - unreachable}/{street}");
         }
 
-        private static void BotMatch(StringBuilder log, ulong seed)
+        internal static void BotMatch(StringBuilder log, ulong seed)
         {
             CannonSettings cfg = CannonSettings.Current;
             MatchSim sim = new MatchSim(seed, cfg, cfg.offlineLobbySeconds);
@@ -597,7 +605,7 @@ namespace CannonCity.EditorTools
         /// from the moment the body is wholly past the roof's edge to the moment it has dropped 0.3 m, with the parkour
         /// states seen on the way.
         /// </summary>
-        private static void RoofEdges(StringBuilder log)
+        internal static void RoofEdges(StringBuilder log)
         {
             MapLayout map = MapLayout.Map1;
             CannonSettings cfg = CannonSettings.Current;
@@ -706,7 +714,7 @@ namespace CannonCity.EditorTools
             }
         }
 
-        private static void Parkour(StringBuilder log)
+        internal static void Parkour(StringBuilder log)
         {
             MapLayout map = MapLayout.Map1;
             CannonSettings cfg = CannonSettings.Current;
@@ -873,7 +881,7 @@ namespace CannonCity.EditorTools
         }
 
         /// <summary>Cannon arcs from every seat to a grid of aim points: how many pass through a roof on the way.</summary>
-        private static void Arcs(StringBuilder log)
+        internal static void Arcs(StringBuilder log)
         {
             MapLayout map = MapLayout.Map1;
             CannonSettings cfg = CannonSettings.Current;
@@ -904,6 +912,70 @@ namespace CannonCity.EditorTools
                 }
             }
             log.AppendLine($"{arcs} arcs from every third seat over a 23 m grid: {clipped} pass through a roof; highest apex {maxApex:0} m");
+        }
+
+        /// <summary>
+        /// Session 16's streaming (the city kit arrives after the first download): a map dressed at once against one
+        /// built before the kit lands (the blockout) and dressed when it does; the phones' lighter kit; and where each
+        /// Blender prop is found.
+        /// </summary>
+        private static void Streaming(StringBuilder log)
+        {
+            CityKit full = AssetDatabase.LoadAssetAtPath<CityKit>(CityKitBuilder.KitPath);
+            CityKit lite = AssetDatabase.LoadAssetAtPath<CityKit>(CityKitBuilder.LiteKitPath);
+            log.AppendLine($"kits: {CityKitBuilder.KitPath} {(full != null ? "found" : "MISSING")}, {CityKitBuilder.LiteKitPath} {(lite != null ? "found" : "MISSING")}; " +
+                           $"Blender props in the full kit: {(full != null ? string.Join(", ", full.props.Select(p => p != null ? p.name : "null")) : "-")}");
+            if (full == null) return;
+            Func<CityKit> editorLoad = CityKit.EditorLoad;
+            GameObject root = new GameObject("Streaming probe");
+            try
+            {
+                Stopwatch sw = Stopwatch.StartNew();
+                MapView direct = MapView.Build(MapLayout.Map1, root.transform);
+                sw.Stop();
+                log.AppendLine($"dressed at once: {direct.Dressed} pieces, {direct.MergedFrom} boxes in {direct.MergedTo} renderers, {sw.ElapsedMilliseconds} ms");
+
+                // Nothing has landed yet
+                CityKit.EditorLoad = null;
+                sw.Restart();
+                MapView late = MapView.Build(MapLayout.Map1, root.transform);
+                sw.Stop();
+                log.AppendLine($"before the kit lands: {late.Dressed} pieces, {late.MergedFrom} boxes in {late.MergedTo} renderers, can dress {late.CanDress}, " +
+                               $"blockout up {late.transform.Find("Static/Blockout") != null}, {sw.ElapsedMilliseconds} ms");
+                // It lands
+                CityKit.EditorLoad = editorLoad;
+                sw.Restart();
+                bool dressed = late.Dress();
+                sw.Stop();
+                log.AppendLine($"after it lands: dressed {dressed} in {sw.ElapsedMilliseconds} ms, {late.Dressed} pieces " +
+                               $"({(late.Dressed == direct.Dressed && late.MergedFrom == direct.MergedFrom ? "the same as dressed at once" : "DIFFERENT from dressed at once")}), " +
+                               $"{late.MergedFrom} boxes in {late.MergedTo} renderers, blockout gone {late.transform.Find("Static/Blockout") == null}, " +
+                               $"a second Dress {late.Dress()}");
+
+                if (lite != null)
+                {
+                    CityKit.Arrive(lite);
+                    MapView phone = MapView.Build(MapLayout.Map1, root.transform);
+                    Transform dressing = phone.transform.Find("Dressing");
+                    int towers = 0;
+                    if (dressing != null)
+                        foreach (Transform t in dressing)
+                            if (t.name.StartsWith("Skyscraper")) towers++;
+                    log.AppendLine($"lite kit (phones): {phone.Dressed} pieces, {towers} skyscraper-pack pieces, {lite.lookTo.Count} toon materials " +
+                                   $"(full kit {full.lookTo.Count}), effects {(lite.hitEffect == null && lite.killPopEffect == null && lite.explosionEffect == null ? "none (procedural)" : "PRESENT")}");
+                }
+            }
+            finally
+            {
+                CityKit.EditorLoad = editorLoad;
+                CityKit.Arrive(null);
+                UnityEngine.Object.DestroyImmediate(root);
+                EditorUtility.UnloadUnusedAssetsImmediate();
+            }
+            var where = new StringBuilder();
+            foreach (string name in PropNames)
+                where.Append(name).Append(Resources.Load<GameObject>(PropKit.Folder + name) != null ? " first download, " : full.Prop(name) != null ? " streamed, " : " MISSING, ");
+            log.AppendLine("Blender props: " + where.ToString().TrimEnd(',', ' '));
         }
 
         private static readonly string[] PropNames =
@@ -1125,7 +1197,10 @@ namespace CannonCity.EditorTools
             ahead.y = 0f;
             Vector3 heading = ahead.normalized;
             RenderLook(cam, at - heading * cfg.flightCameraOffset.x + Vector3.up * cfg.flightCameraOffset.y, at + heading * 6f + Vector3.down * 0.5f, cfg.flightFov, 1280, 720, "m1_view_flight");
+            // Without the clouds, which hide whole blocks from straight above
+            mapView.ShowClouds(false);
             Render(cam, new Vector3(0f, 0f, -10f), 89.9f, 560f, 50f, 1024, 1024, null, "m1_map_top");
+            mapView.ShowClouds(true);
             // Fighter close-up
             Render(cam, focus, 30f, 6f, 40f, 1024, 768, null, "m1_fighters");
             // Each gun in both hands, from the front and to the fighter's right
@@ -1296,7 +1371,7 @@ namespace CannonCity.EditorTools
             Capture(cam, w, h, name);
         }
 
-        private static void Render(Camera cam, Vector3 focus, float pitch, float distance, float fov, int w, int h, Vector3? seeThrough, string name)
+        internal static void Render(Camera cam, Vector3 focus, float pitch, float distance, float fov, int w, int h, Vector3? seeThrough, string name)
         {
             Quaternion rot = Quaternion.Euler(pitch, 0f, 0f);
             Vector3 lead = pitch < 80f ? new Vector3(0f, 0f, 1.2f) : Vector3.zero;
@@ -1312,7 +1387,7 @@ namespace CannonCity.EditorTools
             Capture(cam, w, h, name);
         }
 
-        private static void Capture(Camera cam, int w, int h, string name)
+        internal static void Capture(Camera cam, int w, int h, string name)
         {
             RenderTexture rt = new RenderTexture(w, h, 24) { antiAliasing = 4 };
             cam.targetTexture = rt;

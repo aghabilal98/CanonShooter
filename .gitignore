@@ -54,3 +54,8 @@ Thumbs.db
 # Python caches (Tools/Blender, Tools/*.py)
 __pycache__/
 *.pyc
+
+# Addressables: the content build lives in Library and is copied into each player build, never kept in Assets
+/[Aa]ssets/[Ss]treamingAssets/aa*
+# Content-update state, rewritten by every content build (this game ships no content updates)
+/[Aa]ssets/AddressableAssetsData/*/addressables_content_state.bin*

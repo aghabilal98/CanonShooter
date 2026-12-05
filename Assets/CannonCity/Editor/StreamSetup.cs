@@ -81,18 +81,35 @@ namespace CannonCity.EditorTools
         }
 
         /// <summary>
+        /// Headless: both city kits rebuilt, the groups set up, and the bundles built on their own (no player), with
+        /// their sizes in the log. -executeMethod CannonCity.EditorTools.StreamSetup.Rebuild
+        /// </summary>
+        public static void Rebuild()
+        {
+            CityKitBuilder.Build();
+            Apply(PlatformType.Poki);
+            AddressableAssetSettings.BuildPlayerContent(out UnityEditor.AddressableAssets.Build.AddressablesPlayerBuildResult result);
+            bool ok = string.IsNullOrEmpty(result.Error);
+            Debug.Log($"[StreamSetup] Content build {(ok ? "done" : "FAILED: " + result.Error)} in {result.Duration:0} s");
+            if (ok) Report(UnityEngine.AddressableAssets.Addressables.BuildPath, "aa built in ");
+            if (!ok && Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
+        /// <summary>
         /// The streamed files a player build left next to itself (StreamingAssets/aa): their sizes in the log, and false
         /// when the catalog is missing (the game would stay the blockout).
         /// </summary>
-        public static bool Report(string buildDir)
+        public static bool Report(string buildDir) => Report(Path.Combine(buildDir, "StreamingAssets", "aa"), "next to the build ");
+
+        private static bool Report(string aa, string where)
         {
-            string aa = Path.Combine(buildDir, "StreamingAssets", "aa");
             if (!Directory.Exists(aa))
             {
                 Debug.LogError("[StreamSetup] No streamed content in " + aa);
                 return false;
             }
-            var log = new StringBuilder("[StreamSetup] Streamed files next to the build:");
+            string buildDir = Path.GetDirectoryName(aa);
+            var log = new StringBuilder($"[StreamSetup] Streamed files {where}{aa}:");
             bool catalog = false;
             long total = 0;
             foreach (string file in Directory.GetFiles(aa, "*", SearchOption.AllDirectories))

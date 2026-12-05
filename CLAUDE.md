@@ -1,7 +1,7 @@
 # Cannon City — project notes
 
 Read this first. It records what the game is, what was decided, what this project took from Ricochet Rush and the
-kung fu project, and what each milestone chat has to do. Last updated 2026-12-05 (session 14).
+kung fu project, and what each milestone chat has to do. Last updated 2026-12-05 (sessions 15 and 16, run side by side).
 
 ## What this is
 
@@ -45,8 +45,15 @@ phones.
   (see its log). Session 14 finished M1's missing list but for the M2-sized parts: climbing onto a ladder from
   its roof, bots taking ladders up to roofs, emotes (B / DANCE, bots dance too) and the winner's victory dance with
   the camera on it, the kill cam's slow motion (and the battle royale's slow-motion finish) drawn from the kept
-  snapshots, Invector get-ups after a blast, and own shots shown ahead of the authority (see its log). Nothing
-  since the commit `8825c6b` is committed (the owner says when).
+  snapshots, Invector get-ups after a blast, and own shots shown ahead of the authority (see its log). Session 15
+  gave Map 1 a layout pass by shooter level-design rules: three lanes through every ordinary block each way, cover
+  every 8–10 m, junction statues and trucks in the lanes against long sightlines, a landmark per named place, crate
+  stacks and sheds to climb (`shooterLayout`; see its log). Session 16 made the dressed city load in pieces: the
+  city kit (with the five Blender city props and the art pack's effects) is an Addressables bundle in the web
+  build's `StreamingAssets/aa`, streamed once the game runs, a lighter one for phones; the city is the box blockout
+  until it lands, then dresses at a quiet moment; the Poki first download is 13.07 MB (was 14.39; see its log).
+  The owner committed `c740d50` ("bug fixes", 2026-12-05 02:24) with sessions 2–14 and sessions 15 and 16 part way
+  through; their later changes are not committed (the owner commits and pushes when both are done).
 - **Way of working (owner):** each milestone runs in its own chat to save tokens. Update the status, the session log
   and the "next" list here at the end of every chat.
 
@@ -198,6 +205,32 @@ Session 14 (owner, 2026-12-05): "Move forward with remaining tasks of the mds": 
 | Blasts | **Invector's get-ups, not UFE's** (UFE's keep the side-on stance): a fling tips the drawn body over the way it flies; after a blast the fighter lies and gets up from the back or the front by that tip (`GetUpFromBack`/`Belly`, paced to `blastGetUpSeconds` 0.8, the old stun; `SnapFlags.Down`) |
 | Own shots | **Shown when the trigger is pulled** (`predictOwnShots`): the client checks it can fire (on foot, loaded counting unanswered shots, the gun's rate, slot switch delay, no reload, sprint or wall), draws the flash, bullets along the rules' height aim, kick and sound, and skips the authority's Shot events for them; its hits still end the bullets. Matters online (and with `?lag=`) |
 
+Session 15 (owner, 2026-12-05, through the session 14 chat): item 4 of the Next list, "Map and art", run beside
+session 16 (loading in pieces).
+
+| Question | Decision |
+| --- | --- |
+| Three lanes | **Every ordinary block (17) has three lanes through it each way** (claude's reading of "each district": a block): eight lots round a courtyard, an alley (4.5–5 m; GDD 3–5 m) between each corner lot and side lot (the flanks), a 5 m passage through the middle of each side lot (the middle lane), all meeting at the courtyard. Up to two side lots a block are open yards instead, walled off from the alleys by 2.1 m garden walls (climbable) so they stay a lane of their own. The named places keep their own designs |
+| Heights | Corner lots tall (16–34 m on the outer ring, 9–20 m inside), side lots low (7–15 m / 4.5–11 m): towers ring the map, low roofs round the fights (GDD) |
+| Cover every 8–10 m | Kerb cover with the sides taking turns every `coverSpacing` 8–10 m (parked cars, planters, barriers, hot dog carts, dumpsters, crates); a dumpster or crates half way along every alley and passage; two pieces inside each edge of every courtyard (planters, low walls, crate stacks, dumpsters) |
+| Sightlines | A statue (4.6 m wide, on a 7.5 m island) on every junction (cars will have to go round); two lane blockers past the middle of every street on opposite sides (a parked truck, then a second truck or roadworks: a skip and a barrier), reaching from the statues' edge to the parked cars'; bus shelters at the kerb (soft cover: they hide, they stop no bullets); newsstands across the sidewalk on most block corners. The first 30 m of every street stay clear (the training's run) |
+| Landmarks | One per named place: a clock tower on City Hall (26 m), a tower crane at the Construction Site (32 m), sign pylons at the Car Lot and the Gas Station, gate arches over both ends of Market Street, an obelisk in Central Park, a billboard on Rooftop Row; gold dots on the minimap. Container Docks gets none (anything tall there stands in every flight's path from the pier). Every courtyard has a centrepiece (fountain, statue, newsstand, container or trees, taking turns down the map) and the junction statues come in four colours |
+| Climbing | Crate stacks (2.2 m, in `hangReach`) with a 1.1 m crate as a step, in alleys, courtyards and on kerbs; a stack against every side building low enough to reach from it; a 4 m shed in each yard with crates up onto it; newsstands and kiosks (2.6–2.8 m) and garden walls (2.1 m) |
+| Old city | **One setting away**: `shooterLayout` off builds the city of sessions 3–14 (the probe measures both). In the new one every block and street segment draws from its own random numbers, so the named places' insides (the container maze, the car rows) differ from session 14's |
+| Left for later | Build UI Kit (it adds sprites to the first download, which session 16 was measuring); the look settings (`neon`, sky, haze) unchanged (nothing to judge them by without a playtest); art for the new pieces (Next, item 4) |
+
+Session 16 (owner, 2026-12-05, through the session 14 chat): item 0b of the Next list, "Load in pieces", run beside
+session 15. The owner chose the recommended answer to each question.
+
+| Question | Decision |
+| --- | --- |
+| How | **Unity Addressables 2.9.1**, "local" groups: on WebGL their bundles and the catalog are files in `StreamingAssets/aa` next to the build, fetched over the network when asked for (no remote server, no separate catalog upload; every portal's zip carries them). The bundles are built with every player build (`BuildAddressablesWithPlayerBuild`), uncompressed for Poki (its CDN compresses, like the rest of the Poki build), LZ4 for the others; the browser keeps them (IndexedDB), so a second visit does not download them again |
+| What streams | **The city kit**: the Mini City buildings, cars, trees, street furniture, skyline towers and clouds, the five Blender city props (water towers, power poles, awnings, fire escapes, solar panels) and the art pack's three effects in use (KA-POW, the punch pop, the explosion). Six effects the kit referenced and nothing showed (muzzle, sparks, dust, confetti, sparkles, the shocked emoji) were dropped. No music or sound streams: all of it is synthesised (`RushSynth`) and was 0 KB in the build |
+| First download | The engine, the code, the home screen and UI, the city blockout (`MapView`'s boxes), the fighter kit (Kadeo, the fat guy for `?body=fat`, the guns, the animator) and **the gameplay props: cannon, parachute, pickups and effect meshes** (owner: about 0.2 MB; they are needed in the first seconds) |
+| Before it lands | **The box blockout** (the city of sessions 3–4), the game's procedural effects; PLAY works at once. On the home screen the dressing **pops in under the card** when it lands (owner) |
+| Landing mid-match | **Waits for a quiet moment** (owner; the swap takes about 0.3 s on a desktop): it dresses at once on the home screen, the deck, in the cannon, in flight, when knocked out and on the results; while the own fighter is on foot in a running match it waits (`dressInFights` off). On a very slow phone one match may stay blockout |
+| Phone tier | **The city without the skyscraper pack and without the art pack's effects** (owner): phones and tablets (the light quality tier) load `CityKitLite`; Mini City blocks stand in for the tall buildings and the skyline, the procedural effects stay (`phoneArt` Lite; Full and None are one setting away; `?art=full|lite|none` picks one on any device) |
+
 Design switches and tunables belong in the settings asset (`CannonSettings`, `Resources/CannonSettings.asset`, menu
 Cannon City/Settings, read through `.Current` at use time like Ricochet Rush's `RicochetSettings`), not in constants
 or `#if`s.
@@ -218,7 +251,9 @@ Copy files in, never link or edit them in place. Copied code moves to namespace 
 
 - Unity **6000.0.82f1**, URP **17.0.4**, active target **WebGL**. `ProjectSettings/` and `Packages/` (manifest and
   lock) are copies of Ricochet Rush's: legacy Input Manager only, trimmed engine modules, WebGL code optimization and
-  stripping as Ricochet Rush set them, MCP-for-Unity package.
+  stripping as Ricochet Rush set them, MCP-for-Unity package. Session 16 added **Addressables 2.9.1** (the version
+  this editor lists; it brings Scriptable Build Pipeline 2.6.1, the AssetBundle modules, profiling.core and
+  test-framework); its settings and groups are in `Assets/AddressableAssetsData`.
 - Changed from Ricochet Rush: product name **Cannon City**, a new `productGUID`, application id
   `com.DefaultCompany.CannonCity` (company name still undecided, shared with Ricochet Rush), WebGL define
   `PLATFORM_POKI`. Since M0 the portal templates are in `Assets/WebGLTemplates` (each build picks its own through
@@ -244,9 +279,10 @@ Copy files in, never link or edit them in place. Copied code moves to namespace 
 
 | `CannonCity/Animations/Invector/{Shooter, BasicLocomotion, Melee}` (8 FBX, 96 clips) | `D:\Fun-Factory` Invector-3rdPersonController (Asset Store pack), metas kept | `Shooter_StrafeMoveset` (aimed idle, 4-way walk, crouch walk, run), `Shooter_Shot&Reload` (shots and reloads for rifle, pistol, shotgun, sniper, RPG; `Grenade_aim`, `Grenade_throw`), `Basic_StrafeMoveset`, `Basic_FreeMovement`, `Basic_Actions`, `Ladder_Action_Animation_L/R` (idle, climb, enter and exit top and bottom, jump off), `Melee_StrafeMoveset`. Clip splits as Invector made them; avatar now made from each file (they copied V-Bot's, which we do not have) |
 | `CannonCity/Animations/StarterAssets` (8 `.anim.fbx` + `license.txt`) | `D:\Fun-Factory` Unity Starter Assets (Unity Companion License) | Idle, walk, two runs (`Run_N`, `Run_S`), jump, in air, walk and run landings; avatar now made from each file (they copied the Armature's) |
-| `CannonCity/Resources/Props` (11 FBX, session 7) | Modelled for this game in Blender (`Downloads/CanonCity.blend`, through the Blender MCP; build scripts in `Tools/Blender`) | `Cannon` (4,972 tris: carriage with spoked wheels, barrel on its trunnions; empties `Carriage`, `Barrel`, `Muzzle`, `FuseTip`), `Parachute` (1,904: 10 gores PanelA/B, lines; empty `Canopy`), `FxPuff`, `FxRing`, `FxBurst`, `FxStreak` (36–390 tris, no colours), `WaterTower`, `UtilityPole` (empties `Wire0..2`), `Awning`, `FireEscape`, `SolarPanel`. One colour role per mesh in its name (`Barrel__Paint`); vertex colours `AO` = ambient occlusion baked in Cycles, remapped 0.45–1. Imported by `PropImportSetup`. **Blender 4.5's FBX export with `bake_space_transform` breaks nodes two levels deep (the cannon's and parachute's meshes): re-export those only with `Tools/Blender/export_fix.py`** |
+| `CannonCity/Resources/Props` (11 FBX, session 7) | Modelled for this game in Blender (`Downloads/CanonCity.blend`, through the Blender MCP; build scripts in `Tools/Blender`) | `Cannon` (4,972 tris: carriage with spoked wheels, barrel on its trunnions; empties `Carriage`, `Barrel`, `Muzzle`, `FuseTip`), `Parachute` (1,904: 10 gores PanelA/B, lines; empty `Canopy`), `FxPuff`, `FxRing`, `FxBurst`, `FxStreak` (36–390 tris, no colours), `WaterTower`, `UtilityPole` (empties `Wire0..2`), `Awning`, `FireEscape`, `SolarPanel` (these five city props moved to `Streamed/Props` in session 16: they stream with the city kit). One colour role per mesh in its name (`Barrel__Paint`); vertex colours `AO` = ambient occlusion baked in Cycles, remapped 0.45–1. Imported by `PropImportSetup`. **Blender 4.5's FBX export with `bake_space_transform` breaks nodes two levels deep (the cannon's and parachute's meshes): re-export those only with `Tools/Blender/export_fix.py`** |
 | `CannonCity/Animations/Mixamo/Extras/Standing Melee Punch.fbx` | `D:\Fun-Factory/Character/NewCharacters/Locomotion Pack` | Mixamo punch. `Character/Breathing Idle.fbx` was left out: 35 MB with a whole character mesh, and we have a Mixamo idle |
 | `CannonCity/Characters/Kadeo` (session 10) | `D:\Fun-Factory\Assets\Character\Kadeo` (the owner's character, metas kept: no GUID clash) | `Kadeo.fbx` (Humanoid, avatar from the file, readable, no materials), `Kadeo_Outfit_Main.png`, `Kadeo_Face.png`, `Kadeo_Hair.png`. Sources only: nothing references them in a build. `KadeoKitBuilder` makes `Generated/Kadeo` (`Kadeo.prefab`, `KadeoBody.asset`, `KadeoOutfit.png` 512 DXT1, `KadeoRegions.png` 512 RGBA, `KadeoFace.png` 512×256, two materials), which ship through the fighter kit. The Night and Summer outfits were not copied |
+| `CannonCity/Streamed` (session 16) | Moved out of `Resources` (GUIDs kept) | `CityKit.asset` (was `Resources/CityKit.asset`), `CityKitLite.asset` (the phones' copy, made by `CityKitBuilder`), `Props/` (the five Blender city props). Nothing here ships in the first download: each kit is an Addressables group (`City`, `CityLite` in `Assets/AddressableAssetsData`) built into one bundle with everything it references |
 
 Not usable: UFE's Mike and Mecanim Bot clips are Generic (3ds Max biped bones), so they were not copied.
 
@@ -376,6 +412,54 @@ matches, the slow motion in the net session, `MoveRenders` → `m1_moves_lineup`
 moves without the city renders, for when another editor leaves too little memory, report `m1_probe_sim.txt`;
 `RunMoves`: one bot match and the moves, a couple of minutes, `m1_probe_moves.txt`).
 
+**Session 15 additions:** `CannonSettings` ("Map 1 layout": `shooterLayout`, `coverSpacing`); `PropKind.Shelter`,
+`Kiosk`, `Wall`, `Landmark` (appended) and `LandmarkKind` (kept in the prop's colour byte); `MapLayout` is partial:
+`Sim/World/MapLayout.Shooter.cs` (`ShooterBlock`, `SideLot`, `Yard`, `Alley`, `Courtyard`, `CoverPiece`, the `Lot`
+frame, `ShooterStreets`, `Junction`, `Corners`, `ShooterSegment`, `StreetProp`, `Free`/`Overlaps`, `ClearSpots`: a
+street-level loot spot in or on a prop moves up to 4 m or is dropped; `BlockRandom`/`StreetRandom`), `MapLayout.shooter`,
+`MapLayout.Make(bool)` (a city of its own, for the probe); the place builders add their landmarks when `shooter`;
+`MapView.PropView` box art for the new kinds and for trucks, `StatueColours`, `WallColours`, `MapView.Landmark`; the
+minimap's landmark dots (`RushHud.Match.MinimapTexture`). `Editor/LayoutMeasure.cs` (pure, reads only the layout:
+lanes through each block, distance to cover and the gaps between cover along the streets, sightlines at eye height,
+climbable props and the roofs props lead up to, landmarks) and `Editor/LayoutProbe.cs` (`Run`, menu Cannon
+City/Layout Probe: both cities measured, then on the new one `M1Probe`'s map numbers, the training street, parkour
+and ladders, roof edges, arcs and a bot match, and renders `m1_map_top`, `m1_district`, `m1_layout_block`,
+`m1_layout_iso`, `m1_layout_street`, each also `_before`; report `m1_probe_layout.txt`); `M1Probe` (`Report`, `Step`,
+`MapStats`, `BotMatch`, `Parkour`, `RoofEdges`, `Arcs`, `Render`, `Capture` internal; a Layout step in `Run`,
+`RunQuick` and `RunSim`; the clouds hidden for `m1_map_top`).
+
+**Session 16 additions:** `Packages/manifest.json` + `com.unity.addressables` 2.9.1; `CannonCity.Game` references
+`Unity.Addressables` and `Unity.ResourceManager`. `CannonSettings` ("Streaming (web)": `streamArt`, `phoneArt` with
+enum `ArtTier` Full/Lite/None, `artDelaySeconds`, `dressInFights`; `Art(lightTier)` with `?art=`, `ArtDelay` with
+`?artdelay=`, a private `UrlValue`); `Game/World/ArtStream.cs` (`Begin` from `CannonGame.Awake`, keys `CityKit` /
+`CityKitLite`, `Tier`, `Seconds`, `Failed`, `Progress`; events `art_streamed` / `art_failed`; in the editor before
+the groups exist it falls back to the project's kit); `CityKit` (no longer in Resources: `Current` is the kit once
+`Arrive` has run, or `EditorLoad`'s outside play mode; `props` and `Prop(name)` for the streamed Blender props; the
+`ResourcePath` const is gone); `PropKit.Load` (Resources first, then the kit's props; a miss is not remembered);
+`MapView` (the base mesh, then `Standins` for the buildings and props the dresser has no art for (all of them and
+the box skyline before the kit), `Dress()`, `CanDress`; `ShowClouds` keeps its state without clouds);
+`MatchRunner.DressWhenQuiet` (top of `Update`) and `OnFootInMatch`; `MatchEffects.UseKit` (the kit's three
+effects, again when it lands); `RushVfx.Register` drops the old pool of an effect registered again. Editor:
+`StreamSetup` (`[InitializeOnLoad]` sets `CityKit.EditorLoad`; `Apply(platform)` makes the settings, the `City` and
+`CityLite` groups (pack together, hashed names, local paths, bundle cache on) and the entries; `Rebuild` = both
+kits, the groups and a bundles-only build; `Report(buildDir)` lists the streamed files and fails a build without a
+catalog; menu Cannon City/Set Up Streaming); `CityKitBuilder` (`KitPath` in `Streamed`, `LiteKitPath`,
+`StreamedPropsDir`, `StreamedProps`, `BuildLiteKit`: a copy without `tallBuildings` and effects and with only the toon
+swaps its pieces use; the six unused effects nulled); `CannonBatchBuild.Build` calls `StreamSetup.Apply(platform)`
+before the player build and `StreamSetup.Report` after; `CannonProjectSetup.ApplyAll` calls `StreamSetup.Apply`;
+`PropImportSetup.StreamedFolder`/`PathOf`; `M1Probe` (a Streaming step in `Run` and `RunQuick`: a map dressed at once
+against one built before the kit lands and dressed when it does, the lite kit, where each prop is found);
+`Tools/build_sizes.py` (the first download and the desktop and phone streams per build; one build folder lists its
+streamed files); `Tools/Blender/ccprops.py` exports the five city props to `Streamed/Props`; `.gitignore` keeps
+`Assets/StreamingAssets/aa*` and the content-update state out.
+
+**Shaders in the bundles:** a bundle carries its own copy of every shader its materials use that lives in
+`Resources` (ToonLit, the sky, URP Lit for the packs' original materials), compiled with only the variants those
+materials need (ToonLit: no keywords). The game finds its shaders with `Shader.Find` once at start and keeps them
+(`GreyboxKit`, `MapView.CityMaterial`, `MatchEffects`), before the bundle lands, so new materials use the first
+download's copies with every variant (`_REGIONS`, `_ALPHATEST_ON` for the fighters). Code that calls
+`Shader.Find("CannonCity/ToonLit")` for the first time after the kit has landed may get the bundle's copy.
+
 UI reads the game (the HUD finds `CannonGame.Instance`); the game never references UI. Scripts outside any asmdef
 (the third-party art scripts, `PlatformSDK/Editor`, `Poki/Editor`, `CannonCity/Editor`) compile into the predefined
 assemblies, which see all of ours. `link.xml` keeps all our assemblies whole (JS `SendMessage` into the portal SDKs,
@@ -397,7 +481,10 @@ sun's colour and angles are settings (`sunColor` warm gold, `sunAngles` 42°/-35
 settings asset, TMP font, Main scene with `CannonGame` + `Hud`, animation import, fighter kit), `CannonSettingsMenu`,
 `CannonBatchBuild` (`BuildAll`, `BuildPoki`, `BuildPokiTest`, `BuildPokiDebug`, `BuildCrazyGames`, `BuildYouTube`,
 `BuildWeb`; `BuildAll` switches the project back to Poki at the end; refreshes the UI, City and Fighter kits that
-exist), `UrpSetup`, `CityKitBuilder` and `UiKitBuilder` (**not run yet**), `FighterKitBuilder` (M1: writes
+exist; since session 16 also the Addressables groups for the portal, and it checks the catalog landed next to the
+build), `StreamSetup` (session 16: the city kits as Addressables groups, see "Session 16 additions"), `UrpSetup`,
+`CityKitBuilder` (writes `Streamed/CityKit.asset` and the phones' `Streamed/CityKitLite.asset`) and `UiKitBuilder`
+(**not run yet**), `FighterKitBuilder` (M1: writes
 `Resources/FighterKit.asset`: the fat guy made readable and scaled to 1.8 m (×1.24), the outfit material,
 Revolver/Uzi/Shotgun/AK-47 measured with a grip point; and `Generated/Fighter/Fighter.controller` + `UpperBody.mask`:
 an unarmed Invector free/strafe blend tree with mirrored left strafes, an armed Invector shooter strafe tree, an aimed
@@ -419,7 +506,9 @@ compiles an adapter in. Needs `Library/ScriptAssemblies` from an import. Headles
 -quit -projectPath . -buildTarget WebGL -executeMethod CannonCity.EditorTools.M1Probe.Run -logFile Logs/m1_probe.log`
 (a few minutes; not `-nographics`, it renders). `.claude/launch.json`: `cannon-poki` serves `Builds/WebGL_Poki` on
 **127.0.0.1:8775** (8776 YouTube, 8777 Poki debug; Ricochet Rush uses 8765–8767). `python Tools/build_sizes.py`
-(Poki budget 20 MB from the GDD), `python Tools/zip_build.py` (writes `Builds/CannonCity_Poki_<date-time>.zip`),
+(Poki budget 20 MB from the GDD, checked against the first download; since session 16 it also gives what a desktop
+and a phone stream afterwards; `python Tools/build_sizes.py Builds/WebGL_Poki` lists the streamed files),
+`python Tools/zip_build.py` (writes `Builds/CannonCity_Poki_<date-time>.zip`),
 `python Tools/youtube_split_build.py Builds/WebGL_YouTube`.
 
 ## Next: finish M1 (its own chat), then M3 and M4, then M2 (owner, 2026-12-02: online after the gameplay)
@@ -465,10 +554,11 @@ blockout, zone, knockouts, 15 bots, every input through the Local backend with l
    from the palm measured each frame; tune the grip offsets in `FighterView.HoldGun` if a hand misses), shot markers,
    the parachute, the cannon blast, the props in the warmer light. **The GDD needs access** (see the top): then
    bring in sessions 5–7.
-0b. **Load in pieces** (owner's proposal, session 7; Claude agrees): Unity Addressables with the remote catalog next
-   to the build: a small first download (engine, code, home, the city blockout, one fighter set) and the dressed
-   city, props, effects and music streamed during the home screen and the cannon deck; a lighter phone tier. Needs
-   the package added to the manifest, `MapDresser`/`PropKit` loading through it, and a build-size check per portal.
+0b. **Load in pieces: done in session 16** (Addressables; see its decisions table and the 0f follow-ups). Left
+   for later, if the first download should shrink further: the wasm (engine and code, 8.7 MB of the 13.1 MB) is now
+   the bulk; in the data file the biggest pieces are Kadeo's region map (`KadeoRegions.png`, 1.3 MB uncompressed
+   RGBA in the build report), the tutorial's `radial_lines.png` (1 MB) and `Hand.png`, the fat guy (`?body=fat`) and
+   the three dances (could stream with the city); the CrazyGames, YouTube and web builds were not rebuilt.
 
 0c. **Session 13 follow-ups (play it):** the third-person build's locomotion (strafing with the camera, a sprint
    sideways turning the body, no backwards sprint, the backpedal at 0.75, the feet stepping round past 50° and
@@ -483,6 +573,25 @@ blockout, zone, knockouts, 15 bots, every input through the Local backend with l
    much (`botEmoteChance`, the deck); the winner's dance and the camera on it before the card; the kill cam's slow
    motion (0.3 for 1.2 s, then the catch-up at 2.5× looks like a fast-forward: too much?) and the ragdoll in it; the
    tip in the air and the get-up after a grenade; with `?lag=150` your own shots flash at once and are never doubled.
+0e. **Session 15 follow-ups (play it):** the new blocks in a fight (three ways through, alleys 4.5–5 m, passages 5 m,
+   cover round the courtyards; too busy for the isometric camera?), the trucks and roadworks in the lanes and the
+   junction statues (do they break up the streets without making a maze of them; cars in M3 must get round them),
+   the bus shelters (soft cover), climbing the crate stacks onto low roofs and the yards' sheds, the landmarks from
+   the cannon view and as gold dots on the minimap, the boxes standing in for their art; bots in the new city (are
+   they caught on props?) and the pace (a bot brawl had 84 knockouts against session 14's 102 on the same seed:
+   more cover, shorter sightlines, fewer fights; `coverSpacing` and the street blockers are the knobs); the frame rate on a phone with about 1,450 props instead of 288 (about 1,000 more kit
+   pieces dressed and static-batched; session 16 times `Dress()`). `shooterLayout` off brings back the old city to
+   compare.
+0f. **Session 16 follow-ups (play it):** the first visit on a real connection and a phone: how long the blockout
+   shows on the home screen (`art_streamed` carries the seconds), whether the pop-in under the card reads well or a
+   fade would be better, the swap's hitch (`[MatchRunner] City dressed: N pieces in M ms` in the console: 300 ms on
+   this desktop with 2,278 pieces; a phone may take a second); a slow phone where the kit lands mid-fight (it must
+   wait for the deck, the cannon, a knockout or the results: `dressInFights`); the phone tier's look (Mini City
+   blocks for the tall buildings and the skyline, the procedural effects; `?art=lite` shows it on a desktop) and
+   memory; a second visit (the bundles come from the browser cache: seen in the pane); `?art=none` and
+   `?artdelay=N` for testing. On Poki: that its upload takes the `StreamingAssets` folder and serves the `.bundle`
+   files compressed (its CDN). Rebuild CrazyGames and YouTube (their bundles are LZ4) and check them; the YouTube
+   split script leaves `StreamingAssets` alone, and Playables' file rules were not checked.
 1. **Play it.** Owner playtest on desktop and a phone (portrait). Watch: camera distance and lead in portrait, touch
    sticks and auto-aim, cannon drag, match pace (bot-only matches end in 3–5 min against the GDD's 6–8: bots fight
    from the first seconds; tune `botSightRange`, bot skills and the loot odds in the settings asset), the see-through
@@ -495,11 +604,14 @@ blockout, zone, knockouts, 15 bots, every input through the Local backend with l
    authority; play them, see the session 13 and 14 follow-ups). Left for later: a real replay (the slow motion
    only slows what is drawn: it cannot rewind to before the knockout), bots coming down ladders (they walk off the
    roof), and emote picks (a wheel, more dances, cosmetics in M4).
-4. **Map and art:** a layout pass on `MapLayout` with shooter level-design rules (owner, session 4: inspiration from
-   games like Call of Duty, nothing copied): three lanes through each district, cover every 8–10 m, long sightlines
-   broken by props, landmarks, more low climbable props now that parkour exists. Tune the city look in the settings
-   (`neon`, sky, haze); City Kit pieces or Ricochet Rush's `CityBuilder` remain options (mind the Poki 20 MB budget);
-   run Build UI Kit for the HUD pills.
+4. **Map and art:** the layout pass is done (session 15: three lanes, cover every 8–10 m, sightline breakers,
+   landmarks, climbable props; play it, see the session 15 follow-ups). Left: **art for the new pieces**, boxes in
+   `MapView` for now (bus shelter, newsstand, low and garden walls, the junction statues and islands, the six
+   landmarks; kit pieces or Blender models through `MapDresser`, which session 15 did not touch; the trucks are
+   `PropKind.Car` 8.5 × 3 m, so the dresser stretches its big vehicles to 3 m wide); tune the city look in the
+   settings (`neon`, sky, haze); run Build UI Kit for the HUD pills (mind the Poki 20 MB budget); City Kit pieces or
+   Ricochet Rush's `CityBuilder` remain options. GDD items the pass left out: open shopfronts 2–3 m deep (a building
+   is one box in the collision), a police checkpoint with sandbags, and the breakables (M3).
 5. Replace Jet Rush's music and effect recipes in `RushSynth` when the game has its own sounds; fix the three
    `enableWordWrapping` obsolete warnings in `RushHudPrimitives` when touching it.
 
@@ -1179,3 +1291,131 @@ ragdoll in it, the victory camera, the dances in the city and the DANCE button o
 roof edge, the tip in the air and the get-up after a grenade, and the own shots ahead of the authority (no probe
 covers `PredictShot`: it needs the fighters' views; try `?lag=150` and watch for a doubled flash or a missing one).
 Nothing committed.
+
+### Session 15 (2026-12-05, started from the session 14 chat, beside session 16) — Map 1's layout pass: three lanes, cover every 8–10 m, sightline breakers, landmarks, climbables
+
+Item 4 of the Next list ("Map and art"), done as a layout pass in `MapLayout` (the owner's session 4 rule: shooter
+level design for inspiration, nothing copied). Decisions are in the session 15 table; code in "Session 15 additions".
+Session 16 (loading in pieces) worked in the same folder at the same time; the two split the files (session 15 kept
+out of `MapDresser`, `PropKit`, `CityKit`, `CannonBatchBuild`, the packages and Addressables) and took turns with Unity.
+
+- **How it was judged:** `LayoutMeasure` puts numbers on the five rules for any layout. Lanes: the separate openings
+  on a block's building line that lead through to the far side without the sidewalks along the way, counted at both
+  ends; a wall is anything 2 m tall or more (lower cover is not). Cover: the distance from every open street-level
+  spot (2 m grid) to the nearest piece of hard or soft cover 0.8–4.5 m tall, and the gaps between pieces along every
+  street. Sightlines: eight rays at eye height (1.5 m) from every 4 m, and along the streets. Climbing: props 0.9–2.7 m
+  tall to stand on, and the roofs a chain of them leads up to (each top within `hangReach` of the last). Landmarks:
+  the places' landmarks and the statues and fountains.
+- **Iterated offline:** a harness in the scratchpad (not in the repo) compiled `MapLayout`, `MapCollision`, `NavGrid`,
+  `MatchRandom` and `LayoutMeasure` with small stand-ins for Unity's vector maths and ran them under Unity's bundled
+  dotnet, so each change to the layout was measured in seconds. The first version had three lanes only where a side
+  lot was split (an open yard merged with both alleys: hence the garden walls) and 58% of the sightlines along the
+  streets over 60 m; the thin gaps between the junction statue, the trucks and the parked cars, the kerb strip and the
+  sidewalks were the open bands, closed by a wider statue, wider trucks a little further out, hot dog carts at the
+  kerb and the corner newsstands.
+- **The numbers, session 14's city against session 15's** (the offline harness, the same code the probe runs):
+
+  | | before | after |
+  | --- | --- | --- |
+  | ordinary blocks with three lanes both ways | 0 of 17 (mean 1.1 N-S, 2.3 E-W) | 17 of 17 (3.0, 3.0) |
+  | buildings (12 m or taller) / props | 139 (116) / 288 | 196 (92) / 1,448 |
+  | open ground within 5 m of cover (streets, blocks) | 14% (8%, 23%) | 57% (60%, 54%) |
+  | distance to cover, mean / 90% | 13.7 / 20.0 m | 5.1 / 9.1 m |
+  | gaps between cover along the streets, mean / 90% / longest | 37 / 70 / 90 m | 5 / 10 / 23 m |
+  | sightlines, mean / median / 90%; over 60 m | 72 / 29 / 227 m; 31% | 32 / 20 / 77 m; 16% |
+  | along the streets, mean / 90%; over 60 m | 219 / 400 m; 86% | 56 / 110 m; 34% |
+  | low props to climb; open ground within 15 m of one | 192; 42% | 987; 95% |
+  | roofs reached by climbing props (no ladder) | 3 | 27 |
+  | landmarks / monuments; open ground within 30 m of one | 0 / 5; 4% | 8 / 49; 63% |
+  | loot spots (street-level ones inside a prop) | 213 (4) | 239 (0) |
+  | nav grid open; street loot reachable from the plaza | 74%; 203 of 203 | 73%; 229 of 229 |
+
+  The long sightlines left along the streets run down the parked-car strip by the kerbs (cars are 1.5 m, at eye
+  height), beyond the bots' 36 m `botSightRange`. 40 roof ladders place on both maps; the training finds the same
+  street, clear, on both ((−45, −209) heading north).
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass, after session 16's import
+  brought in the Addressables assemblies. (Before that import, the check ran on a scratch copy with stand-ins for
+  session 16's `ArtStream.cs` and `StreamSetup.cs`, outside the repo; their files were never touched.)
+- Headless `LayoutProbe.Run` (after session 16's run had freed the lock, 4.5 GB free), exit 0, 0 compile errors.
+  Its Layout step gives the same numbers as the harness (the table above; session 16's `M1Probe.RunQuick` printed
+  them too). On the new map: 196 buildings, 1,448 props, 1,678 solids, 239 loot spots; nav 73% open; a path corner to
+  corner (17 waypoints, 7 ms); 229 of 229 street-level loot spots reachable from the plaza; the training's 20 m run
+  clear at (−45, −209); parkour (the container climb in 1.43 s, a 6.3 m wall run); 40 of 40 ladders climbed from the
+  street, 40 of 40 down from their roofs, 40 of 40 up with Use as bots do; 3,126 runs off roofs all dropping within
+  0.13 s; **0 of 3,200 cannon arcs through a roof** (highest apex 45 m). A 24-bot brawl (seed c0ffee12) finishes:
+  placements 1–24 once each, **84 knockouts (session 14: 102 on the same seed)**, first at 29.7 s, 2 bots up ladders,
+  17 dances, the winner's victory dance, 0.127 ms per tick (session 14: 0.10–0.12). The dressing: 2,278 kit pieces
+  (was 1,402), 2,926 boxes in 55 renderers (was 2,118 in 41). Session 16's RunQuick on the new map: the cutaway fades
+  a large building at 341 of 900 street spots (38%, session 11: 44%), at most 2 at once.
+- Renders in `Builds/Previews` (each also `_before`): `m1_map_top` (now without the clouds), `m1_district`,
+  `m1_layout_block` (block (1, 1) from the south-west), `m1_layout_iso` (its courtyard in the isometric view),
+  `m1_layout_street` (a street beside City Hall Plaza in the isometric view: a garbage truck in the lane, a hot dog
+  cart at the kerb, the market's gate arch, the cutaway). The statues were re-drawn as a figure with a raised arm
+  after the first renders (they were a block on a plinth) and rendered again.
+
+**Not verified:** anything by hand: no WebGL build, nothing seen in a browser; the phone frame rate with five times
+the props; how the busier streets and the box-art pieces read in a fight; bots against a player in the new city (only
+the bot match ran; it had fewer knockouts, so watch the pace: cover and shorter sightlines mean fewer fights).
+Nothing committed.
+
+### Session 16 (2026-12-05, started from the session 14 chat, beside session 15) — loading in pieces: the dressed city streams after the first download
+
+Item 0b of the Next list: the heavy art streams in through Unity Addressables after the game starts, with the
+catalog and bundles next to the web build, so the first download stays small, with a lighter tier for phones. The
+owner chose the recommended answer to all four questions asked (which props stream, when a city that lands
+mid-match swaps in, the phone tier, the home screen's pop-in); decisions in the session 16 table, code in "Session 16
+additions". Session 15 (the layout pass) worked in the same folder at the same time; the two kept to their own
+files and took turns with Unity batch runs (this session's import and probe first, then session 15's probe, then
+this session's build).
+
+- **What the first download held:** the session 14 Poki build was 14.39 MB to download (gzip estimate): the wasm
+  8.29 MB, the data file 5.97 MB, the scripts 0.10 MB. Of the data file's assets, the city kit (Mini City and the
+  towers) was about 44% and the art pack's effects about 28% (by the build report's uncompressed sizes); there were
+  no sound files (all synthesised).
+- **How the swap works:** `MapView` builds its base (ground, lines, ladders, harbour, edge walls, colliders,
+  cannons) once, and the buildings and props as stand-ins in a mesh of their own; when the kit is here
+  (`CityKit.Arrive`, from `ArtStream`), `Dress()` runs the same `MapDresser` calls in the same order as before (the
+  dressing is the same, piece for piece), rebuilds the stand-ins for what the dresser has no art for and drops the
+  blockout. The runner calls it at a quiet moment.
+- **The phone kit:** a copy of the city kit without the skyscraper pack and the art pack's effects; Mini City's
+  pieces share one toon material, so it carries 1 of the full kit's 27.
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass, after the import below
+  brought in the Addressables assemblies (before it, everything but the Addressables code passed; session 15 also
+  checked both sessions' code together).
+- Headless `StreamSetup.Rebuild` (4.5 GB free, after the kung fu project's Android build and its 4.7 GB Gradle
+  daemon were gone), exit 0: Addressables 2.9.1 resolved and imported, both kits built (the full kit: 17 buildings,
+  5 towers, 5 Blender props, effects ok; the lite kit: no towers, 1 of 27 toon materials, no effects), the groups
+  set up, the bundles built in 20 s. Bundles (Poki, uncompressed): `city` 19.28 MB on disk, 2.28 MB gzip estimate;
+  `citylite` 11.43 MB, 1.35 MB; the built-in assets bundle 0.05 MB; the catalog a few KB.
+- Headless `M1Probe.RunQuick`, exit 0, no exceptions. Streaming step (on session 15's map): dressed at once, 2,278
+  kit pieces, 2,926 boxes in 55 renderers, 405 ms; built before the kit lands, the blockout (7,135 boxes in 71
+  renderers) in 122 ms; then `Dress()` in **291 ms**, 2,278 pieces, the same as dressed at once, the blockout gone, a
+  second `Dress` refused; the lite kit dresses 2,278 pieces with no skyscraper-pack piece and no effects; the 11
+  gameplay props load from the first download and the 5 city props from the kit. The renders (`m1_district`,
+  `m1_view_flight` and the rest) show the dressed city as before, water towers and power lines included.
+- `BuildPoki` (DiskSize, 4.5 min, 0 errors; the content built with the player): the catalog and bundles in
+  `Builds/WebGL_Poki/StreamingAssets/aa` (30.77 MB on disk, the build 67.6 MB on disk with both cities).
+  `build_sizes.py`: **first download 13.07 MB (was 14.39)**: the data file 4.26 MB (was 5.97; its assets 9.3 MB
+  uncompressed in the build report, were 31.1), the wasm 8.68 MB (was 8.29: Addressables, the ResourceManager and the
+  AssetBundle modules add about 0.4 MB), the scripts 0.11 MB; then a desktop streams **2.32 MB** and a phone
+  **1.39 MB**.
+- That build on 127.0.0.1:8775 in the browser pane (an old `cannon-poki` server still serving the folder; the pane
+  was hidden, so no screenshot, and its frames stopped until they were driven from a timer for the test): the page
+  fetched `settings.json`, the catalog and the **desktop** city bundle only, then `[ArtStream] CityKit (Full) landed`,
+  `art_streamed`, and `[MatchRunner] City dressed: 2278 pieces in 301 ms` on the home screen. With `?art=lite`: the
+  **citylite** bundle only, `CityKitLite (Lite) landed: 17 buildings, 0 towers, 5 Blender props`, dressed in 221 ms,
+  the shared bundles served from the browser cache. With `?tutorial=1&artdelay=8`: the training started at 2.0 s,
+  the kit landed at 8.3 s and the city was **not** dressed in the 12 s that followed while the player stood on foot.
+  No console errors but URP's usual CoreCopy/HDRDebugView lines.
+
+**Not verified:** the dressed city seen in a browser (the pane was hidden: only the console and network were read);
+the end of a match dressing a waiting city (the training could not be finished in the pane); a real connection's
+download times (the local server and a throttled pane: the 15.9 s and 36.2 s it reported are the pane's frames, not
+the network); phones (the light tier picks the lite kit there; only forced with `?art=lite` on a desktop); Poki's
+upload and CDN serving the `StreamingAssets` folder; the CrazyGames, YouTube, web and third-person builds (not
+rebuilt: `Builds/WebGL_Poki_ThirdPerson` is still session 13's). Not committed by this session (the owner's `c740d50`
+took this session's files as they were at 02:24; everything after is uncommitted).

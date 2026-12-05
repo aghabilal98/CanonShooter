@@ -3,6 +3,9 @@ import bpy, bmesh, math
 from mathutils import Vector, Matrix
 
 EXPORT_DIR = r"C:\Users\farman.TERAFORTLHR\Downloads\CannonCity\Assets\CannonCity\Resources\Props"
+# The city's own props stream with the city kit (session 16: Addressables), so they live outside Resources
+STREAMED_DIR = r"C:\Users\farman.TERAFORTLHR\Downloads\CannonCity\Assets\CannonCity\Streamed\Props"
+STREAMED = {'WaterTower', 'UtilityPole', 'Awning', 'FireEscape', 'SolarPanel'}
 
 ROLE_COLORS = {
     'Paint': (0.80, 0.06, 0.05), 'Wood': (0.42, 0.20, 0.07), 'Iron': (0.06, 0.065, 0.08),
@@ -367,8 +370,9 @@ def descendants(root):
 
 def export_fbx(root, filename):
     import os
-    os.makedirs(EXPORT_DIR, exist_ok=True)
-    path = os.path.join(EXPORT_DIR, filename)
+    folder = STREAMED_DIR if os.path.splitext(filename)[0] in STREAMED else EXPORT_DIR
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, filename)
     vl = bpy.context.view_layer
     for o in vl.objects:
         o.select_set(False)

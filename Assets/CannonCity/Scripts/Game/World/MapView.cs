@@ -36,6 +36,16 @@ namespace CannonCity
             new Color(0.85f, 0.25f, 0.2f), new Color(0.2f, 0.5f, 0.85f), new Color(0.95f, 0.65f, 0.15f), new Color(0.25f, 0.65f, 0.4f),
             new Color(0.55f, 0.55f, 0.6f), new Color(0.7f, 0.3f, 0.6f)
         };
+        /// <summary>Statues in gold, bronze, teal or marble (session 15: the junctions' monuments are told apart by them).</summary>
+        private static readonly Color[] StatueColours =
+        {
+            new Color(0.95f, 0.72f, 0.30f), new Color(0.74f, 0.47f, 0.26f), new Color(0.30f, 0.74f, 0.68f), new Color(0.96f, 0.95f, 0.92f)
+        };
+        /// <summary>Brick, sandstone and stone for the low and garden walls.</summary>
+        private static readonly Color[] WallColours =
+        {
+            new Color(0.78f, 0.42f, 0.32f), new Color(0.90f, 0.78f, 0.58f), new Color(0.70f, 0.71f, 0.74f)
+        };
 
         private static Material _cityMaterial;
         private CityMesh _city;
@@ -345,6 +355,20 @@ namespace CannonCity
                 case PropKind.Car:
                 {
                     Color c = CarColours[p.colour % CarColours.Length];
+                    if (size.y > 2.2f)
+                    {
+                        // A truck parked in a lane (session 15): a tall body, a band of windows, wheels
+                        Solid(p.min + new Vector3(0f, 0.35f, 0f), new Vector3(p.max.x, p.max.y - 0.1f, p.max.z), c);
+                        Vector3 band = alongX ? new Vector3(size.x * 0.9f, 0.6f, size.z + 0.04f) : new Vector3(size.x + 0.04f, 0.6f, size.z * 0.9f);
+                        _city.BoxAt(bc + new Vector3(0f, size.y - 1.1f, 0f), band, new Color(0.55f, 0.78f, 0.95f), CityKind.Plain, CityKind.Plain, false, false);
+                        for (int k = 0; k < 4; k++)
+                        {
+                            float fx = (k & 1) == 0 ? -1f : 1f, fz = (k & 2) == 0 ? -1f : 1f;
+                            Vector3 off = alongX ? new Vector3(fx * size.x * 0.34f, 0f, fz * size.z * 0.45f) : new Vector3(fx * size.x * 0.45f, 0f, fz * size.z * 0.34f);
+                            _city.BoxAt(bc + off, alongX ? new Vector3(0.9f, 0.8f, 0.35f) : new Vector3(0.35f, 0.8f, 0.9f), new Color(0.15f, 0.15f, 0.17f), CityKind.Plain, CityKind.Plain, false, false);
+                        }
+                        break;
+                    }
                     Solid(p.min + new Vector3(0f, 0.3f, 0f), new Vector3(p.max.x, p.min.y + 1.0f, p.max.z), c);
                     Vector3 cab = alongX ? new Vector3(size.x * 0.55f, 0.6f, size.z * 0.9f) : new Vector3(size.x * 0.9f, 0.6f, size.z * 0.55f);
                     _city.BoxAt(bc + new Vector3(0f, 0.95f, 0f), cab, new Color(0.55f, 0.78f, 0.95f), CityKind.Plain, CityKind.Plain, false);
@@ -402,9 +426,17 @@ namespace CannonCity
                     _city.BoxAt(bc + new Vector3(0f, size.y, 0f), new Vector3(1f, 2.2f, 1f), new Color(0.90f, 0.88f, 0.84f), CityKind.Plain, CityKind.Plain, false);
                     break;
                 case PropKind.Statue:
+                {
+                    // A figure on a plinth with an arm raised, in gold, bronze, teal or marble: the junctions' monuments
+                    // are told apart by it (session 15)
+                    Color metal = StatueColours[p.colour % StatueColours.Length];
+                    float figure = size.y - 1.4f, body = figure * 0.62f, head = Mathf.Min(size.x, size.z) * 0.24f;
                     _city.BoxAt(bc, new Vector3(size.x, 1.4f, size.z), new Color(0.86f, 0.84f, 0.80f), CityKind.Plain, CityKind.Plain, false);
-                    _city.BoxAt(bc + new Vector3(0f, 1.4f, 0f), new Vector3(size.x * 0.55f, size.y - 1.4f, size.z * 0.55f), new Color(0.95f, 0.72f, 0.30f), CityKind.Plain, CityKind.Plain, false);
+                    _city.BoxAt(bc + Vector3.up * 1.4f, new Vector3(size.x * 0.4f, body, size.z * 0.3f), metal, CityKind.Plain, CityKind.Plain, false);
+                    _city.AddMesh(GreyboxKit.Sphere, Matrix4x4.TRS(bc + Vector3.up * (1.4f + body + head * 0.5f), Quaternion.identity, Vector3.one * head), metal, CityKind.Plain, false);
+                    _city.BoxAt(bc + new Vector3(size.x * 0.26f, 1.4f + figure * 0.45f, 0f), new Vector3(size.x * 0.12f, figure * 0.5f, size.z * 0.12f), metal, CityKind.Plain, CityKind.Plain, false);
                     break;
+                }
                 case PropKind.Tree:
                 {
                     Solid(p.min, new Vector3(p.max.x, p.min.y + 2.6f, p.max.z), new Color(0.50f, 0.34f, 0.22f));
@@ -454,6 +486,143 @@ namespace CannonCity
                     Solid(p.min, p.max, new Color(0.62f, 0.64f, 0.70f));
                     _city.BoxAt(new Vector3(bc.x, p.max.y, bc.z), new Vector3(size.x * 1.6f, 0.15f, size.z * 1.6f), new Color(0.85f, 0.95f, 1f), CityKind.Neon, CityKind.Neon, false, false);
                     break;
+                case PropKind.Shelter:
+                {
+                    // A bus shelter: a roof on posts, a glass screen down the middle, a glowing ad at one end
+                    Color frame = new Color(0.30f, 0.34f, 0.42f);
+                    Clear(new Vector3(p.min.x - 0.1f, p.max.y - 0.15f, p.min.z - 0.1f), new Vector3(p.max.x + 0.1f, p.max.y, p.max.z + 0.1f), frame);
+                    Vector3 along = alongX ? Vector3.right : Vector3.forward;
+                    float len = alongX ? size.x : size.z;
+                    foreach (float s in new[] { -0.5f, 0.5f })
+                        _city.BoxAt(bc + along * (s * (len - 0.15f)), new Vector3(0.14f, size.y - 0.15f, 0.14f), frame, CityKind.Plain, CityKind.Plain, true);
+                    Vector3 glass = alongX ? new Vector3(size.x - 0.3f, size.y - 0.6f, 0.08f) : new Vector3(0.08f, size.y - 0.6f, size.z - 0.3f);
+                    _city.BoxAt(bc + Vector3.up * 0.3f, glass, new Color(0.70f, 0.88f, 0.98f), CityKind.Plain, CityKind.Plain, true, false);
+                    Vector3 ad = alongX ? new Vector3(0.1f, size.y - 0.9f, size.z * 0.8f) : new Vector3(size.x * 0.8f, size.y - 0.9f, 0.1f);
+                    _city.BoxAt(bc + along * (len * 0.5f - 0.2f) + Vector3.up * 0.5f, ad, NeonColours[p.colour % NeonColours.Length], CityKind.Neon, CityKind.Neon, true, false);
+                    _city.BoxAt(bc + Vector3.up * 0.45f, alongX ? new Vector3(size.x * 0.6f, 0.1f, 0.4f) : new Vector3(0.4f, 0.1f, size.z * 0.6f), new Color(0.72f, 0.52f, 0.34f), CityKind.Plain, CityKind.Plain, false, false);
+                    break;
+                }
+                case PropKind.Kiosk:
+                {
+                    // A newsstand: a pale box, a coloured counter band, a roof with a glowing trim
+                    Color c = CarColours[p.colour % CarColours.Length];
+                    Solid(p.min, new Vector3(p.max.x, p.max.y - 0.3f, p.max.z), new Color(0.95f, 0.93f, 0.88f));
+                    _city.Box(new Vector3(p.min.x - 0.03f, p.min.y + 0.9f, p.min.z - 0.03f), new Vector3(p.max.x + 0.03f, p.min.y + 1.5f, p.max.z + 0.03f), c, CityKind.Plain, CityKind.Plain, false, false);
+                    Color roof = c * 0.85f;
+                    roof.a = 1f;
+                    Clear(new Vector3(p.min.x - 0.3f, p.max.y - 0.3f, p.min.z - 0.3f), new Vector3(p.max.x + 0.3f, p.max.y, p.max.z + 0.3f), roof);
+                    _city.Box(new Vector3(p.min.x - 0.32f, p.max.y - 0.28f, p.min.z - 0.32f), new Vector3(p.max.x + 0.32f, p.max.y - 0.14f, p.max.z + 0.32f),
+                        NeonColours[p.colour % NeonColours.Length], CityKind.Neon, CityKind.Neon, true, false);
+                    break;
+                }
+                case PropKind.Wall:
+                {
+                    // Brick, sandstone or stone with a pale cap; a garden wall (2 m) is see-through, a low one is not
+                    Color c = WallColours[p.colour % WallColours.Length];
+                    if (size.y > 1.5f) Clear(p.min, new Vector3(p.max.x, p.max.y - 0.12f, p.max.z), c);
+                    else Solid(p.min, new Vector3(p.max.x, p.max.y - 0.12f, p.max.z), c);
+                    _city.Box(new Vector3(p.min.x - 0.05f, p.max.y - 0.12f, p.min.z - 0.05f), p.max + new Vector3(0.05f, 0f, 0.05f), new Color(0.92f, 0.90f, 0.86f), CityKind.Plain, CityKind.Plain, size.y > 1.5f);
+                    break;
+                }
+                case PropKind.Landmark:
+                    Landmark(p, bc, size, alongX);
+                    break;
+                default:
+                    Solid(p.min, p.max, Color.grey);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// The named places' landmarks (session 15), in boxes until the city kit has art for them. They stay under
+        /// their collision box's top, which flights clear (FlightPath), but for the crane's jib: high over the site, view only.
+        /// </summary>
+        private void Landmark(Prop p, Vector3 bc, Vector3 size, bool alongX)
+        {
+            Color white = new Color(0.97f, 0.95f, 0.90f), gold = new Color(1f, 0.78f, 0.24f), dark = new Color(0.22f, 0.24f, 0.30f);
+            Vector3 lng = alongX ? Vector3.right : Vector3.forward;
+            float len = Mathf.Max(size.x, size.z);
+            Color neon = NeonColours[Mathf.Abs(Mathf.RoundToInt(bc.x * 3f + bc.z)) % NeonColours.Length];
+            switch ((LandmarkKind)p.colour)
+            {
+                case LandmarkKind.ClockTower:
+                {
+                    // A white tower, a lit clock face with hands on each side, a gold cap and spire
+                    float top = p.max.y - 2.5f, y0 = top - 4.2f, y1 = top - 0.6f, r = size.x * 0.34f;
+                    Clear(p.min, new Vector3(p.max.x, top, p.max.z), white);
+                    foreach (Vector3 n in new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left })
+                    {
+                        Vector3 side = new Vector3(Mathf.Abs(n.z), 0f, Mathf.Abs(n.x)), depth = new Vector3(Mathf.Abs(n.x), 0f, Mathf.Abs(n.z));
+                        Vector3 face = new Vector3(bc.x + n.x * size.x * 0.5f, 0f, bc.z + n.z * size.z * 0.5f);
+                        _city.BoxAt(face + Vector3.up * y0, side * (r * 2f) + depth * 0.12f + Vector3.up * (y1 - y0), new Color(1f, 0.96f, 0.82f), CityKind.Neon, CityKind.Neon, true, false);
+                        Vector3 hub = face + n * 0.08f + Vector3.up * ((y0 + y1) * 0.5f);
+                        _city.BoxAt(hub, side * 0.16f + depth * 0.08f + Vector3.up * (r * 0.85f), dark, CityKind.Plain, CityKind.Plain, true, false);
+                        _city.BoxAt(hub + side * (r * 0.3f) - Vector3.up * 0.08f, side * (r * 0.6f) + depth * 0.08f + Vector3.up * 0.16f, dark, CityKind.Plain, CityKind.Plain, true, false);
+                    }
+                    Clear(new Vector3(p.min.x - 0.3f, top, p.min.z - 0.3f), new Vector3(p.max.x + 0.3f, top + 0.6f, p.max.z + 0.3f), gold);
+                    _city.BoxAt(new Vector3(bc.x, top + 0.6f, bc.z), new Vector3(size.x * 0.55f, 1.1f, size.z * 0.55f), gold, CityKind.Plain, CityKind.Plain, true);
+                    _city.BoxAt(new Vector3(bc.x, top + 1.7f, bc.z), new Vector3(0.35f, p.max.y - top - 1.7f, 0.35f), gold, CityKind.Plain, CityKind.Plain, true, false);
+                    break;
+                }
+                case LandmarkKind.Crane:
+                {
+                    // A yellow mast with dark bands, the jib out over the site, a counterweight, the cab, a hook on its cable
+                    Color yellow = new Color(1f, 0.78f, 0.15f), red = new Color(0.95f, 0.3f, 0.2f);
+                    float jy = p.max.y - 1.2f;
+                    Clear(p.min, new Vector3(p.max.x, jy, p.max.z), yellow);
+                    for (float y = 2f; y < jy - 1f; y += 2.5f)
+                        _city.Box(new Vector3(p.min.x - 0.05f, y, p.min.z - 0.05f), new Vector3(p.max.x + 0.05f, y + 0.25f, p.max.z + 0.05f), dark, CityKind.Plain, CityKind.Plain, true, false);
+                    Clear(new Vector3(bc.x - 22f, jy, bc.z - 0.6f), new Vector3(bc.x + 7f, p.max.y, bc.z + 0.6f), yellow);
+                    Clear(new Vector3(bc.x + 4.5f, jy - 1.6f, bc.z - 1.1f), new Vector3(bc.x + 7f, jy, bc.z + 1.1f), dark);
+                    Clear(new Vector3(bc.x - 1.8f, jy - 2.2f, bc.z - 1.3f), new Vector3(bc.x + 1.8f, jy, bc.z + 1.3f), white);
+                    _city.Box(new Vector3(bc.x - 15.05f, jy - 12f, bc.z - 0.05f), new Vector3(bc.x - 14.95f, jy, bc.z + 0.05f), dark, CityKind.Plain, CityKind.Plain, true, false);
+                    Clear(new Vector3(bc.x - 15.5f, jy - 13f, bc.z - 0.5f), new Vector3(bc.x - 14.5f, jy - 12f, bc.z + 0.5f), red);
+                    break;
+                }
+                case LandmarkKind.Pylon:
+                {
+                    // A sign on a tall pole, the board lit
+                    const float board = 3.4f;
+                    _city.BoxAt(bc, new Vector3(0.5f, size.y - board, 0.5f), new Color(0.62f, 0.64f, 0.70f), CityKind.Plain, CityKind.Plain, true);
+                    Vector3 b0 = new Vector3(p.min.x, p.max.y - board, p.min.z);
+                    Clear(b0, p.max, white);
+                    Vector3 inset = new Vector3(alongX ? 0.25f : -0.05f, 0.3f, alongX ? -0.05f : 0.25f);
+                    _city.Box(b0 + inset, p.max - inset, neon, CityKind.Neon, CityKind.Neon, true, false);
+                    break;
+                }
+                case LandmarkKind.Arch:
+                {
+                    // Two red posts (the solid part) and a beam over the lane with a lit sign on it
+                    Color red = new Color(0.9f, 0.25f, 0.22f);
+                    foreach (float s in new[] { -0.5f, 0.5f })
+                        _city.BoxAt(bc + lng * (s * (len - 1f)), new Vector3(1f, p.max.y - 0.8f, 1f), red, CityKind.Plain, CityKind.Plain, true);
+                    Vector3 across = alongX ? Vector3.forward : Vector3.right;
+                    Vector3 half = lng * (len * 0.5f) + across * 0.45f;
+                    Clear(new Vector3(bc.x - Mathf.Abs(half.x), p.max.y - 1.6f, bc.z - Mathf.Abs(half.z)), new Vector3(bc.x + Mathf.Abs(half.x), p.max.y - 0.8f, bc.z + Mathf.Abs(half.z)), red);
+                    _city.BoxAt(bc + Vector3.up * (p.max.y - 0.8f), lng * 9f + across * 0.3f + Vector3.up * 0.8f, neon, CityKind.Neon, CityKind.Neon, true, false);
+                    break;
+                }
+                case LandmarkKind.Obelisk:
+                    Solid(p.min, new Vector3(p.max.x, p.min.y + 1.2f, p.max.z), new Color(0.86f, 0.84f, 0.80f));
+                    _city.BoxAt(bc + Vector3.up * 1.2f, new Vector3(size.x * 0.6f, size.y - 2.6f, size.z * 0.6f), white, CityKind.Plain, CityKind.Plain, true);
+                    _city.BoxAt(bc + Vector3.up * (size.y - 1.4f), new Vector3(size.x * 0.4f, 0.8f, size.z * 0.4f), white, CityKind.Plain, CityKind.Plain, true);
+                    _city.BoxAt(bc + Vector3.up * (size.y - 0.6f), new Vector3(size.x * 0.2f, 0.6f, size.z * 0.2f), gold, CityKind.Plain, CityKind.Plain, true, false);
+                    break;
+                case LandmarkKind.Billboard:
+                {
+                    // A board on two legs over a roof: a lit frame round a picture in stripes
+                    const float legs = 1.4f;
+                    foreach (float s in new[] { -0.3f, 0.3f })
+                        _city.BoxAt(bc + lng * (s * len), new Vector3(0.3f, legs, 0.3f), dark, CityKind.Plain, CityKind.Plain, true);
+                    Vector3 b0 = new Vector3(p.min.x, p.min.y + legs, p.min.z);
+                    _city.Box(b0, p.max, neon, CityKind.Neon, CityKind.Neon, true, false);
+                    Vector3 inset = new Vector3(alongX ? 0.35f : -0.04f, 0.35f, alongX ? -0.04f : 0.35f);
+                    Clear(b0 + inset, p.max - inset, white);
+                    Vector3 stripe = new Vector3(alongX ? 0.35f : -0.06f, 0f, alongX ? -0.06f : 0.35f);
+                    _city.Box(b0 + inset + stripe + Vector3.up * 0.6f, new Vector3(p.max.x, b0.y + 1.4f, p.max.z) - stripe - new Vector3(inset.x, 0f, inset.z),
+                        CarColours[1], CityKind.Plain, CityKind.Plain, true, false);
+                    break;
+                }
                 default:
                     Solid(p.min, p.max, Color.grey);
                     break;

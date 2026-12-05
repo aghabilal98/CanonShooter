@@ -170,6 +170,16 @@ namespace CannonCity
                 for (int y = y0; y < y1; y++)
                 for (int x = x0; x < x1; x++) px[y * n + x] = c;
             }
+            // The named places' landmarks (session 15): a gold dot ringed dark, to find your way by
+            foreach (Prop p in map.props)
+            {
+                if (p.kind != PropKind.Landmark) continue;
+                int cx = Mathf.Clamp(Mathf.FloorToInt(((p.min.x + p.max.x) * 0.5f + h) / (2f * h) * n), 2, n - 3);
+                int cy = Mathf.Clamp(Mathf.FloorToInt(((p.min.z + p.max.z) * 0.5f + h) / (2f * h) * n), 2, n - 3);
+                for (int y = cy - 2; y <= cy + 2; y++)
+                for (int x = cx - 2; x <= cx + 2; x++)
+                    px[y * n + x] = Mathf.Abs(x - cx) == 2 || Mathf.Abs(y - cy) == 2 ? new Color(0.16f, 0.14f, 0.12f) : new Color(1f, 0.80f, 0.22f);
+            }
             Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             tex.SetPixels(px);
             tex.Apply();
