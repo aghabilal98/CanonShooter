@@ -213,7 +213,7 @@ namespace CannonCity
             _text.Append("  <color=#FFD24A>").Append(Coins.Total).Append(" COINS</color>\n");
             _text.Append(TouchControls.Active
                 ? "Left stick: move · right stick: aim, push to the edge to fire"
-                : "WASD move · mouse aim · click fire · G grenade · E pick up · R reload · H heal · B dance");
+                : "WASD move · mouse aim · click fire · G throw · E pick up · R reload · H heal · Q board · B dance");
             _homeInfo.text = _text.ToString();
             if (_soundLabel != null) _soundLabel.text = RushAudio.Muted ? "SOUND OFF" : "SOUND ON";
         }

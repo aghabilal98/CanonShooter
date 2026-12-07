@@ -101,6 +101,7 @@ namespace CannonCity
             foreach (Fighter f in Fighters) f.placement = f == Dummy ? Fighters.Count : 1;
             Winner = winner != null ? winner.id : NetId.None;
             Bullets.Clear();
+            Smokes.Clear();
             SetPhase(MatchPhase.Ended, Tick + SecondsToTicks(cfg.endSeconds));
             Emit(new SimEvent { kind = SimEventKind.MatchOver, a = Winner });
             Victory();

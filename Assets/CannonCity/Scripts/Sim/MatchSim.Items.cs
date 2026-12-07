@@ -90,8 +90,9 @@ namespace CannonCity
         }
 
         /// <summary>
-        /// Ammo, heals, grenades and armour are picked up by walking over them; a gun goes into an empty slot by
-        /// itself, but swapping a gun in hand needs Use, so nobody swaps by accident (GDD).
+        /// Ammo, heals, throwables and armour are picked up by walking over them; a gun goes into an empty slot by
+        /// itself, but swapping a gun in hand needs Use, so nobody swaps by accident (GDD). A throwable of another
+        /// kind than the one carried is the same: Use swaps the stacks (M3).
         /// </summary>
         private void AutoPickups(Fighter f, bool use)
         {
@@ -112,8 +113,18 @@ namespace CannonCity
                 }
                 else _nearby.Add(kv.Key);
             }
-            for (int i = 0; i < _nearby.Count; i++) TryTake(f, Pickups[_nearby[i]]);
-            if (nearestGun == 0) return;
+            uint otherThrowable = 0;
+            for (int i = 0; i < _nearby.Count; i++)
+            {
+                Pickup k = Pickups[_nearby[i]];
+                if (Items.IsThrowable(k.type) && f.throwables > 0 && Items.Throwable(k.type) != f.throwableKind) otherThrowable = k.id.Value;
+                else TryTake(f, k);
+            }
+            if (nearestGun == 0)
+            {
+                if (use && otherThrowable != 0) TakeThrowable(f, Pickups[otherThrowable]);
+                return;
+            }
             Pickup gunPickup = Pickups[nearestGun];
             if (f.FreeSlot() >= 0) TakeGun(f, gunPickup, f.FreeSlot());
             else if (use && f.ActiveGun != Items.Gun(gunPickup.type)) TakeGun(f, gunPickup, f.activeSlot);
@@ -144,12 +155,22 @@ namespace CannonCity
                 case ItemType.AmmoLight: f.ammo[(int)AmmoKind.Light] += k.amount; break;
                 case ItemType.AmmoHeavy: f.ammo[(int)AmmoKind.Heavy] += k.amount; break;
                 case ItemType.AmmoShells: f.ammo[(int)AmmoKind.Shells] += k.amount; break;
+                case ItemType.AmmoExplosive: f.ammo[(int)AmmoKind.Explosive] += k.amount; break;
                 case ItemType.Grenade:
+                case ItemType.Smoke:
+                case ItemType.Sticky:
+                case ItemType.Impulse:
+                case ItemType.FireBomb:
+                case ItemType.Flash:
                 {
-                    int room = cfg.maxGrenades - f.grenades;
+                    ThrowableKind kind = Items.Throwable(k.type);
+                    if (f.throwables > 0 && kind != f.throwableKind) return;
+                    ThrowableStats th = cfg.Throwable(kind);
+                    int room = (th != null ? th.maxCarry : 6) - f.throwables;
                     if (room <= 0) return;
                     int take = Mathf.Min(room, k.amount);
-                    f.grenades += take;
+                    f.throwableKind = kind;
+                    f.throwables += take;
                     if (take < k.amount)
                     {
                         k.amount -= take;
@@ -186,6 +207,15 @@ namespace CannonCity
             RemovePickup(k.id, f.id);
         }
 
+        /// <summary>Use over a throwable of another kind: the carried stack goes down behind, the new one is taken.</summary>
+        private void TakeThrowable(Fighter f, Pickup k)
+        {
+            if (f.throwables > 0)
+                AddPickup(new Pickup { id = NewId(), type = Items.FromThrowable(f.throwableKind), amount = f.throwables, position = f.motion.position + FighterInput.YawToDirection(f.yaw + 150f) * 0.8f });
+            f.throwables = 0;
+            TryTake(f, k);
+        }
+
         private void DropGun(Fighter f, int slotIndex, Vector3 at)
         {
             GunSlot slot = f.guns[slotIndex];
@@ -210,16 +240,16 @@ namespace CannonCity
                 return p;
             }
             for (int s = 0; s < Fighter.Slots; s++) DropGun(f, s, Next());
-            for (int a = 0; a < 3; a++)
+            for (int a = 0; a < f.ammo.Length; a++)
                 if (f.ammo[a] > 0)
                 {
                     AddPickup(new Pickup { id = NewId(), type = Items.AmmoItem((AmmoKind)a), amount = f.ammo[a], position = Next() });
                     f.ammo[a] = 0;
                 }
-            if (f.grenades > 0) AddPickup(new Pickup { id = NewId(), type = ItemType.Grenade, amount = f.grenades, position = Next() });
+            if (f.throwables > 0) AddPickup(new Pickup { id = NewId(), type = Items.FromThrowable(f.throwableKind), amount = f.throwables, position = Next() });
             if (f.bandages > 0) AddPickup(new Pickup { id = NewId(), type = ItemType.Bandage, amount = f.bandages, position = Next() });
             if (f.medkits > 0) AddPickup(new Pickup { id = NewId(), type = ItemType.Medkit, amount = f.medkits, position = Next() });
-            f.grenades = f.bandages = f.medkits = 0;
+            f.throwables = f.bandages = f.medkits = 0;
         }
 
         public void AddPickup(Pickup p)

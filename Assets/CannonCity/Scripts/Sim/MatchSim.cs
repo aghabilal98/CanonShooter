@@ -126,6 +126,39 @@ namespace CannonCity
             return best;
         }
 
+        /// <summary>
+        /// The way cannon <paramref name="k"/> fires (flat, unit), when <see cref="CannonSettings.cannonFixedDirections"/>:
+        /// the cannons fan out over the city from the pier, the row's ends to the map's sides (owner, session 18).
+        /// </summary>
+        public static Vector3 CannonHeading(MapLayout map, int k, CannonSettings cfg)
+        {
+            int n = map.cannons.Length;
+            float s = n > 1 ? (float)k / (n - 1) : 0.5f;
+            Vector3 c = map.cannons[k];
+            Vector3 at = new Vector3(Mathf.Lerp(-1f, 1f, s) * MapLayout.Half * cfg.cannonFanWidth, 0f, 20f);
+            Vector3 d = at - c;
+            d.y = 0f;
+            return d.normalized;
+        }
+
+        /// <summary>
+        /// Where cannon <paramref name="k"/> can send a fighter who aims at <paramref name="target"/>: with fixed
+        /// directions, onto its line (any distance), at most <see cref="CannonSettings.cannonLaneAngle"/> either side;
+        /// otherwise the target itself. The rules fire through it, the cannon view draws through it.
+        /// </summary>
+        public static Vector3 CannonLane(MapLayout map, int k, Vector3 target, CannonSettings cfg)
+        {
+            if (!cfg.cannonFixedDirections || k < 0 || k >= map.cannons.Length) return target;
+            Vector3 c = map.cannons[k], d = CannonHeading(map, k, cfg), side = new Vector3(d.z, 0f, -d.x);
+            Vector3 rel = target - c;
+            rel.y = 0f;
+            float along = Mathf.Max(25f, Vector3.Dot(rel, d));
+            float wide = along * Mathf.Tan(cfg.cannonLaneAngle * Mathf.Deg2Rad);
+            float lat = Mathf.Clamp(Vector3.Dot(rel, side), -wide, wide);
+            Vector3 p = c + d * along + side * lat;
+            return new Vector3(p.x, 0f, p.z);
+        }
+
         public Fighter FighterById(NetId id)
         {
             int i = (int)id.Value - 1;
@@ -135,6 +168,8 @@ namespace CannonCity
         /// <summary>Puts everyone on the deck and lays out the loot. Call once, after adding the fighters.</summary>
         public void Begin()
         {
+            SetUpCars();
+            SetUpBreakables();
             // The first-match training has its own street, two guns and no deck (MatchSim.Tutorial.cs)
             if (Tutorial)
             {
@@ -189,6 +224,9 @@ namespace CannonCity
             StepBullets();
             for (int i = 0; i < Fighters.Count; i++) ApplyKnockback(Fighters[i]);
             StepProjectiles();
+            StepCars();
+            StepFires();
+            StepSmokes();
             StepZone();
             CheckEnd();
 
@@ -252,6 +290,9 @@ namespace CannonCity
             f.emote = 0;
             f.motion = new FighterMotion { position = map.cannons[k] + new Vector3(0f, 1.2f, 0f) };
             f.launched = false;
+            // Back in after a knockout (climbed in from the deck): it fires by itself after the respawn's aiming time
+            if (f.deckUntil > 0f) f.cannonUntil = Time + Mathf.Max(0.5f, cfg.respawnAimSeconds);
+            f.deckUntil = 0f;
             for (int h = 0; h < Fighter.HistoryLength; h++) f.history[h] = f.motion.position;
         }
 
@@ -279,7 +320,7 @@ namespace CannonCity
         private void Launch(Fighter f)
         {
             Vector3 muzzle = map.cannons[f.cannon] + new Vector3(0f, 2.4f, 1.4f);
-            f.flight = FlightPath.Make(muzzle, f.input.Target, cfg, map.collision);
+            f.flight = FlightPath.Make(muzzle, CannonLane(map, f.cannon, f.input.Target, cfg), cfg, map.collision);
             // Back in after a knockout: a quicker flight
             if (f.cannonUntil > 0f) f.flight.duration *= cfg.respawnFlightScale;
             f.cannonUntil = 0f;
@@ -308,12 +349,23 @@ namespace CannonCity
                         f.emote = 0;
                         break;
                     }
+                    // Back on the deck after a knockout and still walking when time is up: the nearest free cannon
+                    if (f.deckUntil > 0f && Time >= f.deckUntil)
+                    {
+                        int k = CannonInReach(map, f.motion.position, float.MaxValue, TakenCannons());
+                        if (k >= 0)
+                        {
+                            Seat(f, k);
+                            Emit(new SimEvent { kind = SimEventKind.Boarded, a = f.id, pos = map.cannons[k], item = (byte)k });
+                            break;
+                        }
+                    }
                     if (f.Pressed(InputButtons.Fire)) Punch(f, false);
                     break;
 
                 case FighterMode.Cannon:
                 {
-                    Vector3 aim = input.Target;
+                    Vector3 aim = CannonLane(map, f.cannon, input.Target, cfg);
                     f.yaw = FighterInput.DirectionToYaw(aim - f.motion.position);
                     // Seated early on the deck: aim, but the cannons fire from the launch window on
                     if (Phase != MatchPhase.Lobby && (f.Pressed(InputButtons.Fire) || (f.cannonUntil > 0f && Time >= f.cannonUntil))) Launch(f);
@@ -379,6 +431,8 @@ namespace CannonCity
                 f.blasted = false;
                 f.stunnedUntil = Time + cfg.blastGetUpSeconds;
             }
+            // Onto the skateboard: no healing on it (getting on cancels a heal under way)
+            if (f.Healing && f.motion.Has(MotionFlags.Board)) CancelHeal(f);
             if (!victory) StepEmote(f, input);
             if (stunned || victory) return;
             // The training's practice enemy picks nothing up and never fires or throws, whatever its input says
@@ -400,7 +454,7 @@ namespace CannonCity
         /// </summary>
         private void StepEmote(Fighter f, in FighterInput input)
         {
-            bool free = f.motion.Has(MotionFlags.Grounded) && !f.motion.Has(MotionFlags.OnWall | MotionFlags.Flung | MotionFlags.Crouched) &&
+            bool free = f.motion.Has(MotionFlags.Grounded) && !f.motion.Has(MotionFlags.OnWall | MotionFlags.Flung | MotionFlags.Crouched | MotionFlags.Board) &&
                         !f.Reloading && !f.Healing && Time >= f.stunnedUntil;
             int want = input.Emote;
             // Standing still: a dance asked for on the run would end on the same tick
@@ -444,17 +498,19 @@ namespace CannonCity
         }
 
         /// <summary>
-        /// Brawl: back into the cannon with full health and the respawn gun. The client sees the fighter's mode change
-        /// and a Respawned event; the fighter aims and is fired again like at the start.
+        /// Brawl: back with full health and the respawn gun, on the deck to walk into a free cannon of their choosing
+        /// (<see cref="CannonSettings.respawnOnDeck"/>, owner session 18), or straight into their own cannon. The client
+        /// sees the fighter's mode change and a Respawned event; the fighter aims and is fired again like at the start.
         /// </summary>
         private void Respawn(Fighter f)
         {
-            f.mode = FighterMode.Cannon;
+            f.mode = cfg.respawnOnDeck ? FighterMode.Deck : FighterMode.Cannon;
             f.health = cfg.maxHealth;
             f.armour = 0f;
             for (int i = 0; i < Fighter.Slots; i++) f.guns[i] = default;
             for (int i = 0; i < f.ammo.Length; i++) f.ammo[i] = 0;
-            f.grenades = f.bandages = f.medkits = 0;
+            f.throwables = f.bandages = f.medkits = 0;
+            f.throwableKind = ThrowableKind.Grenade;
             f.activeSlot = 0;
             GunStats g = cfg.Gun(cfg.respawnGun);
             if (g != null)
@@ -465,12 +521,29 @@ namespace CannonCity
             f.reloadEnd = f.healEnd = 0f;
             f.healKind = 0;
             f.stunnedUntil = 0f;
+            f.blindUntil = 0f;
             f.blasted = false;
             f.emote = 0;
             f.pendingKnock = Vector3.zero;
-            f.motion = new FighterMotion { position = map.cannons[f.cannon] + new Vector3(0f, 1.2f, 0f) };
             f.launched = false;
-            f.cannonUntil = Time + Mathf.Max(0.5f, cfg.respawnAimSeconds);
+            if (cfg.respawnOnDeck)
+            {
+                // Somewhere along the deck behind the row, like the start, facing the cannons
+                Vector3 c = map.cannons[Rng.Range(0, map.cannons.Length)];
+                f.motion = new FighterMotion
+                {
+                    position = new Vector3(c.x + Rng.Range(-1.5f, 1.5f), 0f, c.z - 6f - Rng.Range(0f, 8f)),
+                    flags = MotionFlags.Grounded
+                };
+                f.yaw = 0f;
+                f.cannonUntil = 0f;
+                f.deckUntil = Time + Mathf.Max(1f, cfg.respawnDeckSeconds);
+            }
+            else
+            {
+                f.motion = new FighterMotion { position = map.cannons[f.cannon] + new Vector3(0f, 1.2f, 0f) };
+                f.cannonUntil = Time + Mathf.Max(0.5f, cfg.respawnAimSeconds);
+            }
             f.knockedOutBy = NetId.None;
             for (int h = 0; h < Fighter.HistoryLength; h++) f.history[h] = f.motion.position;
             Emit(new SimEvent { kind = SimEventKind.Respawned, a = f.id, pos = f.motion.position });
@@ -487,6 +560,8 @@ namespace CannonCity
             for (int i = 0; i < order.Count; i++) order[i].placement = i + 1;
             Winner = order.Count > 0 ? order[0].id : NetId.None;
             Bullets.Clear();
+            Smokes.Clear();
+            Fires.Clear();
             SetPhase(MatchPhase.Ended, Tick + SecondsToTicks(cfg.endSeconds));
             Emit(new SimEvent { kind = SimEventKind.MatchOver, a = Winner });
             Victory();

@@ -23,7 +23,7 @@ namespace CannonCity
         private readonly TextMeshProUGUI[] _slotNames = new TextMeshProUGUI[3];
         private readonly TextMeshProUGUI[] _slotAmmo = new TextMeshProUGUI[3];
         private TextMeshProUGUI _items;
-        private Image _gasTint, _hitFlash;
+        private Image _gasTint, _hitFlash, _flashWhite;
         private float _hitUntil;
         private int _lastHealth = -1;
 
@@ -41,6 +41,10 @@ namespace CannonCity
             Stretch(_gasTint.rectTransform);
             _hitFlash = CreateSpriteImage("Hit", _matchRoot, RushUi.GetVignetteSprite(), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(1f, 0.15f, 0.2f, 0f));
             Stretch(_hitFlash.rectTransform);
+            // A flash grenade the fighter saw (session 19): the screen whites out and clears again
+            _flashWhite = CreateSpriteImage("Flash", _matchRoot, null, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(1f, 1f, 1f, 0f));
+            Stretch(_flashWhite.rectTransform);
+            _flashWhite.raycastTarget = false;
 
             // Top: fighters left, knockouts, zone
             _top = CreateRect("Top", _matchRoot, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(640f, 64f));
@@ -51,8 +55,12 @@ namespace CannonCity
             Image zonePill = CreatePanel("ZonePill", _top, new Vector2(0.5f, 0.5f), new Vector2(150f, 0f), new Vector2(250f, 56f), RushUi.Glass, true);
             _zone = CreateText("Zone", zonePill.rectTransform, "", RushUi.Caption, RushUi.Violet, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240f, 50f), true);
 
-            _banner = CreateText("Banner", _matchRoot, "", RushUi.Title, RushUi.Gold, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1100f, 80f), true);
-            _subBanner = CreateText("SubBanner", _matchRoot, "", RushUi.Label, RushUi.Text, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -210f), new Vector2(1000f, 50f), true);
+            // Owner (session 18): the phase line and its instructions on the left, under the kill feed, off the middle
+            _banner = CreateText("Banner", _matchRoot, "", RushUi.Heading * 0.8f, RushUi.Gold, TextAlignmentOptions.Left, new Vector2(0f, 1f), Vector2.zero, new Vector2(440f, 42f), true);
+            _banner.rectTransform.pivot = new Vector2(0f, 1f);
+            _banner.textWrappingMode = TextWrappingModes.NoWrap;
+            _subBanner = CreateText("SubBanner", _matchRoot, "", RushUi.Caption * 0.9f, RushUi.Text, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), Vector2.zero, new Vector2(420f, 60f), true);
+            _subBanner.rectTransform.pivot = new Vector2(0f, 1f);
             _spectating = CreateText("Spectating", _matchRoot, "", RushUi.Label, RushUi.Muted, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(900f, 50f), true);
 
             // Kill feed, top left
@@ -78,13 +86,15 @@ namespace CannonCity
             }
             _items = CreateText("Items", _bottom, "", RushUi.Caption * 0.85f, RushUi.Muted, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(520f, 30f), true);
 
-            _context = CreateText("Context", _matchRoot, "", RushUi.Label, RushUi.Gold, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 330f), new Vector2(700f, 44f), true);
-            _progressRoot = CreateRect("Progress", _matchRoot, new Vector2(0.5f, 0.5f), new Vector2(0f, -90f), new Vector2(300f, 50f)).gameObject;
+            // The pick-up and ladder prompt on the right edge, between the minimap and the touch buttons
+            _context = CreateText("Context", _matchRoot, "", RushUi.Caption * 0.9f, RushUi.Gold, TextAlignmentOptions.Right, new Vector2(1f, 0.5f), new Vector2(-210f, 20f), new Vector2(380f, 60f), true);
+            _progressRoot = CreateRect("Progress", _matchRoot, new Vector2(0f, 0f), new Vector2(170f, 140f), new Vector2(300f, 50f)).gameObject;
             _progressLabel = CreateText("Label", (RectTransform)_progressRoot.transform, "", RushUi.Caption, RushUi.Text, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(300f, 30f), true);
             _progress = CreateBar("Bar", (RectTransform)_progressRoot.transform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(260f, 12f), RushUi.Cyan);
             _progressRoot.SetActive(false);
 
             // The aim and danger layer (RushHud.Crosshair.cs): off-screen arrows under the crosshair, the camera button
+            BuildPopups(_matchRoot);
             BuildThreats(_matchRoot);
             BuildCrosshair(_matchRoot);
             BuildCameraButton(_matchRoot);
@@ -109,13 +119,16 @@ namespace CannonCity
             float width = Screen.safeArea.width * units / Mathf.Max(1f, Screen.height);
             float cx = touch && !portrait ? Mathf.Min(0f, width * 0.5f - 640f) : 0f;
             _bottom.anchoredPosition = new Vector2(cx, portrait ? (touch ? 330f : 120f) : 110f);
-            _context.rectTransform.anchoredPosition = new Vector2(0f, portrait ? (touch ? 540f : 330f) : 330f);
+            _context.rectTransform.anchoredPosition = new Vector2(-210f, portrait ? -120f : 20f);
             _mini.anchoredPosition = portrait ? new Vector2(-MiniSize * 0.5f - 14f, -MiniSize * 0.5f - 100f) : new Vector2(-MiniSize * 0.5f - 18f, -MiniSize * 0.5f - 18f);
             _top.anchoredPosition = new Vector2(portrait ? 0f : -40f, -44f);
             // The kill feed under the top pills (a brawl fills it fast); the banners clear of the minimap in portrait
             _feedRoot.anchoredPosition = portrait ? new Vector2(230f, -330f) : new Vector2(230f, -96f);
-            _banner.rectTransform.anchoredPosition = new Vector2(0f, portrait ? -360f : -150f);
-            _subBanner.rectTransform.anchoredPosition = new Vector2(0f, portrait ? -420f : -210f);
+            // The left column under the kill feed: the ribbon (RushHud.Popups), the phase line, its instructions
+            float column = portrait ? -500f : -292f;
+            _banner.rectTransform.anchoredPosition = new Vector2(20f, column);
+            _subBanner.rectTransform.anchoredPosition = new Vector2(20f, column - 46f);
+            if (_ribbon != null) _ribbon.anchoredPosition = new Vector2(20f, column + 24f);
             // The camera switch under the minimap
             Vector2 under = _mini.anchoredPosition + new Vector2(0f, -MiniSize * 0.5f - 44f);
             _camButton.anchoredPosition = under;
@@ -239,8 +252,12 @@ namespace CannonCity
             {
                 // The deck (owner, 2026-12-02): walk to a cannon and climb in
                 banner = runner.BoardCannon >= 0 ? (touchUi ? "TAP ENTER" : "PRESS E") : "PICK A CANNON";
-                sub = (runner.BoardCannon >= 0 ? "Climb in, or walk right into it" : "Walk up to any free cannon and climb in") +
-                      " · launch in " + Mathf.CeilToInt(c.SecondsLeftInPhase);
+                // Each cannon fires its own way (session 18): the one in reach says where to
+                string goes = runner.BoardCannon >= 0 ? runner.CannonGoesTo(runner.BoardCannon) : "";
+                sub = (runner.BoardCannon >= 0 ? (goes.Length > 0 ? "This one fires toward " + goes : "Climb in, or walk right into it")
+                       : cfg.cannonFixedDirections ? "Every cannon fires its own way: the dots show where" : "Walk up to any free cannon and climb in") +
+                      (c.Phase == MatchPhase.Lobby ? " · launch in " + Mathf.CeilToInt(c.SecondsLeftInPhase)
+                       : runner.DeckUntil > Time.time ? " · in by yourself in " + Mathf.CeilToInt(runner.DeckUntil - Time.time) : "");
             }
             else if (me.mode == FighterMode.Cannon && c.Phase == MatchPhase.Lobby)
             {
@@ -250,7 +267,7 @@ namespace CannonCity
             else if (c.Brawl && runner.MeOut && !runner.Over)
             {
                 banner = "KNOCKED OUT!";
-                sub = "Back in your cannon in " + Mathf.Max(1, Mathf.CeilToInt(runner.RespawnAt - Time.time));
+                sub = (cfg.respawnOnDeck ? "Back on the deck in " : "Back in your cannon in ") + Mathf.Max(1, Mathf.CeilToInt(runner.RespawnAt - Time.time));
             }
             else if (me.mode == FighterMode.Cannon)
             {
@@ -272,9 +289,8 @@ namespace CannonCity
                 banner = "";
                 sub = TouchControls.Active ? "Steer with the stick · DIVE to land sooner" : "Steer with WASD · Space to dive";
             }
-            else if (runner.Won) banner = c.Tutorial ? "TRAINING DONE!" : c.Brawl ? "YOU WIN!" : "LAST ONE STANDING!";
-            else if (runner.Over && c.Brawl) banner = "TIME UP!";
-            else if (runner.Over && !runner.MeOut) banner = "MATCH OVER";
+            // The end: the training's line here, a real match's splash in the middle (RushHud.Popups)
+            else if (runner.Won && c.Tutorial) banner = "TRAINING DONE!";
             if (_banner.text != banner) _banner.text = banner;
             if (_subBanner.text != sub) _subBanner.text = sub;
 
@@ -291,6 +307,9 @@ namespace CannonCity
             Color gas = _gasTint.color;
             gas.a = Mathf.MoveTowards(gas.a, outside ? 0.65f : 0f, Time.deltaTime * 2f);
             _gasTint.color = gas;
+            float flashLeft = Mathf.Clamp01((runner.FlashUntil - Time.time) / Mathf.Max(0.1f, runner.FlashSeconds));
+            // Fully white for the first part, then clearing
+            _flashWhite.color = new Color(1f, 1f, 1f, runner.FlashStrength * Mathf.Clamp01(flashLeft * 1.6f) * 0.95f);
 
             // Slots and items
             bool ground = me.mode == FighterMode.Ground;
@@ -306,7 +325,8 @@ namespace CannonCity
                 _slotNames[i].color = i == active ? new Color(0.15f, 0.12f, 0.05f) : RushUi.Text;
             }
             _sb.Clear();
-            _sb.Append("GRENADES ").Append(mine.grenades).Append("   BANDAGES ").Append(mine.bandages).Append("   MEDKITS ").Append(mine.medkits);
+            ThrowableStats th = cfg.Throwable(mine.throwableKind);
+            _sb.Append(mine.throwables > 0 && th != null ? th.title : "GRENADES").Append(' ').Append(mine.throwables).Append("   BANDAGES ").Append(mine.bandages).Append("   MEDKITS ").Append(mine.medkits);
             _items.text = _sb.ToString();
 
             // Pick-up prompt for the gun underfoot
@@ -317,6 +337,16 @@ namespace CannonCity
                 if (!free && Items.Gun(gun.type) != mine.Gun(active).kind)
                     context = (TouchControls.Active ? "PICK UP " : "[E] PICK UP ") + Items.Title(gun.type);
             }
+            // A throwable of another kind underfoot while carrying some: Use swaps the stacks (session 18's rule)
+            else if (ground && mine.throwables > 0)
+                foreach (Pickup k in c.Pickups.Values)
+                {
+                    if (!Items.IsThrowable(k.type) || Items.Throwable(k.type) == mine.throwableKind || Mathf.Abs(k.position.y - me.position.y) > 1.5f) continue;
+                    float dx = k.position.x - me.position.x, dz = k.position.z - me.position.z;
+                    if (dx * dx + dz * dz > cfg.pickupRange * cfg.pickupRange) continue;
+                    context = (TouchControls.Active ? "SWAP FOR " : "[E] SWAP FOR ") + Items.Title(k.type);
+                    break;
+                }
             if (me.Has(SnapFlags.Hanging)) context = TouchControls.Active ? "JUMP: CLIMB UP · CROUCH: LET GO" : "[SPACE] CLIMB UP · MOVE SIDEWAYS ALONG THE LEDGE · [C] LET GO";
             else if (me.Has(SnapFlags.Ladder)) context = TouchControls.Active ? "STICK UP: CLIMB · DOWN: DOWN · JUMP: JUMP OFF" : "PUSH INTO THE WALL TO CLIMB · BACK TO GO DOWN · [SPACE] JUMP OFF";
             else if (ground && c.Map.collision.LadderAt(me.position, cfg.ladderReach + 0.6f) >= 0)
@@ -327,10 +357,11 @@ namespace CannonCity
             bool board = me.mode == FighterMode.Deck && runner.BoardCannon >= 0;
             if (board) context = touchUi ? "ENTER CANNON" : "[E] ENTER CANNON";
             if (_context.text != context) _context.text = context;
-            UpdateUseButton((ground && context.StartsWith("PICK")) || board, context);
+            UpdateUseButton((ground && (context.StartsWith("PICK") || context.StartsWith("SWAP"))) || board, context);
 
             // Reload and heal progress
-            bool reloading = mine.reload01 > 0f, healing = mine.healKind != 0;
+            // Reloads show on the crosshair's ring; the bar is for heals (it sits low, off the middle of the screen)
+            bool reloading = mine.reload01 > 0f && !_cross.gameObject.activeSelf, healing = mine.healKind != 0;
             if (_progressRoot.activeSelf != (reloading || healing)) _progressRoot.SetActive(reloading || healing);
             if (reloading || healing)
             {
@@ -369,6 +400,7 @@ namespace CannonCity
                 _feed[i].color = f.mine ? RushUi.Gold : RushUi.Text;
             }
 
+            UpdatePopups(runner, c, me, mine);
             UpdateMinimap(c, me, z, runner);
             FadeMinimap(runner, c);
         }

@@ -60,7 +60,7 @@ namespace CannonCity
             _crossDot = CreateSpriteImage("Dot", _cross, null, mid, Vector2.zero, new Vector2(4.5f, 4.5f), Color.white);
             Outlined(_crossDot);
             _crossLabel = CreateText("Label", _cross, "", RushUi.Caption * 0.72f, RushUi.Gold, TextAlignmentOptions.Center, mid, new Vector2(0f, -62f), new Vector2(260f, 30f), true);
-            _crossLabel.enableWordWrapping = false;
+            _crossLabel.textWrappingMode = TextWrappingModes.NoWrap;
             _cross.gameObject.SetActive(false);
         }
 
@@ -192,7 +192,7 @@ namespace CannonCity
                 o.effectDistance = new Vector2(2f, -2f);
                 _threats[i].gameObject.SetActive(false);
                 _threatDist[i] = CreateText("ArrowDist" + i, _threatRoot, "", RushUi.Caption * 0.62f, Color.white, TextAlignmentOptions.Center, mid, Vector2.zero, new Vector2(100f, 26f), true);
-                _threatDist[i].enableWordWrapping = false;
+                _threatDist[i].textWrappingMode = TextWrappingModes.NoWrap;
                 _threatDist[i].gameObject.SetActive(false);
             }
             // Shot markers over the heads of fighters on screen who fire: a ring that pings out with each shot, a
@@ -202,9 +202,9 @@ namespace CannonCity
                 _marks[i] = CreateRect("Mark" + i, _threatRoot, mid, Vector2.zero, new Vector2(64f, 64f));
                 _markRings[i] = CreateSpriteImage("Ring", _marks[i], RushUi.GetRingSprite(), mid, Vector2.zero, Vector2.one * 52f, Color.red);
                 _markBangs[i] = CreateText("Bang", _marks[i], "!", RushUi.Label, Color.white, TextAlignmentOptions.Center, mid, new Vector2(0f, 1f), new Vector2(64f, 50f), true);
-                _markBangs[i].enableWordWrapping = false;
+                _markBangs[i].textWrappingMode = TextWrappingModes.NoWrap;
                 _markDist[i] = CreateText("Dist", _marks[i], "", RushUi.Caption * 0.6f, Color.white, TextAlignmentOptions.Center, mid, new Vector2(0f, -40f), new Vector2(100f, 24f), true);
-                _markDist[i].enableWordWrapping = false;
+                _markDist[i].textWrappingMode = TextWrappingModes.NoWrap;
                 _marks[i].gameObject.SetActive(false);
             }
         }
@@ -323,7 +323,7 @@ namespace CannonCity
             _camButton = (RectTransform)b.transform;
             _camGroup = b.gameObject.AddComponent<CanvasGroup>();
             _camHint = CreateText("CameraHint", root, "", RushUi.Caption * 0.7f, RushUi.Muted, TextAlignmentOptions.Center, corner, Vector2.zero, new Vector2(260f, 30f), true);
-            _camHint.enableWordWrapping = false;
+            _camHint.textWrappingMode = TextWrappingModes.NoWrap;
             _camHintGroup = _camHint.gameObject.AddComponent<CanvasGroup>();
         }
 

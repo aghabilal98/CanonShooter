@@ -171,7 +171,7 @@ namespace CannonCity.EditorTools
 
         private static readonly HashSet<PropKind> CoverKinds = new HashSet<PropKind>
         {
-            PropKind.Car, PropKind.Dumpster, PropKind.Barrier, PropKind.Crate, PropKind.Container, PropKind.Planter, PropKind.Fountain,
+            PropKind.Car, PropKind.Dumpster, PropKind.Barrier, PropKind.Sandbags, PropKind.Crate, PropKind.Container, PropKind.Planter, PropKind.Fountain,
             PropKind.Statue, PropKind.Hedge, PropKind.Stall, PropKind.Pump, PropKind.Pipes, PropKind.Mixer, PropKind.Shelter, PropKind.Kiosk, PropKind.Wall
         };
 

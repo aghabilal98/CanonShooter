@@ -15,7 +15,8 @@ argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 for a in argv:
     if a.startswith('dir='):
         DIR = a[4:]
-ITEMS = ('MedKit', 'Bandage', 'Grenade', 'Vest', 'AmmoBox')
+ITEMS = ('MedKit', 'Bandage', 'Grenade', 'Vest', 'AmmoBox', 'Smoke', 'Sticky', 'Skateboard', 'Bazooka', 'Impulse',
+         'FireBomb', 'Flash')
 ROLES = {'Paint', 'PanelA', 'StripeA', 'PanelB', 'StripeB', 'White', 'Dark', 'Metal', 'Iron', 'Gold', 'Wood',
          'Glow', 'Lines', 'Smoke', 'Roof', 'Solar'}
 

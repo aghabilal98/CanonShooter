@@ -94,6 +94,9 @@ namespace CannonCity
                 case "Roof": return GreyboxKit.Toon(new Color(0.45f, 0.3f, 0.25f));
                 case "Metal": return GreyboxKit.Toon(new Color(0.66f, 0.7f, 0.74f));
                 case "Solar": return GreyboxKit.Toon(new Color(0.16f, 0.26f, 0.58f), 0.15f);
+                case "Glass": return GreyboxKit.Toon(new Color(0.70f, 0.88f, 0.98f), 0.2f);
+                case "Grass": return GreyboxKit.Toon(new Color(0.40f, 0.74f, 0.36f));
+                case "Stone": return GreyboxKit.Toon(new Color(0.84f, 0.82f, 0.78f));
                 default: return GreyboxKit.Toon(paint);
             }
         }

@@ -18,6 +18,8 @@ namespace CannonCity
         public static bool ReloadTap, HealTap, UseTap;
         /// <summary>DANCE: the next emote.</summary>
         public static bool EmoteTap;
+        /// <summary>BOARD: on or off the skateboard (session 19).</summary>
+        public static bool BoardTap;
         public static int SlotTap = -1;
         /// <summary>Throw button held; the landing circle moves by the drag (screen pixels since the press).</summary>
         public static bool ThrowHeld;
@@ -90,7 +92,7 @@ namespace CannonCity
         // Presses seen by Poll since the last tick
         private int _slotPick = -1;
         private int _wheelSteps;
-        private bool _jumpLatch, _useLatch, _reloadLatch, _healLatch, _cannonFire, _throwRelease, _emoteLatch;
+        private bool _jumpLatch, _useLatch, _reloadLatch, _healLatch, _cannonFire, _throwRelease, _emoteLatch, _boardLatch;
         /// <summary>The last emote danced (1..3): B or DANCE plays the next.</summary>
         private int _emoteLast;
 
@@ -120,7 +122,9 @@ namespace CannonCity
             if (Input.GetKeyDown(KeyCode.LeftControl)) _crouchToggle = !_crouchToggle;
             if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F)) _useLatch = true;
             if (Input.GetKeyDown(KeyCode.R)) _reloadLatch = true;
-            if (Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.Q)) _healLatch = true;
+            if (Input.GetKeyDown(KeyCode.H)) _healLatch = true;
+            // Q was a second heal key; since session 19 it is the skateboard's
+            if (Input.GetKeyDown(KeyCode.Q)) _boardLatch = true;
             if (Input.GetKeyDown(KeyCode.B)) _emoteLatch = true;
             if (!touch && Input.GetKeyUp(KeyCode.G)) _throwRelease = true;
             if (me.mode != FighterMode.Ground) _crouchToggle = false;
@@ -265,16 +269,16 @@ namespace CannonCity
                 if (aimHeld) input.buttons |= InputButtons.Aim;
                 if (Input.GetKey(KeyCode.R) || _reloadLatch) input.buttons |= InputButtons.Reload;
                 if (Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.F) || _useLatch) input.buttons |= InputButtons.Use;
-                if (Input.GetKey(KeyCode.H) || Input.GetKey(KeyCode.Q) || _healLatch) input.buttons |= InputButtons.Heal;
+                if (Input.GetKey(KeyCode.H) || _healLatch) input.buttons |= InputButtons.Heal;
             }
             // Third person, shooter style (owner, 2026-12-04: "like in fortnite"): the fighter faces where the camera
             // looks and strafes; a sprint goes forwards and sideways (the body turns to the run, FighterView), never
             // backwards: that is a backpedal
             if (look && moving && Mathf.Abs(Mathf.DeltaAngle(cam.Yaw, moveYaw)) > cfg.lookSprintAngle) input.buttons &= ~InputButtons.Sprint;
 
-            // Grenade: hold to place the landing circle, let go to throw (sent for one tick)
+            // Throwable (frag, smoke or sticky): hold to place the landing circle, let go to throw (sent for one tick)
             bool throwHeld = touch ? TouchControls.ThrowHeld : Input.GetKey(KeyCode.G);
-            if (throwHeld && mine.grenades > 0 && me.mode == FighterMode.Ground)
+            if (throwHeld && mine.throwables > 0 && me.mode == FighterMode.Ground)
             {
                 if (!_throwHeldLast) _throwAnchor = me.position + FighterInput.YawToDirection(aimYaw) * 10f;
                 Vector3 t;
@@ -323,6 +327,8 @@ namespace CannonCity
                 _emoteLast = _emoteLast % 3 + 1;
                 input.SetEmote(_emoteLast);
             }
+            // The skateboard (session 19): Q, or BOARD on touch, gets on or off (sent for one tick; the motor wants a fresh press)
+            if (TouchControls.Take(ref TouchControls.BoardTap) | _boardLatch) input.buttons |= InputButtons.Board;
 
             // Facing: the aim while shooting, aiming or throwing (and a moment after a shot), else where they run
             FacingMode facing = look ? cfg.lookFacing : cfg.facing;
@@ -415,7 +421,7 @@ namespace CannonCity
         {
             _slotPick = -1;
             _wheelSteps = 0;
-            _jumpLatch = _useLatch = _reloadLatch = _healLatch = _throwRelease = _emoteLatch = false;
+            _jumpLatch = _useLatch = _reloadLatch = _healLatch = _throwRelease = _emoteLatch = _boardLatch = false;
         }
 
         private static Vector2 Keys()
@@ -446,8 +452,12 @@ namespace CannonCity
         private void CannonControls(MatchClient client, FollowCamera cam, SnapFighter me, float dt, bool touch)
         {
             CannonSettings cfg = CannonSettings.Current;
-            Vector3 cannon = MapLayout.Map1.cannons[me.cannon % MapLayout.CannonCount];
-            if (CannonAim == Vector3.zero) CannonAim = new Vector3(Mathf.Clamp(cannon.x * 3f, -150f, 150f), 0f, -60f);
+            int k = me.cannon % MapLayout.CannonCount;
+            Vector3 cannon = MapLayout.Map1.cannons[k];
+            // A fixed-direction cannon starts along its own line (session 18)
+            if (CannonAim == Vector3.zero)
+                CannonAim = cfg.cannonFixedDirections ? MatchSim.CannonLane(MapLayout.Map1, k, cannon + MatchSim.CannonHeading(MapLayout.Map1, k, cfg) * 190f, cfg)
+                    : new Vector3(Mathf.Clamp(cannon.x * 3f, -150f, 150f), 0f, -60f);
             float px = 1000f / Mathf.Max(400f, Screen.height);
             Vector2 drag = Vector2.zero;
             bool held, released;
@@ -503,6 +513,8 @@ namespace CannonCity
                 aim = cannon + FighterInput.YawToDirection(yaw) * dist;
             }
             else aim += new Vector3(drag.x, 0f, drag.y) * cam.MetresPerPixel + new Vector3(keys.x, 0f, keys.y) * (90f * dt);
+            // The cannon's own line, as the rules fire it (MatchSim.CannonLane), then onto the land
+            aim = MatchSim.CannonLane(MapLayout.Map1, k, aim, cfg);
             Vector2 land = MapLayout.ClampToLand(new Vector2(aim.x, aim.z));
             CannonAim = new Vector3(land.x, 0f, land.y);
             if (fire) _cannonFire = true;

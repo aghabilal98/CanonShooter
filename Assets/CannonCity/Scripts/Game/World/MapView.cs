@@ -13,7 +13,7 @@ namespace CannonCity
     /// Buildings, canopies, tree tops and containers are see-through: the shader cuts a dithered hole round the
     /// followed fighter where they stand in the way (GDD: buildings in the way fade).
     /// </summary>
-    public sealed class MapView : MonoBehaviour
+    public sealed partial class MapView : MonoBehaviour
     {
         private static readonly Color[] BuildingColours =
         {
@@ -21,12 +21,12 @@ namespace CannonCity
             new Color(1.00f, 0.92f, 0.62f), new Color(0.86f, 0.78f, 0.96f), new Color(0.92f, 0.93f, 0.96f), new Color(0.65f, 0.88f, 0.86f)
         };
         /// <summary>Roof trims and signs, one per building colour (the futuristic look lights them up).</summary>
-        private static readonly Color[] NeonColours =
+        internal static readonly Color[] NeonColours =
         {
             new Color(0.15f, 0.95f, 1.00f), new Color(1.00f, 0.30f, 0.80f), new Color(0.55f, 1.00f, 0.30f), new Color(1.00f, 0.58f, 0.18f),
             new Color(0.62f, 0.40f, 1.00f), new Color(1.00f, 0.90f, 0.25f), new Color(1.00f, 0.42f, 0.55f), new Color(0.20f, 1.00f, 0.72f)
         };
-        private static readonly Color[] CarColours =
+        internal static readonly Color[] CarColours =
         {
             new Color(0.93f, 0.27f, 0.27f), new Color(0.25f, 0.55f, 0.95f), new Color(1f, 0.82f, 0.2f), new Color(0.95f, 0.95f, 0.95f),
             new Color(0.3f, 0.75f, 0.4f), new Color(0.55f, 0.35f, 0.8f), new Color(0.2f, 0.2f, 0.24f), new Color(1f, 0.55f, 0.2f)
@@ -37,12 +37,12 @@ namespace CannonCity
             new Color(0.55f, 0.55f, 0.6f), new Color(0.7f, 0.3f, 0.6f)
         };
         /// <summary>Statues in gold, bronze, teal or marble (session 15: the junctions' monuments are told apart by them).</summary>
-        private static readonly Color[] StatueColours =
+        internal static readonly Color[] StatueColours =
         {
             new Color(0.95f, 0.72f, 0.30f), new Color(0.74f, 0.47f, 0.26f), new Color(0.30f, 0.74f, 0.68f), new Color(0.96f, 0.95f, 0.92f)
         };
         /// <summary>Brick, sandstone and stone for the low and garden walls.</summary>
-        private static readonly Color[] WallColours =
+        internal static readonly Color[] WallColours =
         {
             new Color(0.78f, 0.42f, 0.32f), new Color(0.90f, 0.78f, 0.58f), new Color(0.70f, 0.71f, 0.74f)
         };
@@ -190,6 +190,7 @@ namespace CannonCity
             if (!CanDress) return false;
             _dressTried = true;
             MapDresser dress = new MapDresser(transform);
+            _dresser = dress;
             Standins(dress);
             dress.Streets(_layout);
             dress.PowerLines(_layout);
@@ -203,6 +204,8 @@ namespace CannonCity
                 if (r != null) r.enabled = _cloudsShown;
             dress.Batch();
             DetailPieces = dress.Detail;
+            // Cars already wrecked this match get their burnt models (they were boxes until now)
+            RedrawWrecks();
             return true;
         }
 
@@ -224,8 +227,14 @@ namespace CannonCity
             _cutExtra.Clear();
             foreach (Building b in _layout.buildings)
                 if (dress == null || !dress.DressBuilding(b)) BuildingBox(b);
-            foreach (Prop p in _layout.props)
-                if (dress == null || !dress.DressProp(p)) PropView(p);
+            ClearBreakableBoxes();
+            for (int i = 0; i < _layout.props.Count; i++)
+            {
+                if (dress != null && dress.DressProp(_layout.props[i], i)) continue;
+                // A crate or barrier without art stands apart from the merged mesh, so it can go when it breaks
+                if (MapLayout.Breakable(_layout.props[i].kind)) BreakableBox(i);
+                else PropView(_layout.props[i]);
+            }
             if (dress == null) Skyline();
             _large = null;
             MergedFrom = _baseFrom + _city.Boxes;
@@ -352,9 +361,12 @@ namespace CannonCity
             bool alongX = size.x >= size.z;
             switch (p.kind)
             {
+                case PropKind.Sandbags:
+                    Solid(p.min, p.max, new Color(0.72f, 0.64f, 0.45f));
+                    break;
                 case PropKind.Car:
                 {
-                    Color c = CarColours[p.colour % CarColours.Length];
+                    Color c = p.colour == MapLayout.PoliceColour ? new Color(0.95f, 0.95f, 0.97f) : CarColours[p.colour % CarColours.Length];
                     if (size.y > 2.2f)
                     {
                         // A truck parked in a lane (session 15): a tall body, a band of windows, wheels

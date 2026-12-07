@@ -27,10 +27,26 @@ namespace CannonCity
             new Entry { type = ItemType.Uzi, weight = 8f, weightPlace = 9f },
             new Entry { type = ItemType.Shotgun, weight = 7f, weightPlace = 9f },
             new Entry { type = ItemType.AK47, weight = 3f, weightPlace = 8f },
+            // M3 (session 18): weights fall with rarity
+            new Entry { type = ItemType.Tech9, weight = 8f, weightPlace = 7f },
+            new Entry { type = ItemType.DesertEagle, weight = 4f, weightPlace = 6f },
+            new Entry { type = ItemType.DoubleBarrel, weight = 4f, weightPlace = 6f },
+            new Entry { type = ItemType.M16, weight = 3f, weightPlace = 7f },
+            new Entry { type = ItemType.Dragunov, weight = 1f, weightPlace = 3f },
+            new Entry { type = ItemType.Minigun, weight = 1f, weightPlace = 3f },
+            new Entry { type = ItemType.M79, weight = 1f, weightPlace = 3f },
+            // Session 19: the bazooka, the rarest, and three more throwables
+            new Entry { type = ItemType.Bazooka, weight = 0.5f, weightPlace = 2f },
+            new Entry { type = ItemType.Impulse, weight = 2.5f, weightPlace = 4f },
+            new Entry { type = ItemType.FireBomb, weight = 3f, weightPlace = 4f },
+            new Entry { type = ItemType.Flash, weight = 3f, weightPlace = 4f },
             new Entry { type = ItemType.AmmoLight, weight = 13f, weightPlace = 10f },
             new Entry { type = ItemType.AmmoHeavy, weight = 7f, weightPlace = 9f },
             new Entry { type = ItemType.AmmoShells, weight = 7f, weightPlace = 7f },
+            new Entry { type = ItemType.AmmoExplosive, weight = 1.5f, weightPlace = 3f },
             new Entry { type = ItemType.Grenade, weight = 8f, weightPlace = 9f },
+            new Entry { type = ItemType.Smoke, weight = 4f, weightPlace = 5f },
+            new Entry { type = ItemType.Sticky, weight = 2f, weightPlace = 4f },
             new Entry { type = ItemType.Bandage, weight = 10f, weightPlace = 8f },
             new Entry { type = ItemType.Medkit, weight = 2f, weightPlace = 4f },
             new Entry { type = ItemType.VestLight, weight = 5f, weightPlace = 6f },
@@ -90,7 +106,13 @@ namespace CannonCity
                     case ItemType.AmmoLight: amount = 30; break;
                     case ItemType.AmmoHeavy: amount = 30; break;
                     case ItemType.AmmoShells: amount = 8; break;
+                    case ItemType.AmmoExplosive: amount = 4; break;
                     case ItemType.Grenade: amount = rng.Range(1, 3); break;
+                    case ItemType.Smoke: amount = rng.Range(1, 3); break;
+                    case ItemType.Sticky: amount = 1; break;
+                    case ItemType.Impulse:
+                    case ItemType.FireBomb:
+                    case ItemType.Flash: amount = rng.Range(1, 3); break;
                     case ItemType.Bandage: amount = rng.Range(2, 4); break;
                 }
             return new Pickup { id = id, type = type, amount = amount, position = position, fresh = fresh };

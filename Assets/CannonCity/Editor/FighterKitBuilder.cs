@@ -77,6 +77,16 @@ namespace CannonCity.EditorTools
                 Gun(GunKind.Uzi, "Uzi", 0.40f),
                 Gun(GunKind.Shotgun, "Shotgun", 1.0f),
                 Gun(GunKind.AK47, "AK-47", 0.9f),
+                // M3 (session 18): the pack's other seven
+                Gun(GunKind.Tech9, "Tech9", 0.34f),
+                Gun(GunKind.DesertEagle, "Desert Eagle", 0.30f),
+                Gun(GunKind.DoubleBarrel, "Double Barrel", 1.0f),
+                Gun(GunKind.M16, "M16", 0.95f),
+                Gun(GunKind.Dragunov, "Dragunov", 1.15f),
+                Gun(GunKind.Minigun, "Minigun", 1.05f),
+                Gun(GunKind.M79, "M79", 0.75f),
+                // Session 19: modelled in Blender (its muzzle is Blender's front, -Y: +Z here; its bell is wider than its back, so the thin-end guess would turn it round)
+                Gun(GunKind.Bazooka, "Assets/CannonCity/Resources/Props/Bazooka.fbx", 1.15f, Vector3.forward, new Vector3(0f, -0.119f, -0.217f)),
             }.Where(g => g != null).ToList();
             var kadeo = new System.Text.StringBuilder();
             KadeoKitBuilder.Build(kit, kadeo);
@@ -466,9 +476,10 @@ namespace CannonCity.EditorTools
         /// A Low Poly Guns model measured in its own space: the muzzle end of the longest axis (the thin end), up, the
         /// length, and a grip about a third of the way from the back, low down (where the right hand holds it).
         /// </summary>
-        private static FighterKit.GunModel Gun(GunKind kind, string file, float length)
+        private static FighterKit.GunModel Gun(GunKind kind, string file, float length, Vector3? muzzle = null, Vector3? gripAt = null)
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/ThirdParty/Low Poly Guns/Prefabs/Guns/{file}.prefab");
+            string path = file.StartsWith("Assets/") ? file : $"Assets/ThirdParty/Low Poly Guns/Prefabs/Guns/{file}.prefab";
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (prefab == null)
             {
                 Missing.Add("gun " + file);
@@ -501,13 +512,15 @@ namespace CannonCity.EditorTools
                 }
                 return (hi - lo) * (hi2 - lo2);
             }
-            float sign = Section(true) < Section(false) ? 1f : -1f;
+            float sign = muzzle.HasValue ? Mathf.Sign(muzzle.Value[axis] != 0f ? muzzle.Value[axis] : 1f) : Section(true) < Section(false) ? 1f : -1f;
             Vector3 forward = Vector3.zero, up = Vector3.zero;
             forward[axis] = sign;
             up[upAxis] = 1f;
             Vector3 grip = (min + max) * 0.5f;
             grip[axis] = sign > 0f ? min[axis] + size[axis] * 0.3f : max[axis] - size[axis] * 0.3f;
             grip[upAxis] = min[upAxis] + size[upAxis] * 0.35f;
+            // A model of our own says where its pistol grip is (the bazooka's hangs under the tube)
+            if (gripAt.HasValue) grip = gripAt.Value;
             return new FighterKit.GunModel
             {
                 kind = kind, prefab = prefab, scale = length / Mathf.Max(0.001f, size[axis]),

@@ -14,7 +14,8 @@ for m in (C, A, B):
     importlib.reload(m)
 
 # AO reach per item (metres; about a quarter of the item's size) and Cycles samples
-AO = {'MedKit': 0.10, 'Bandage': 0.07, 'Grenade': 0.05, 'Vest': 0.10, 'AmmoBox': 0.08}
+AO = {'MedKit': 0.10, 'Bandage': 0.07, 'Grenade': 0.05, 'Vest': 0.10, 'AmmoBox': 0.08, 'Smoke': 0.05, 'Sticky': 0.04,
+      'Skateboard': 0.05, 'Bazooka': 0.06, 'Impulse': 0.04, 'FireBomb': 0.05, 'Flash': 0.04}
 SAMPLES = 128
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []

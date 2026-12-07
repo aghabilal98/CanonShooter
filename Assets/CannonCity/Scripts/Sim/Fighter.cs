@@ -26,7 +26,9 @@ namespace CannonCity
         public readonly GunSlot[] guns = new GunSlot[Slots];
         public int activeSlot;
         public readonly int[] ammo = new int[4];
-        public int grenades, bandages, medkits;
+        /// <summary>What they carry to throw (M3: one kind at a time) and how many.</summary>
+        public ThrowableKind throwableKind;
+        public int throwables, bandages, medkits;
 
         public float nextFireTime;
         /// <summary>When the running reload finishes (0 when not reloading).</summary>
@@ -44,6 +46,8 @@ namespace CannonCity
         /// <summary>The emote being danced (1..3, 0 none; GDD emotes, session 14) and until when; the winner's victory dance has no end.</summary>
         public byte emote;
         public float emoteUntil;
+        /// <summary>A bot blinded by a flash (session 19) until then: it sees nobody.</summary>
+        public float blindUntil;
 
         /// <summary>The cannon this fighter sits in (or, on the deck, the one kept for them: bots walk to it).</summary>
         public int cannon;
@@ -59,6 +63,8 @@ namespace CannonCity
         public float respawnAt;
         /// <summary>Brawl respawn: the cannon fires by itself at this time (0: the launch window decides).</summary>
         public float cannonUntil;
+        /// <summary>Brawl respawn on the deck (session 18): put into the nearest free cannon at this time if still walking (0: none).</summary>
+        public float deckUntil;
         /// <summary>Knockback from the hits of this tick, applied once at the end of it.</summary>
         public Vector3 pendingKnock;
         public float damageDealt;
@@ -201,15 +207,18 @@ namespace CannonCity
             }
             // Ladders: walking into them (parkour), or Use at the foot or the top (how bots get on: they have no parkour)
             bool use = input.Has(InputButtons.Use);
-            if ((parkour || use) && !flung && (TryLadder(ref m, map, cfg, moveDir, mag, use) || TryLadderTop(ref m, map, cfg, moveDir, mag, use, jump)))
+            if ((parkour || use) && !flung && !m.Has(MotionFlags.Board) && (TryLadder(ref m, map, cfg, moveDir, mag, use) || TryLadderTop(ref m, map, cfg, moveDir, mag, use, jump)))
                 return;
 
-            bool crouch = input.Has(InputButtons.Crouch) && grounded && !flung;
+            // The skateboard (session 19): on and off with the board button; it carves and glides instead of running
+            bool riding = BoardToggle(ref m, input, cfg, grounded, flung);
+            bool crouch = !riding && input.Has(InputButtons.Crouch) && grounded && !flung;
             m.Set(MotionFlags.Crouched, crouch);
-            bool sprint = !crouch && canSprint && input.Has(InputButtons.Sprint) && mag > 0.5f;
+            bool sprint = !riding && !crouch && canSprint && input.Has(InputButtons.Sprint) && mag > 0.5f;
             m.Set(MotionFlags.Sprinting, sprint);
 
-            if (!flung && !m.Has(MotionFlags.WallRun | MotionFlags.WallClimb))
+            if (riding) Carve(ref m, cfg, grounded, moveDir, mag, dt);
+            else if (!flung && !m.Has(MotionFlags.WallRun | MotionFlags.WallClimb))
             {
                 float top = crouch ? cfg.crouchSpeed : sprint ? cfg.sprintSpeed : cfg.runSpeed;
                 // A stick pushed only part way walks; past halfway it runs
@@ -235,7 +244,7 @@ namespace CannonCity
             }
             m.Set(MotionFlags.JumpHeld, jump);
 
-            if (parkour && !grounded && !crouch)
+            if (parkour && !riding && !grounded && !crouch)
             {
                 if (TryGrab(ref m, map, cfg, moveDir, jump)) return;
                 if (m.Has(MotionFlags.WallClimb)) StepWallClimb(ref m, map, dt, cfg, moveDir);
@@ -256,6 +265,7 @@ namespace CannonCity
                 m.velocity.x *= -0.3f;
                 m.velocity.z *= -0.3f;
             }
+            else if (riding && (p - before).sqrMagnitude > 1e-8f) BoardWall(ref m, p - before, cfg);
 
             float ground = map.GroundHeight(p.x, p.z, r * 0.6f, Mathf.Max(m.position.y, p.y) + cfg.stepHeight);
             if (p.y <= ground + 0.001f && m.velocity.y <= 0f)
@@ -286,6 +296,77 @@ namespace CannonCity
             }
             m.Set(MotionFlags.Grounded, grounded);
             m.position = p;
+        }
+
+        /// <summary>What gets a rider off the board as well as the board button: the gun or a throw coming up, a heal.</summary>
+        private const InputButtons BoardOff = InputButtons.Fire | InputButtons.Aim | InputButtons.Throw | InputButtons.Heal;
+
+        /// <summary>
+        /// Getting on and off the skateboard (session 19): a fresh press of the board button gets on standing on
+        /// something, or off; firing, aiming, throwing or healing gets off too (the gun comes straight up), and so does a
+        /// fling. True while riding.
+        /// </summary>
+        private static bool BoardToggle(ref FighterMotion m, in FighterInput input, CannonSettings cfg, bool grounded, bool flung)
+        {
+            bool held = input.Has(InputButtons.Board);
+            bool press = held && !m.Has(MotionFlags.BoardHeld);
+            m.Set(MotionFlags.BoardHeld, held);
+            if (m.Has(MotionFlags.Board))
+            {
+                if (press || flung || !cfg.board || (input.buttons & BoardOff) != 0) m.Set(MotionFlags.Board, false);
+            }
+            else if (press && cfg.board && grounded && !flung && (input.buttons & BoardOff) == 0) m.Set(MotionFlags.Board, true);
+            return m.Has(MotionFlags.Board);
+        }
+
+        /// <summary>
+        /// Riding: the board keeps its speed and carves round towards the stick at boardTurnRate, pushes up to
+        /// boardSpeed (less with the stick part way), glides down with the stick let go and brakes with it pulled back.
+        /// In the air it keeps what it had.
+        /// </summary>
+        private static void Carve(ref FighterMotion m, CannonSettings cfg, bool grounded, Vector3 moveDir, float mag, float dt)
+        {
+            if (!grounded) return;
+            Vector3 hv = new Vector3(m.velocity.x, 0f, m.velocity.z);
+            float speed = hv.magnitude;
+            Vector3 dir = speed > 0.3f ? hv / speed : moveDir;
+            if (mag > 0.05f)
+            {
+                if (speed > 1f && Vector3.Dot(moveDir, dir) < -0.5f) speed = Mathf.Max(0f, speed - cfg.boardBrake * dt);
+                else
+                {
+                    dir = Vector3.RotateTowards(dir, moveDir, cfg.boardTurnRate * Mathf.Deg2Rad * dt, 0f);
+                    float top = cfg.boardSpeed * Mathf.Min(1f, mag);
+                    // Easing off the stick slows the board (half a brake), so a tight turn can be taken slower
+                    speed = speed < top ? Mathf.Min(top, speed + cfg.boardAccel * dt) : Mathf.Max(top, speed - cfg.boardBrake * 0.5f * dt);
+                }
+            }
+            else speed = Mathf.Max(0f, speed - cfg.boardGlide * dt);
+            m.velocity.x = dir.x * speed;
+            m.velocity.z = dir.z * speed;
+        }
+
+        /// <summary>
+        /// A rider pushed out of a wall (<paramref name="push"/>, flat): the board slides along it, or past
+        /// boardCrashSpeed into it the rider is thrown off, cartoon style.
+        /// </summary>
+        private static void BoardWall(ref FighterMotion m, Vector3 push, CannonSettings cfg)
+        {
+            push.y = 0f;
+            if (push.sqrMagnitude < 1e-10f) return;
+            Vector3 n = push.normalized;
+            float into = -(m.velocity.x * n.x + m.velocity.z * n.z);
+            if (into <= 0f) return;
+            if (into > cfg.boardCrashSpeed)
+            {
+                Vector3 along = new Vector3(m.velocity.x, 0f, m.velocity.z) + n * into;
+                m.velocity = n * 2.5f + along * 0.3f + Vector3.up * 4f;
+                m.flags &= ~(MotionFlags.Board | MotionFlags.Grounded);
+                m.flags |= MotionFlags.Flung;
+                return;
+            }
+            m.velocity.x += n.x * into;
+            m.velocity.z += n.z * into;
         }
 
         /// <summary>

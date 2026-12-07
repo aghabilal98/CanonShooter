@@ -34,7 +34,9 @@ namespace CannonCity
         Canopy, Platform, Pipes, Mixer, Plank, Steps, Post,
         // Session 15's layout pass: a bus shelter (soft cover: hides, stops no bullets), a newsstand, a low wall, and
         // a landmark (its colour byte says which, LandmarkKind)
-        Shelter, Kiosk, Wall, Landmark
+        Shelter, Kiosk, Wall, Landmark,
+        // Session 19: a police checkpoint's sandbag wall (cover a little over waist height)
+        Sandbags
     }
 
     /// <summary>What a <see cref="PropKind.Landmark"/> is (kept in its colour byte).</summary>
@@ -112,6 +114,7 @@ namespace CannonCity
             }
             if (shooter) ShooterStreets();
             else BuildStreets();
+            if (shooter) NarrowGaps = CloseNarrowGaps();
             collision.Build(-Half - 10f, PierZ - 30f, Half + 10f, Half + 10f);
             if (shooter) ClearSpots();
             nav = new NavGrid(collision, -Half, -Half, Half, Half, 2f, CannonSettings.Current.stepHeight);
@@ -298,7 +301,152 @@ namespace CannonCity
         private void AddProp(PropKind kind, Vector3 min, Vector3 max, SolidFlags flags, byte colour = 0)
         {
             props.Add(new Prop { kind = kind, min = min, max = max, colour = colour });
-            if (flags != SolidFlags.None) collision.Add(new Solid(min, max, flags));
+            _propSolid.Add(flags != SolidFlags.None ? collision.Add(new Solid(min, max, flags)) : -1);
+        }
+
+        /// <summary>Each prop's solid in <see cref="collision"/>, or -1 (for the narrow-gap pass).</summary>
+        private readonly List<int> _propSolid = new List<int>();
+
+        /// <summary>A prop's solid in <see cref="collision"/>, or -1.</summary>
+        public int PropSolid(int prop) => prop >= 0 && prop < _propSolid.Count ? _propSolid[prop] : -1;
+
+        private List<int> _carProps, _breakProps;
+
+        /// <summary>Whether a kind of prop can be shot to bits (session 19: crates and road barriers).</summary>
+        /// <summary>A <see cref="PropKind.Car"/> with this colour byte is a police car (a checkpoint's; session 19).</summary>
+        public const byte PoliceColour = 8;
+
+        public static bool Breakable(PropKind k) => k == PropKind.Crate || k == PropKind.Barrier;
+
+        /// <summary>The crates and barriers with a solid, as indices into <see cref="props"/>; Broke events count in this list.</summary>
+        public List<int> BreakableProps
+        {
+            get
+            {
+                if (_breakProps != null) return _breakProps;
+                _breakProps = new List<int>();
+                for (int i = 0; i < props.Count; i++)
+                    if (Breakable(props[i].kind) && PropSolid(i) >= 0) _breakProps.Add(i);
+                return _breakProps;
+            }
+        }
+
+        /// <summary>
+        /// The parked cars and trucks with a solid, as indices into <see cref="props"/>, in layout order (session 19:
+        /// they break). The rules and every client count them the same way, so a Car event names one by its place here.
+        /// </summary>
+        public List<int> CarProps
+        {
+            get
+            {
+                if (_carProps != null) return _carProps;
+                _carProps = new List<int>();
+                for (int i = 0; i < props.Count; i++)
+                    if (props[i].kind == PropKind.Car && PropSolid(i) >= 0) _carProps.Add(i);
+                return _carProps;
+            }
+        }
+
+        /// <summary>Gaps the narrow-gap pass closed (x) and opened (y), and the ones it had to leave (z).</summary>
+        public Vector3Int NarrowGaps { get; private set; }
+
+        /// <summary>
+        /// Session 18 (owner: "colliders wrongfully blocking path, while visible there was a path"): two solids with a
+        /// strip of open ground between them narrower than a fighter (0.12 to 1.1 m; a fighter needs twice
+        /// fighterRadius) read as a way through on screen but stop everyone. Before the grid is built, the smaller prop
+        /// of each such pair slides along the gap until it touches the other; if that would push it into something
+        /// else, it slides away until the gap is 1.25 m. Buildings, landmarks and solids that are not props never move.
+        /// </summary>
+        private Vector3Int CloseNarrowGaps()
+        {
+            const float Low = 0.12f, High = 1.1f, Open = 1.25f, Body = 1.6f;
+            float step = CannonSettings.Current.stepHeight;
+            Dictionary<int, int> propOf = new Dictionary<int, int>();
+            for (int k = 0; k < props.Count; k++)
+                if (_propSolid[k] >= 0 && props[k].kind != PropKind.Landmark && props[k].kind != PropKind.Statue && props[k].kind != PropKind.Fountain)
+                    propOf[_propSolid[k]] = k;
+            bool Blocks(Solid s) => (s.flags & SolidFlags.Move) != 0 && s.min.y < Body && s.max.y > step;
+            bool Hits(Solid s, int self, int other)
+            {
+                for (int i = 0; i < collision.Count; i++)
+                {
+                    if (i == self || i == other) continue;
+                    Solid o = collision[i];
+                    if (!Blocks(o)) continue;
+                    if (s.min.x < o.max.x - 0.01f && s.max.x > o.min.x + 0.01f && s.min.z < o.max.z - 0.01f && s.max.z > o.min.z + 0.01f) return true;
+                }
+                return false;
+            }
+            int closed = 0, opened = 0, left = 0;
+            for (int pass = 0; pass < 3; pass++)
+            {
+                bool changed = false;
+                for (int i = 0; i < collision.Count; i++)
+                for (int j = i + 1; j < collision.Count; j++)
+                {
+                    Solid a = collision[i], b = collision[j];
+                    if (!Blocks(a) || !Blocks(b)) continue;
+                    for (int ax = 0; ax < 2; ax++)
+                    {
+                        float aMin = ax == 0 ? a.min.x : a.min.z, aMax = ax == 0 ? a.max.x : a.max.z;
+                        float bMin = ax == 0 ? b.min.x : b.min.z, bMax = ax == 0 ? b.max.x : b.max.z;
+                        float gap = Mathf.Max(bMin - aMax, aMin - bMax);
+                        float over = ax == 0 ? Mathf.Min(a.max.z, b.max.z) - Mathf.Max(a.min.z, b.min.z) : Mathf.Min(a.max.x, b.max.x) - Mathf.Max(a.min.x, b.min.x);
+                        if (gap < Low || gap > High || over < 0.3f) continue;
+                        // Filled by a third solid: no visible way through
+                        float mu = aMax < bMin ? (aMax + bMin) * 0.5f : (bMax + aMin) * 0.5f;
+                        float mv = ax == 0 ? (Mathf.Max(a.min.z, b.min.z) + Mathf.Min(a.max.z, b.max.z)) * 0.5f : (Mathf.Max(a.min.x, b.min.x) + Mathf.Min(a.max.x, b.max.x)) * 0.5f;
+                        Vector2 mid = ax == 0 ? new Vector2(mu, mv) : new Vector2(mv, mu);
+                        bool filled = false;
+                        for (int k = 0; k < collision.Count && !filled; k++)
+                        {
+                            Solid o = collision[k];
+                            filled = k != i && k != j && Blocks(o) && mid.x > o.min.x && mid.x < o.max.x && mid.y > o.min.z && mid.y < o.max.z;
+                        }
+                        if (filled) continue;
+                        // The smaller prop moves
+                        bool aProp = propOf.ContainsKey(i), bProp = propOf.ContainsKey(j);
+                        if (!aProp && !bProp) { left++; continue; }
+                        float areaA = (a.max.x - a.min.x) * (a.max.z - a.min.z), areaB = (b.max.x - b.min.x) * (b.max.z - b.min.z);
+                        bool moveA = aProp && (!bProp || areaA <= areaB);
+                        int mover = moveA ? i : j, still = moveA ? j : i;
+                        Solid m = moveA ? a : b;
+                        // Towards the other: +1 when the mover lies on the low side
+                        float towards = (moveA ? aMax < bMin : bMax < aMin) ? 1f : -1f;
+                        Vector3 axis = ax == 0 ? Vector3.right : Vector3.forward;
+                        Vector3 shut = axis * (towards * (gap - 0.02f)), wide = axis * (-towards * (Open - gap));
+                        Vector3 d;
+                        if (!Hits(new Solid(m.min + shut, m.max + shut, m.flags), mover, still)) { d = shut; closed++; }
+                        else if (!Hits(new Solid(m.min + wide, m.max + wide, m.flags), mover, still)) { d = wide; opened++; }
+                        else { left++; continue; }
+                        collision.Replace(mover, new Solid(m.min + d, m.max + d, m.flags));
+                        int pi = propOf[mover];
+                        Prop p = props[pi];
+                        // Whatever is stacked on it (a second container, a crate) goes along
+                        for (int k = 0; k < props.Count; k++)
+                        {
+                            Prop q = props[k];
+                            if (k == pi || q.min.y < p.max.y - 0.01f || Mathf.Abs(q.min.x - p.min.x) > 0.01f || Mathf.Abs(q.max.x - p.max.x) > 0.01f ||
+                                Mathf.Abs(q.min.z - p.min.z) > 0.01f || Mathf.Abs(q.max.z - p.max.z) > 0.01f) continue;
+                            q.min += d;
+                            q.max += d;
+                            props[k] = q;
+                            if (_propSolid[k] >= 0)
+                            {
+                                Solid qs = collision[_propSolid[k]];
+                                collision.Replace(_propSolid[k], new Solid(qs.min + d, qs.max + d, qs.flags));
+                            }
+                        }
+                        p.min += d;
+                        p.max += d;
+                        props[pi] = p;
+                        changed = true;
+                        break;
+                    }
+                }
+                if (!changed) break;
+            }
+            return new Vector3Int(closed, opened, left);
         }
 
         /// <summary>A prop standing on <paramref name="y"/>, centred at (x, z).</summary>

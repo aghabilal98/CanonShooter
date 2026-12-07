@@ -47,3 +47,52 @@ MonoBehaviour:
     up: {x: 0, y: 0, z: 1}
     length: 0.8037572
     grip: {x: 0.008508651, y: 0.06501648, z: -0.06801765}
+  - kind: 5
+    prefab: {fileID: 1000010804527414, guid: 731c309477d48f444b26ce2d062343db, type: 3}
+    scale: 1.1200304
+    forward: {x: 0, y: 0, z: 1}
+    up: {x: 0, y: 1, z: 0}
+    length: 0.3035632
+    grip: {x: 0, y: -0.108445, z: -0.008920866}
+  - kind: 6
+    prefab: {fileID: 1000010397565916, guid: cbfed9f28922da24ea6716f244f3fa6b, type: 3}
+    scale: 1.0947524
+    forward: {x: 0, y: 0, z: 1}
+    up: {x: 0, y: 1, z: 0}
+    length: 0.27403456
+    grip: {x: 0.00012610294, y: -0.061278727, z: -0.015853627}
+  - kind: 7
+    prefab: {fileID: 1000011321457706, guid: d11c81abfe5486749b2daaaf0aa86053, type: 3}
+    scale: 2.217292
+    forward: {x: 0, y: 0, z: -1}
+    up: {x: 0, y: 1, z: 0}
+    length: 0.45100057
+    grip: {x: 0.0000000037252903, y: -0.03888756, z: 0.14643134}
+  - kind: 8
+    prefab: {fileID: 1000010297831466, guid: f581f85299cb07b49b1293e343fc5455, type: 3}
+    scale: 1.0240618
+    forward: {x: 0, y: 0, z: 1}
+    up: {x: 0, y: 1, z: 0}
+    length: 0.92767835
+    grip: {x: 0.000000029802322, y: -0.06160914, z: -0.059942503}
+  - kind: 9
+    prefab: {fileID: 1000013466358340, guid: 30461ca628f77aa44b1704379852d133, type: 3}
+    scale: 0.9402841
+    forward: {x: 0, y: 0, z: 1}
+    up: {x: 0, y: 1, z: 0}
+    length: 1.2230346
+    grip: {x: -0.000000027008355, y: -0.038892448, z: -0.046594318}
+  - kind: 10
+    prefab: {fileID: 1000014191107616, guid: 8ea8aeab0b50cd3408d4de97a89376a3, type: 3}
+    scale: 0.8335259
+    forward: {x: 0, y: -1, z: 0}
+    up: {x: 0, y: 0, z: 1}
+    length: 1.2597089
+    grip: {x: 0.08067561, y: 0.073034815, z: -0.1720946}
+  - kind: 11
+    prefab: {fileID: 1000010539669310, guid: 904123ac844bc6e4e84707657df4dd60, type: 3}
+    scale: 0.80528915
+    forward: {x: 0, y: 0, z: 1}
+    up: {x: 0, y: 1, z: 0}
+    length: 0.9313425
+    grip: {x: 0.0000001527369, y: 0.022142626, z: -0.1160048}

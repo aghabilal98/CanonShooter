@@ -6,7 +6,7 @@ namespace CannonCity
 {
     /// <summary>
     /// Everything in the match that is not a fighter or the city: pickups (only those near the camera are drawn),
-    /// grenades in flight, the gas wall and the next circle, the cannon's landing ring and arc, and the throw
+    /// throwables in flight (frag, smoke, sticky), the gas wall and the next circle, the cannon's landing ring and arc, and the throw
     /// circle. All of it read from the client every frame.
     /// </summary>
     public sealed class MatchViews : MonoBehaviour
@@ -81,7 +81,7 @@ namespace CannonCity
             _nextCircle.gameObject.SetActive(false);
 
             BuildAim();
-            _throwRing = GreyboxKit.GlowQuad(transform, "ThrowRing", Vector3.zero, Vector3.down, 2f * CannonSettings.Current.grenadeRadius, new Color(1f, 0.45f, 0.25f), 3f);
+            _throwRing = GreyboxKit.GlowQuad(transform, "ThrowRing", Vector3.zero, Vector3.down, 2f * ThrowRingRadius, new Color(1f, 0.45f, 0.25f), 3f);
             for (int i = 0; i < 12; i++)
                 _throwDots.Add(GreyboxKit.GlowQuad(transform, "ThrowDot", Vector3.zero, Vector3.forward, 0.35f, new Color(1f, 0.7f, 0.4f), 0f).transform);
             _lockMarker = GreyboxKit.GlowQuad(transform, "AimLock", Vector3.zero, Vector3.down, 1.8f, new Color(1f, 0.3f, 0.3f), 3f);
@@ -263,8 +263,14 @@ namespace CannonCity
                 case ItemType.AmmoLight: Shape(parent, new Vector3(0.35f, 0.25f, 0.25f), new Color(1f, 0.85f, 0.3f)); break;
                 case ItemType.AmmoHeavy: Shape(parent, new Vector3(0.4f, 0.28f, 0.28f), new Color(0.55f, 0.65f, 0.3f)); break;
                 case ItemType.AmmoShells: Shape(parent, new Vector3(0.35f, 0.25f, 0.25f), new Color(0.9f, 0.3f, 0.25f)); break;
+                case ItemType.AmmoExplosive: Shape(parent, new Vector3(0.4f, 0.28f, 0.28f), ExplosiveColour); break;
+                case ItemType.Smoke:
+                case ItemType.Sticky:
                 case ItemType.Grenade:
-                    GameObject g = GreyboxKit.MeshObject(parent, "Grenade", GreyboxKit.Sphere, GreyboxKit.Toon(new Color(0.35f, 0.5f, 0.25f)));
+                case ItemType.Impulse:
+                case ItemType.FireBomb:
+                case ItemType.Flash:
+                    GameObject g = GreyboxKit.MeshObject(parent, "Grenade", GreyboxKit.Sphere, GreyboxKit.Toon(ThrowableColour(Items.Throwable(type))));
                     g.transform.localScale = Vector3.one * 0.32f;
                     break;
                 case ItemType.Bandage: Shape(parent, new Vector3(0.3f, 0.18f, 0.3f), Color.white); break;
@@ -290,17 +296,54 @@ namespace CannonCity
             {
                 case ItemType.Medkit: return PropKit.Spawn("MedKit", parent, red, red);
                 case ItemType.Bandage: return PropKit.Spawn("Bandage", parent, red, red);
-                case ItemType.Grenade: return PropKit.Spawn("Grenade", parent, GrenadeColour, GrenadeColour);
+                case ItemType.Grenade:
+                case ItemType.Smoke:
+                case ItemType.Sticky:
+                case ItemType.Impulse:
+                case ItemType.FireBomb:
+                case ItemType.Flash: return ThrowableModel(parent, Items.Throwable(type));
                 case ItemType.VestLight: return PropKit.Spawn("Vest", parent, new Color(0.55f, 0.75f, 1f), new Color(0.3f, 0.42f, 0.6f));
                 case ItemType.VestMedium: return PropKit.Spawn("Vest", parent, new Color(0.2f, 0.4f, 0.95f), new Color(0.16f, 0.2f, 0.36f));
                 case ItemType.AmmoLight: return PropKit.Spawn("AmmoBox", parent, new Color(1f, 0.85f, 0.3f), Color.white);
                 case ItemType.AmmoHeavy: return PropKit.Spawn("AmmoBox", parent, new Color(0.55f, 0.65f, 0.3f), Color.white);
                 case ItemType.AmmoShells: return PropKit.Spawn("AmmoBox", parent, new Color(0.9f, 0.3f, 0.25f), Color.white);
+                case ItemType.AmmoExplosive: return PropKit.Spawn("AmmoBox", parent, ExplosiveColour, Color.white);
                 default: return null;
             }
         }
 
         private static readonly Color GrenadeColour = new Color(0.35f, 0.5f, 0.25f);
+        private static readonly Color ExplosiveColour = new Color(0.95f, 0.5f, 0.15f);
+
+        /// <summary>Paint per throwable (M3): the olive frag, a grey-blue smoke canister, the red sticky charge.</summary>
+        private static Color ThrowableColour(ThrowableKind k)
+        {
+            switch (k)
+            {
+                case ThrowableKind.Smoke: return new Color(0.55f, 0.62f, 0.72f);
+                case ThrowableKind.Sticky: return new Color(0.85f, 0.2f, 0.18f);
+                // Session 19: a purple bounce bomb, an orange-red fire pot, a white flash
+                case ThrowableKind.Impulse: return new Color(0.62f, 0.3f, 0.95f);
+                case ThrowableKind.FireBomb: return new Color(0.95f, 0.4f, 0.12f);
+                case ThrowableKind.Flash: return new Color(0.92f, 0.93f, 0.96f);
+                default: return GrenadeColour;
+            }
+        }
+
+        /// <summary>The Blender model of a throwable (session 18: Smoke and Sticky beside session 11's Grenade).</summary>
+        private static GameObject ThrowableModel(Transform parent, ThrowableKind k)
+        {
+            Color c = ThrowableColour(k);
+            switch (k)
+            {
+                case ThrowableKind.Smoke: return PropKit.Spawn("Smoke", parent, c, new Color(0.95f, 0.85f, 0.3f));
+                case ThrowableKind.Sticky: return PropKit.Spawn("Sticky", parent, c, new Color(0.62f, 0.9f, 0.22f));
+                case ThrowableKind.Impulse: return PropKit.Spawn("Impulse", parent, c, new Color(0.3f, 0.95f, 0.85f));
+                case ThrowableKind.FireBomb: return PropKit.Spawn("FireBomb", parent, c, new Color(1f, 0.85f, 0.3f));
+                case ThrowableKind.Flash: return PropKit.Spawn("Flash", parent, c, new Color(0.2f, 0.25f, 0.35f));
+                default: return PropKit.Spawn("Grenade", parent, c, c);
+            }
+        }
 
         private void SyncGrenades(MatchClient client)
         {
@@ -310,12 +353,13 @@ namespace CannonCity
                 _grenadesSeen.Add(p.id);
                 if (!_grenades.TryGetValue(p.id, out GameObject g))
                 {
-                    // The Blender grenade, a little bigger than life so it reads in flight, tumbling end over end
-                    g = new GameObject("Grenade " + p.id);
+                    // The Blender model, a little bigger than life so it reads in flight, tumbling end over end
+                    ThrowableKind kind = (ThrowableKind)p.kind;
+                    g = new GameObject(kind + " " + p.id);
                     g.transform.SetParent(transform, false);
-                    GameObject model = PropKit.Spawn("Grenade", g.transform, GrenadeColour, GrenadeColour);
+                    GameObject model = ThrowableModel(g.transform, kind);
                     if (model != null) model.transform.localScale = Vector3.one * 1.6f;
-                    else GreyboxKit.MeshObject(g.transform, "Ball", GreyboxKit.Sphere, GreyboxKit.Toon(new Color(0.3f, 0.45f, 0.22f), 0.3f)).transform.localScale = Vector3.one * 0.32f;
+                    else GreyboxKit.MeshObject(g.transform, "Ball", GreyboxKit.Sphere, GreyboxKit.Toon(ThrowableColour(kind), 0.3f)).transform.localScale = Vector3.one * 0.32f;
                     _grenades[p.id] = g;
                 }
                 g.transform.position = p.position;
@@ -550,6 +594,66 @@ namespace CannonCity
                 if (_otherDots[i].gameObject.activeSelf) _otherDots[i].gameObject.SetActive(false);
         }
 
+        // Session 18 (owner: "a visible area should always be in front of empty cannons so user can identify them")
+        private sealed class FreeMark
+        {
+            public GameObject root, pad;
+            public LineRenderer beam;
+            public Transform[] dots;
+        }
+
+        private FreeMark[] _free;
+
+        /// <summary>
+        /// While the own fighter is on the deck: a glowing pad on the deck side of every free cannon (where you climb
+        /// in), a soft column of light over it so free cannons can be told from taken ones down the row, and with fixed
+        /// cannon directions a line of dots pointing the way it fires. Taken cannons show nothing.
+        /// </summary>
+        public void FreeCannons(MapLayout map, ulong taken, bool show, CannonSettings cfg)
+        {
+            if (_free == null)
+            {
+                if (!show) return;
+                _free = new FreeMark[map.cannons.Length];
+                Color green = new Color(0.35f, 1f, 0.55f);
+                for (int k = 0; k < _free.Length; k++)
+                {
+                    FreeMark m = new FreeMark { root = new GameObject("FreeCannon" + k) };
+                    m.root.transform.SetParent(transform, false);
+                    Vector3 c = map.cannons[k];
+                    m.pad = GreyboxKit.GlowQuad(m.root.transform, "Pad", c + new Vector3(0f, 0.1f, -2.2f), Vector3.down, 2.8f, green, 3f);
+                    m.beam = Line(m.root.transform, "Beam", 2, GreyboxKit.Glow(green, 4f));
+                    m.beam.startColor = new Color(1f, 1f, 1f, 0.55f);
+                    m.beam.endColor = new Color(1f, 1f, 1f, 0f);
+                    m.beam.widthMultiplier = 0.9f;
+                    m.beam.SetPosition(0, c + new Vector3(0f, 0.2f, -2.2f));
+                    m.beam.SetPosition(1, c + new Vector3(0f, 7f, -2.2f));
+                    Vector3 d = MatchSim.CannonHeading(map, k, cfg);
+                    m.dots = new Transform[4];
+                    for (int i = 0; i < m.dots.Length; i++)
+                        m.dots[i] = GreyboxKit.GlowQuad(m.root.transform, "Dot", c + d * (3f + i * 1.6f) + Vector3.up * 0.25f, Vector3.down, 0.9f - i * 0.12f,
+                            new Color(1f, 0.85f, 0.3f), 3f).transform;
+                    _free[k] = m;
+                }
+            }
+            for (int k = 0; k < _free.Length; k++)
+            {
+                FreeMark m = _free[k];
+                bool on = show && (taken & (1UL << k)) == 0;
+                if (m.root.activeSelf != on) m.root.SetActive(on);
+                if (!on) continue;
+                float pulse = 1f + Mathf.Sin(Time.time * 4f + k * 0.7f) * 0.1f;
+                m.pad.transform.localScale = Vector3.one * 2.8f * pulse;
+                bool dots = cfg.cannonFixedDirections;
+                for (int i = 0; i < m.dots.Length; i++)
+                {
+                    if (m.dots[i].gameObject.activeSelf != dots) m.dots[i].gameObject.SetActive(dots);
+                    // A ripple running out along the line of fire
+                    if (dots) m.dots[i].localScale = Vector3.one * (0.9f - i * 0.12f) * (1f + 0.35f * Mathf.Max(0f, Mathf.Sin(Time.time * 5f - i * 0.9f)));
+                }
+            }
+        }
+
         private GameObject _boardRing;
         private TextMeshPro _boardLabel;
 
@@ -588,9 +692,13 @@ namespace CannonCity
                 if (d.gameObject.activeSelf != on) d.gameObject.SetActive(on);
         }
 
-        public void Throw(Vector3 from, Vector3 target, Camera cam, MapCollision map)
+        private const float ThrowRingRadius = 4f;
+
+        /// <summary>The throw's landing circle (sized to the carried throwable's radius) and its dotted arc.</summary>
+        public void Throw(Vector3 from, Vector3 target, Camera cam, MapCollision map, float radius)
         {
             SetThrow(true);
+            _throwRing.transform.localScale = Vector3.one * (radius / ThrowRingRadius);
             target.y = map.GroundHeight(target.x, target.z, 0.2f, from.y + 6f);
             _throwRing.transform.position = target + Vector3.up * 0.08f;
             Vector3 start = from + Vector3.up * 1.6f;

@@ -73,7 +73,8 @@ namespace CannonCity
     /// The simulation's own collision world: boxes in a uniform grid, with the few queries the rules need (walls for
     /// a fighter's cylinder, ground height, rays for bullets and sight). Kept apart from Unity's physics so the rules
     /// run the same headless on a server, a predicting client gets the same answers as the authority, and nothing
-    /// depends on colliders in the scene. Read-only once <see cref="Build"/> has run.
+    /// depends on colliders in the scene. Read-only once <see cref="Build"/> has run, but for solids switched off
+    /// (session 19: a crate or a barrier shot to bits), which every query passes over until the next match.
     /// </summary>
     public sealed class MapCollision
     {
@@ -85,6 +86,9 @@ namespace CannonCity
         private int _cols, _rows;
         private int[] _stamp;
         private int _stampId;
+        /// <summary>Solids broken this match (<see cref="SetOff"/>), and whether any is.</summary>
+        private bool[] _off;
+        private bool _anyOff;
 
         public int Count => _solids.Count;
         public Solid this[int i] => _solids[i];
@@ -126,6 +130,13 @@ namespace CannonCity
             return _solids.Count - 1;
         }
 
+        /// <summary>Moves a solid before <see cref="Build"/> (the layout's narrow-gap pass).</summary>
+        public void Replace(int i, Solid s)
+        {
+            if (_grid != null) throw new InvalidOperationException("MapCollision is read-only after Build");
+            _solids[i] = s;
+        }
+
         /// <summary>Puts every solid into the grid; the area must cover everything fighters can reach.</summary>
         public void Build(float minX, float minZ, float maxX, float maxZ)
         {
@@ -135,6 +146,7 @@ namespace CannonCity
             _rows = Mathf.Max(1, Mathf.CeilToInt((maxZ - minZ) / Cell));
             _grid = new List<int>[_cols * _rows];
             _stamp = new int[_solids.Count];
+            _off = new bool[_solids.Count];
             for (int i = 0; i < _solids.Count; i++)
             {
                 Solid s = _solids[i];
@@ -146,6 +158,23 @@ namespace CannonCity
                     (_grid[k] ?? (_grid[k] = new List<int>(4))).Add(i);
                 }
             }
+        }
+
+        /// <summary>Switches a solid off (a breakable broken this match) or back on. The rules and every client do the same, from the Broke events.</summary>
+        public void SetOff(int i, bool off)
+        {
+            if (_off == null || i < 0 || i >= _off.Length) return;
+            _off[i] = off;
+            _anyOff |= off;
+        }
+
+        public bool IsOff(int i) => _off != null && i >= 0 && i < _off.Length && _off[i];
+
+        /// <summary>Every solid back on (a new match).</summary>
+        public void ResetOff()
+        {
+            if (_off != null && _anyOff) Array.Clear(_off, 0, _off.Length);
+            _anyOff = false;
         }
 
         private void CellRange(float x0, float z0, float x1, float z1, out int c0, out int r0, out int c1, out int r1)
@@ -183,6 +212,7 @@ namespace CannonCity
                     int s = list[i];
                     if (_stamp[s] == stamp) continue;
                     _stamp[s] = stamp;
+                    if (_anyOff && _off[s]) continue;
                     results.Add(s);
                 }
             }
@@ -359,6 +389,7 @@ namespace CannonCity
                             int si = list[i];
                             if (_stamp[si] == stamp) continue;
                             _stamp[si] = stamp;
+                            if (_anyOff && _off[si]) continue;
                             Solid s = _solids[si];
                             if ((s.flags & mask) == 0 || (s.flags & exclude) != 0) continue;
                             if (RayBox(origin, dir, s.min, s.max, out float t, out Vector3 n) && t < hit.distance)

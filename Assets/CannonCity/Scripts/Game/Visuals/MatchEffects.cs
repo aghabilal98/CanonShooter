@@ -20,6 +20,9 @@ namespace CannonCity
             public float speed, length, born;
             public uint owner;
             public bool active, hitFighter;
+            /// <summary>A rocket (session 19: the bazooka): a puff trail behind it, and when the next puff is due.</summary>
+            public bool trail;
+            public float nextPuff;
         }
 
         private sealed class NumberFx
@@ -160,6 +163,7 @@ namespace CannonCity
             events.Clear();
             FadeTracers();
             UpdateBullets();
+            UpdateFires(cam.Focus);
             UpdateNumbers(cam.Cam);
         }
 
@@ -170,6 +174,7 @@ namespace CannonCity
             foreach (NumberFx n in _numbers) n.text.gameObject.SetActive(false);
             CartoonFx.Clear();
             _predicted.Clear();
+            _fires.Clear();
             _shotSeqs.Clear();
             _nextShotSeq = 0f;
             _predictedSlot = -1;
@@ -209,20 +214,56 @@ namespace CannonCity
                     break;
                 case SimEventKind.Knockout:
                     b?.KnockOut(a != null ? a.Position : e.pos);
-                    RushVfx.Spawn(RushVfxId.KaPow, e.pos + Vector3.up * 1.6f, 1f, 1.6f);
-                    RushVfx.Spawn(RushVfxId.Knockout, e.pos + Vector3.up * 1.8f, 1f, 1.6f);
+                    // Smaller than they were (owner, session 18: big pops covered the fight)
+                    RushVfx.Spawn(RushVfxId.KaPow, e.pos + Vector3.up * 1.6f, 0.6f, 1.2f);
+                    RushVfx.Spawn(RushVfxId.Knockout, e.pos + Vector3.up * 1.8f, 0.7f, 1.2f);
                     RushVfx.Spawn(RushVfxId.LootBurst, e.pos + Vector3.up * 0.8f, 1f, 1.4f);
                     Sound(e.b == client.MyId ? RushSfx.Lose : RushSfx.Coin, e.pos, listener, 0.8f, 1f, 0.1f);
                     break;
                 case SimEventKind.Explosion:
                 {
                     float r = e.value / 10f;
+                    // An M79 round ends at its burst (its blast hits carry no bullet)
+                    if (e.a.IsValid) EndBullet(e.a.Value, e.pos);
                     RushVfx.Spawn(RushVfxId.Explosion, e.pos + Vector3.up * 0.4f, r / 3f, 2f);
                     float d = Vector3.Distance(e.pos, listener);
                     cam.Shake(Mathf.Clamp01(1f - d / 35f) * 1.2f);
                     Sound(RushSfx.BigExplosion, e.pos, listener, 1f, 1f, 0.05f);
                     break;
                 }
+                case SimEventKind.Car:
+                    // A car catching (whoosh) or going up (its blast is an Explosion of its own): a pop of flame and a burst of black smoke
+                    if ((CarStage)e.item == CarStage.Burning)
+                    {
+                        if (CartoonFx.Available) CartoonFx.Burst(e.pos + Vector3.up, Vector3.up, 2f, new Color(1f, 0.6f, 0.15f), 0.4f);
+                        Sound(RushSfx.Boost, e.pos, listener, 0.5f, 0.6f, 0.1f);
+                    }
+                    else if ((CarStage)e.item == CarStage.Wreck && CartoonFx.Available)
+                    {
+                        CartoonFx.Ring(e.pos, Vector3.up, 7f, new Color(1f, 0.55f, 0.15f), 0.5f);
+                        for (int k = 0; k < 6; k++)
+                            CartoonFx.Puff(e.pos + Random.insideUnitSphere * 1.5f + Vector3.up, Random.Range(1.2f, 2f), Random.insideUnitSphere * 3f + Vector3.up * 2f, 1.8f,
+                                new Color(0.18f, 0.17f, 0.18f));
+                    }
+                    break;
+                case SimEventKind.Fire:
+                    // A fire bomb bursting: a pop of flame, then flames over the patch until it burns out
+                    _fires.Add(new FireFx { at = e.pos, radius = e.value / 10f, until = Time.time + e.item });
+                    if (CartoonFx.Available) CartoonFx.Burst(e.pos + Vector3.up * 0.5f, Vector3.up, e.value / 10f, new Color(1f, 0.55f, 0.12f), 0.45f);
+                    Sound(RushSfx.Boost, e.pos, listener, 0.6f, 0.55f, 0.1f);
+                    break;
+                case SimEventKind.Flash:
+                    if (CartoonFx.Available)
+                    {
+                        CartoonFx.Burst(e.pos, Vector3.up, 3.5f, Color.white, 0.35f);
+                        CartoonFx.Ring(e.pos, Vector3.up, e.value / 10f, new Color(1f, 1f, 0.9f), 0.4f);
+                    }
+                    Sound(RushSfx.BigExplosion, e.pos, listener, 0.6f, 1.8f, 0.05f);
+                    break;
+                case SimEventKind.Smoke:
+                    SmokeCloud(e.pos, e.value / 10f, e.item);
+                    Sound(RushSfx.Pickup, e.pos, listener, 0.5f, 0.55f, 0.1f);
+                    break;
                 case SimEventKind.PickupRemoved:
                     if (e.b == client.MyId) Sound(RushSfx.Pickup, listener, listener, 0.6f, 1f, 0.05f);
                     break;
@@ -278,14 +319,106 @@ namespace CannonCity
             }
         }
 
+        /// <summary>A fire bomb's patch of fire (session 19), drawn until it burns out.</summary>
+        private struct FireFx
+        {
+            public Vector3 at;
+            public float radius, until;
+        }
+
+        private readonly List<FireFx> _fires = new List<FireFx>();
+        private float _nextFlame;
+
+        /// <summary>Flames licking up over each fire near the camera, a few a frame.</summary>
+        private void UpdateFires(Vector3 focus)
+        {
+            if (_fires.Count == 0) return;
+            float now = Time.time;
+            bool emit = now >= _nextFlame && CartoonFx.Available;
+            if (emit) _nextFlame = now + 0.08f;
+            for (int i = _fires.Count - 1; i >= 0; i--)
+            {
+                FireFx f = _fires[i];
+                if (now >= f.until)
+                {
+                    _fires.RemoveAt(i);
+                    continue;
+                }
+                if (!emit || (f.at - focus).sqrMagnitude > 70f * 70f) continue;
+                for (int k = 0; k < 2; k++)
+                {
+                    Vector2 p = Random.insideUnitCircle * f.radius * 0.85f;
+                    CartoonFx.Burst(f.at + new Vector3(p.x, 0.3f, p.y), Vector3.up, Random.Range(0.6f, 1.1f),
+                        Color.Lerp(new Color(1f, 0.45f, 0.08f), new Color(1f, 0.85f, 0.25f), Random.value), 0.4f);
+                }
+                if (Random.value < 0.25f)
+                    CartoonFx.Puff(f.at + Vector3.up * 1.2f, Random.Range(0.6f, 1f), Vector3.up * 1.6f, 1.2f, new Color(0.25f, 0.24f, 0.25f));
+            }
+        }
+
+        /// <summary>
+        /// A smoke grenade's cloud (M3): big slow puffs that swell, hang for the cloud's seconds and shrink away. Only
+        /// the bots are blinded by the rules; for players the puffs are the cover.
+        /// </summary>
+        private static void SmokeCloud(Vector3 at, float radius, float seconds)
+        {
+            if (!CartoonFx.Available)
+            {
+                RushVfx.Spawn(RushVfxId.Dust, at, radius, seconds);
+                return;
+            }
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * 2.39996f, d = radius * 0.75f * Mathf.Sqrt((i + 0.5f) / 16f);
+                Vector3 p = at + new Vector3(Mathf.Cos(a) * d, 0.6f + (i % 3) * 0.9f, Mathf.Sin(a) * d);
+                CartoonFx.Puff(p, radius * Random.Range(0.55f, 0.8f), new Vector3(Mathf.Cos(a), 0.15f, Mathf.Sin(a)) * 0.25f, seconds * Random.Range(0.85f, 1.05f));
+            }
+        }
+
         /// <summary>A gun going off: the flash, the gun's kick, the camera's kick on your own, the sound.</summary>
         private static void Bang(FighterView a, Vector3 muzzle, GunKind g, bool mine, FollowCamera cam, Vector3 at, Vector3 listener)
         {
             RushVfx.Spawn(RushVfxId.MuzzleFlash, muzzle, 1.5f, 0.2f);
             a?.OnShot();
-            if (mine) cam.Kick(g == GunKind.Shotgun ? 0.7f : g == GunKind.Revolver ? 0.45f : g == GunKind.AK47 ? 0.22f : 0.14f);
-            float pitch = g == GunKind.Uzi ? 1.35f : g == GunKind.Revolver ? 0.9f : g == GunKind.Shotgun ? 0.7f : 1.1f;
-            Sound(RushSfx.WeaponFire, at, listener, mine ? 0.55f : 0.45f, pitch, 0.04f);
+            if (mine) cam.Kick(Kick(g));
+            Sound(RushSfx.WeaponFire, at, listener, mine ? 0.55f : 0.45f, Pitch(g), 0.04f);
+        }
+
+        /// <summary>How hard your own shot kicks the camera, per gun.</summary>
+        private static float Kick(GunKind g)
+        {
+            switch (g)
+            {
+                case GunKind.Shotgun:
+                case GunKind.DoubleBarrel: return 0.7f;
+                case GunKind.M79: return 0.6f;
+                case GunKind.Bazooka: return 0.9f;
+                case GunKind.Dragunov:
+                case GunKind.DesertEagle: return 0.5f;
+                case GunKind.Revolver: return 0.45f;
+                case GunKind.AK47:
+                case GunKind.M16: return 0.22f;
+                default: return 0.14f;
+            }
+        }
+
+        /// <summary>The shot's pitch, per gun: light guns higher, heavy ones lower.</summary>
+        private static float Pitch(GunKind g)
+        {
+            switch (g)
+            {
+                case GunKind.Uzi:
+                case GunKind.Tech9: return 1.35f;
+                case GunKind.Minigun: return 1.5f;
+                case GunKind.Revolver:
+                case GunKind.DesertEagle: return 0.9f;
+                case GunKind.Shotgun:
+                case GunKind.DoubleBarrel: return 0.7f;
+                case GunKind.Dragunov: return 0.6f;
+                case GunKind.M79: return 0.5f;
+                case GunKind.Bazooka: return 0.4f;
+                default: return 1.1f;
+            }
         }
 
         // ------------------------------------------------------------------ own shots ahead of the authority
@@ -454,10 +587,13 @@ namespace CannonCity
             b.owner = owner;
             b.active = true;
             b.hitFighter = false;
-            Color head = gun == GunKind.Shotgun ? new Color(1f, 0.7f, 0.35f) : gun == GunKind.AK47 ? new Color(1f, 0.95f, 0.55f) : new Color(1f, 0.85f, 0.45f);
+            Color head = gun == GunKind.Shotgun || gun == GunKind.DoubleBarrel ? new Color(1f, 0.7f, 0.35f) : gun == GunKind.AK47 || gun == GunKind.M16 || gun == GunKind.Dragunov ? new Color(1f, 0.95f, 0.55f)
+                : gun == GunKind.M79 || gun == GunKind.Bazooka ? new Color(1f, 0.5f, 0.2f) : new Color(1f, 0.85f, 0.45f);
             b.line.startColor = new Color(head.r, head.g * 0.6f, head.b * 0.4f, 0f);
             b.line.endColor = head;
-            b.line.widthMultiplier = gun == GunKind.Shotgun ? 0.7f : gun == GunKind.Uzi ? 0.8f : 1f;
+            b.line.widthMultiplier = gun == GunKind.Shotgun || gun == GunKind.DoubleBarrel ? 0.7f : gun == GunKind.Uzi || gun == GunKind.Tech9 || gun == GunKind.Minigun ? 0.8f : gun == GunKind.M79 ? 1.8f : gun == GunKind.Bazooka ? 2.6f : 1f;
+            b.trail = gun == GunKind.Bazooka;
+            b.nextPuff = 0f;
             b.line.SetPosition(0, from);
             b.line.SetPosition(1, from);
             b.line.gameObject.SetActive(true);
@@ -502,6 +638,11 @@ namespace CannonCity
                 float tail = Mathf.Max(0f, travelled - Mathf.Min(2.4f, b.speed * 0.035f));
                 b.line.SetPosition(0, b.from + b.dir * tail);
                 b.line.SetPosition(1, b.from + b.dir * travelled);
+                if (b.trail && now >= b.nextPuff && CartoonFx.Available)
+                {
+                    b.nextPuff = now + 0.04f;
+                    CartoonFx.Puff(b.from + b.dir * travelled, Random.Range(0.35f, 0.55f), Random.insideUnitSphere * 0.4f, 0.7f);
+                }
             }
         }
 
@@ -525,7 +666,7 @@ namespace CannonCity
             }
             n.text.text = head ? value + "!" : value.ToString();
             n.color = head ? new Color(1f, 0.5f, 0.15f) : new Color(1f, 0.95f, 0.55f);
-            n.text.fontSize = head ? 8.5f : 6f;
+            n.text.fontSize = head ? 4.8f : 3.6f;
             n.at = at + new Vector3(Random.Range(-0.3f, 0.3f), 0.6f, 0f);
             n.born = Time.time;
             n.text.gameObject.SetActive(true);
@@ -545,7 +686,7 @@ namespace CannonCity
                 }
                 n.text.transform.position = n.at + Vector3.up * (1.4f * t - 0.6f * t * t);
                 if (cam != null) n.text.transform.rotation = cam.transform.rotation;
-                float pop = t < 0.15f ? Mathf.Lerp(1.6f, 1f, t / 0.15f) : 1f;
+                float pop = t < 0.15f ? Mathf.Lerp(1.25f, 1f, t / 0.15f) : 1f;
                 n.text.transform.localScale = Vector3.one * pop;
                 Color c = n.color;
                 c.a = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;

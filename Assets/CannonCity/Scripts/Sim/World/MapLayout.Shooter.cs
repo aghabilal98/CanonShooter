@@ -340,11 +340,20 @@ namespace CannonCity
             // runs past both
             Vector3 truck = new Vector3(3f, 2.9f, 8.5f);
             StreetProp(PropKind.Car, street, atA, sideA * 3.75f, truck, alongZ, SolidFlags.Solid, (byte)_rng.Range(0, 8));
-            if (_rng.Chance(0.5f)) StreetProp(PropKind.Car, street, atB, -sideA * 3.75f, truck, alongZ, SolidFlags.Solid, (byte)_rng.Range(0, 8));
-            else
+            // The second blocker: another truck, roadworks (a skip and a barrier), or a police checkpoint (session 19: a
+            // sandbag wall, a police car and a barrier, the GDD's checkpoint)
+            float lane = _rng.Value;
+            if (lane < 0.45f) StreetProp(PropKind.Car, street, atB, -sideA * 3.75f, truck, alongZ, SolidFlags.Solid, (byte)_rng.Range(0, 8));
+            else if (lane < 0.75f)
             {
                 StreetProp(PropKind.Container, street, atB, -sideA * 3.75f, new Vector3(3f, 2.6f, 6f), alongZ, SolidFlags.Solid, (byte)_rng.Range(0, 6));
                 StreetProp(PropKind.Barrier, street, atB - 4.5f, -sideA * 3.75f, new Vector3(3f, 1f, 0.6f), alongZ, SolidFlags.Solid);
+            }
+            else
+            {
+                StreetProp(PropKind.Sandbags, street, atB - 3.4f, -sideA * 3.75f, new Vector3(3f, 1.1f, 0.8f), alongZ, SolidFlags.Solid);
+                StreetProp(PropKind.Car, street, atB + 0.6f, -sideA * 3.75f, new Vector3(2.1f, 1.5f, 4.4f), alongZ, SolidFlags.Solid, PoliceColour);
+                StreetProp(PropKind.Barrier, street, atB + 4.4f, -sideA * 3.75f, new Vector3(3f, 1f, 0.6f), alongZ, SolidFlags.Solid);
             }
 
             float side = _rng.Chance(0.5f) ? 1f : -1f;

@@ -616,7 +616,7 @@ namespace CannonCity
             tmp.fontSize = fontSize;
             tmp.color = color;
             tmp.alignment = align;
-            tmp.enableWordWrapping = true;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.raycastTarget = false;
             tmp.characterSpacing = 1.5f;
@@ -818,7 +818,7 @@ namespace CannonCity
             CreatePanel("Top", rt, new Vector2(0.5f, 0.5f), Vector2.zero, size, new Color(0.97f, 0.98f, 1f, 1f));
             TextMeshProUGUI text = CreateText("Key", rt, key, fontSize, new Color(0.08f, 0.10f, 0.16f, 1f), TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), size);
-            text.enableWordWrapping = false;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
             return text;
         }
 
@@ -852,7 +852,7 @@ namespace CannonCity
             CreatePanel("Bubble", rt, new Vector2(0.5f, 0.5f), Vector2.zero, size, color, true);
             TextMeshProUGUI text = CreateText("Text", rt, "", RushUi.Caption, new Color(0.06f, 0.08f, 0.14f, 1f), TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), size - new Vector2(20f, 6f));
-            text.enableWordWrapping = false;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
             text.enableAutoSizing = true;
             text.fontSizeMin = 16f;
             text.fontSizeMax = RushUi.Caption;

@@ -5,7 +5,12 @@ from mathutils import Vector, Matrix
 EXPORT_DIR = r"C:\Users\farman.TERAFORTLHR\Downloads\CannonCity\Assets\CannonCity\Resources\Props"
 # The city's own props stream with the city kit (session 16: Addressables), so they live outside Resources
 STREAMED_DIR = r"C:\Users\farman.TERAFORTLHR\Downloads\CannonCity\Assets\CannonCity\Streamed\Props"
-STREAMED = {'WaterTower', 'UtilityPole', 'Awning', 'FireEscape', 'SolarPanel'}
+STREAMED = {'WaterTower', 'UtilityPole', 'Awning', 'FireEscape', 'SolarPanel',
+            # session 17: the street pieces of the session 15 layout (build_street.py)
+            'BusShelter', 'Kiosk', 'WallLow', 'WallGarden', 'Statue', 'StatueBase', 'Island', 'ClockTower',
+            'Crane', 'SignPylon', 'GateArch', 'Obelisk', 'Billboard',
+            # session 18 (M3): build_street.py's lane truck, patrol car and checkpoint sandbags
+            'Truck', 'PoliceCar', 'Sandbags'}
 
 ROLE_COLORS = {
     'Paint': (0.80, 0.06, 0.05), 'Wood': (0.42, 0.20, 0.07), 'Iron': (0.06, 0.065, 0.08),
@@ -14,6 +19,8 @@ ROLE_COLORS = {
     'Smoke': (0.85, 0.85, 0.9), 'Glow': (1.0, 0.65, 0.15), 'Roof': (0.10, 0.30, 0.45),
     'Metal': (0.50, 0.53, 0.58), 'StripeA': (0.04, 0.40, 0.18), 'StripeB': (0.95, 0.93, 0.86),
     'Solar': (0.03, 0.08, 0.30),
+    # session 17
+    'Glass': (0.45, 0.74, 0.95), 'Grass': (0.13, 0.50, 0.10), 'Stone': (0.84, 0.82, 0.78),
 }
 
 MPOS = {}   # model-space position of each empty (root at origin while building)

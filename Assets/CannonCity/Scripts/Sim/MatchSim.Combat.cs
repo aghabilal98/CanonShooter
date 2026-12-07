@@ -3,17 +3,36 @@ using UnityEngine;
 
 namespace CannonCity
 {
-    /// <summary>Guns (hitscan with lag compensation), fists, grenades, blasts, damage and knockouts.</summary>
+    /// <summary>Guns (hitscan with lag compensation), fists, throwables (frag, smoke, sticky), blasts, damage and knockouts.</summary>
     public sealed partial class MatchSim
     {
         private const float GrenadeGravity = 20f;
+
+        /// <summary>A smoke cloud on the authority (M3). Not sent: only the bots read it; clients draw the Smoke event.</summary>
+        public struct SmokeZone
+        {
+            public Vector3 position;
+            public float radius, until;
+        }
+
+        public readonly List<SmokeZone> Smokes = new List<SmokeZone>();
+
+        /// <summary>A fire bomb's patch of fire (session 19): it hurts whoever stands in it, and cars, every half second.</summary>
+        public struct FireZone
+        {
+            public Vector3 position;
+            public float radius, until, damage, nextBurn;
+            public Fighter owner;
+        }
+
+        public readonly List<FireZone> Fires = new List<FireZone>();
         private readonly List<int> _hitOrder = new List<int>(16);
         private readonly List<float> _hitDist = new List<float>(16);
 
         private void StepCombat(Fighter f, FighterInput input)
         {
             // Throw on the tick the player lets go (the client sends Throw once)
-            if (f.Pressed(InputButtons.Throw) && f.grenades > 0 && !f.Reloading)
+            if (f.Pressed(InputButtons.Throw) && f.throwables > 0 && !f.Reloading)
             {
                 Throw(f, input.Target);
                 return;
@@ -75,6 +94,8 @@ namespace CannonCity
             public GunStats gun;
             public Vector3 position, direction;
             public float speed, travelled, wallDistance;
+            /// <summary>The solid it stops at (-1: none, it drops at its reach): a car there takes the hit (session 19).</summary>
+            public int wallSolid;
         }
 
         public readonly List<Bullet> Bullets = new List<Bullet>(128);
@@ -105,8 +126,9 @@ namespace CannonCity
         private void SpawnBullet(Fighter f, GunStats gun, Vector3 muzzle, Vector3 flatDir, float slope, float maxDist)
         {
             Vector3 d = (flatDir + Vector3.up * slope).normalized;
-            float wall = map.collision.Raycast(muzzle, d, maxDist, SolidFlags.Shots, out RayHit hit) ? hit.distance : maxDist;
-            Bullets.Add(new Bullet { owner = f, gun = gun, position = muzzle, direction = d, speed = gun.bulletSpeed, wallDistance = wall });
+            bool stops = map.collision.Raycast(muzzle, d, maxDist, SolidFlags.Shots, out RayHit hit);
+            float wall = stops ? hit.distance : maxDist;
+            Bullets.Add(new Bullet { owner = f, gun = gun, position = muzzle, direction = d, speed = gun.bulletSpeed, wallDistance = wall, wallSolid = stops ? hit.solid : -1 });
             Emit(new SimEvent
             {
                 kind = SimEventKind.Shot, a = f.id, pos = muzzle, pos2 = muzzle + d * wall, item = (byte)gun.kind, flags = 2,
@@ -149,6 +171,13 @@ namespace CannonCity
                     Vector3 at = b.position + b.direction * hitAt;
                     float dist = b.travelled + hitAt;
                     GunStats gun = b.gun;
+                    if (gun.explosive)
+                    {
+                        // A grenade round bursts on the body: the blast's own falloff gives a direct hit nearly all of it
+                        Bullets.RemoveAt(i);
+                        Explode(at - b.direction * 0.3f, gun.explodeRadius, gun.damage, b.owner, gun.kind);
+                        continue;
+                    }
                     bool head = hitPerp < r * 0.3f;
                     float falloff = dist <= gun.range ? 1f : Mathf.Lerp(1f, 0.5f, (dist - gun.range) / gun.range);
                     Damage(hitF, b.owner, gun.damage * falloff * (head ? gun.headMultiplier : 1f), gun.kind, at, (byte)(head ? 1 : 0), false);
@@ -158,7 +187,12 @@ namespace CannonCity
                 }
                 b.position += b.direction * step;
                 b.travelled += step;
-                if (b.travelled >= b.wallDistance - 1e-3f) Bullets.RemoveAt(i);
+                if (b.travelled >= b.wallDistance - 1e-3f)
+                {
+                    Bullets.RemoveAt(i);
+                    if (b.gun.explosive) Explode(b.position - b.direction * 0.3f, b.gun.explodeRadius, b.gun.damage, b.owner, b.gun.kind);
+                    else ShotSolid(b.wallSolid, b.gun.damage, b.owner);
+                }
                 else Bullets[i] = b;
             }
         }
@@ -231,6 +265,7 @@ namespace CannonCity
 
             map.collision.Raycast(muzzle, dir, maxDist, SolidFlags.Shots, out RayHit wall);
             Vector3 end = muzzle + dir * wall.distance;
+            int endSolid = wall.solid;
             byte flags = 0;
             for (int k = 0; k < _hitOrder.Count; k++)
             {
@@ -243,7 +278,11 @@ namespace CannonCity
                 if (map.collision.Raycast(muzzle, toChest, dist, SolidFlags.Shots, out RayHit block))
                 {
                     // Blocked on the way to this one: the bullet stops at the cover if that is nearer than the wall
-                    if (block.distance < wall.distance) end = block.point;
+                    if (block.distance < wall.distance)
+                    {
+                        end = block.point;
+                        endSolid = block.solid;
+                    }
                     break;
                 }
                 float perp = Mathf.Abs((tp.x - muzzle.x) * dir.z - (tp.z - muzzle.z) * dir.x);
@@ -251,11 +290,13 @@ namespace CannonCity
                 float falloff = dist <= gun.range ? 1f : Mathf.Lerp(1f, 0.5f, (dist - gun.range) / gun.range);
                 float damage = gun.damage * falloff * (head ? gun.headMultiplier : 1f);
                 end = chest;
+                endSolid = -1;
                 flags = 1;
                 Damage(t, shooter, damage, gun.kind, chest, (byte)(head ? 1 : 0), false);
                 break;
             }
             Emit(new SimEvent { kind = SimEventKind.Shot, a = shooter.id, pos = muzzle, pos2 = end, item = (byte)gun.kind, flags = flags });
+            ShotSolid(endSolid, gun.damage, shooter);
         }
 
         /// <summary>Fists: a short swing in front. On the deck it only shoves (no damage there, GDD).</summary>
@@ -291,7 +332,9 @@ namespace CannonCity
         private void Throw(Fighter f, Vector3 target)
         {
             if (f.Healing) CancelHeal(f);
-            f.grenades--;
+            ThrowableKind kind = f.throwableKind;
+            ThrowableStats th = cfg.Throwable(kind);
+            f.throwables--;
             f.protectedUntil = 0f;
             Vector3 start = f.motion.position + Vector3.up * 1.6f;
             Vector3 flat = target - f.motion.position;
@@ -305,11 +348,12 @@ namespace CannonCity
             Projectile p = new Projectile
             {
                 id = NewId(),
-                kind = ProjectileKind.Grenade,
+                kind = (ProjectileKind)kind,
                 owner = f.id,
                 position = start,
                 velocity = v,
-                explodeAt = Time + cfg.grenadeFuse
+                // A sticky charge's short fuse starts when it sticks
+                explodeAt = th != null && th.sticky ? float.MaxValue : Time + (th != null ? th.fuseSeconds : 3f)
             };
             Projectiles.Add(p);
             Emit(new SimEvent { kind = SimEventKind.Thrown, a = f.id, b = p.id, pos = start, pos2 = aim });
@@ -320,17 +364,57 @@ namespace CannonCity
             for (int i = Projectiles.Count - 1; i >= 0; i--)
             {
                 Projectile p = Projectiles[i];
+                ThrowableStats th = cfg.Throwable((ThrowableKind)p.kind);
                 if (Time >= p.explodeAt)
                 {
                     Projectiles.RemoveAt(i);
-                    Explode(p.position, cfg.grenadeRadius, cfg.grenadeDamage, FighterById(p.owner));
+                    Detonate(p, th);
+                    continue;
+                }
+                if (p.stuck)
+                {
+                    // Stuck to a fighter: it rides along on them (where they were last, once they are gone)
+                    Fighter on = p.stuckTo.IsValid ? FighterById(p.stuckTo) : null;
+                    if (on != null && on.Alive) p.position = on.motion.position + p.stuckAt;
                     continue;
                 }
                 p.velocity.y -= GrenadeGravity * dt;
                 Vector3 move = p.velocity * dt;
                 float len = move.magnitude;
+                // Into a fighter (session 19): a sticky bomb sticks to them, a fire bomb bursts on them
+                if (th != null && (th.sticky && cfg.stickToFighters || th.impact))
+                {
+                    Fighter into = ThrownInto(p, move);
+                    if (into != null)
+                    {
+                        if (th.impact)
+                        {
+                            p.position = into.motion.position + Vector3.up * 0.3f;
+                            Projectiles.RemoveAt(i);
+                            Detonate(p, th);
+                            continue;
+                        }
+                        Stick(p, p.position, th);
+                        p.stuckTo = into.id;
+                        p.stuckAt = new Vector3(0f, Fighter.ChestHeight(into.Crouched), 0f);
+                        p.position = into.motion.position + p.stuckAt;
+                        continue;
+                    }
+                }
                 if (len > 1e-5f && map.collision.Raycast(p.position, move, len + 0.1f, SolidFlags.Shots, out RayHit hit))
                 {
+                    if (th != null && th.sticky)
+                    {
+                        Stick(p, hit.point + hit.normal * 0.08f, th);
+                        continue;
+                    }
+                    if (th != null && th.impact)
+                    {
+                        p.position = hit.point + hit.normal * 0.12f;
+                        Projectiles.RemoveAt(i);
+                        Detonate(p, th);
+                        continue;
+                    }
                     // Bounce off walls and tops, losing most of the speed
                     p.position = hit.point + hit.normal * 0.12f;
                     p.velocity = Vector3.Reflect(p.velocity, hit.normal) * 0.45f;
@@ -341,6 +425,17 @@ namespace CannonCity
                 if (p.position.y < ground + 0.1f)
                 {
                     p.position.y = ground + 0.1f;
+                    if (th != null && th.sticky)
+                    {
+                        Stick(p, p.position, th);
+                        continue;
+                    }
+                    if (th != null && th.impact)
+                    {
+                        Projectiles.RemoveAt(i);
+                        Detonate(p, th);
+                        continue;
+                    }
                     if (p.velocity.y < 0f) p.velocity.y = -p.velocity.y * 0.35f;
                     p.velocity.x *= 0.6f;
                     p.velocity.z *= 0.6f;
@@ -349,30 +444,195 @@ namespace CannonCity
             }
         }
 
-        /// <summary>A blast: damage falls off from the centre, blocked by cover; survivors are flung (GDD).</summary>
-        public void Explode(Vector3 center, float radius, float maxDamage, Fighter owner)
+        /// <summary>The fighter (not its thrower) whose body a projectile's step this tick passes through, or null.</summary>
+        private Fighter ThrownInto(Projectile p, Vector3 move)
+        {
+            float r = cfg.fighterRadius;
+            Vector2 h = new Vector2(move.x, move.z);
+            float h2 = Mathf.Max(1e-6f, h.sqrMagnitude);
+            foreach (Fighter t in Fighters)
+            {
+                if (t.id == p.owner || !t.Damageable) continue;
+                Vector2 c = new Vector2(t.motion.position.x - p.position.x, t.motion.position.z - p.position.z);
+                float s = Mathf.Clamp01((c.x * h.x + c.y * h.y) / h2);
+                if ((h * s - c).sqrMagnitude > r * r) continue;
+                float y = p.position.y + move.y * s - t.motion.position.y;
+                if (y > -0.1f && y < Fighter.BodyHeight(t.Crouched) + 0.1f) return t;
+            }
+            return null;
+        }
+
+        /// <summary>A throwable going off: a blast (the frag, the sticky, the bounce bomb's harmless fling), a smoke cloud, a fire, a flash.</summary>
+        private void Detonate(Projectile p, ThrowableStats th)
+        {
+            Fighter owner = FighterById(p.owner);
+            if (th == null) Explode(p.position, 4f, 100f, owner);
+            else if (th.smoke) PopSmoke(p, th);
+            else if (th.fire) PopFire(p, th, owner);
+            else if (th.flash) PopFlash(p, th);
+            else Explode(p.position, th.radius, th.damage, owner, GunKind.None, -1, th.fling, th.damage > 0f);
+        }
+
+        private void PopFire(Projectile p, ThrowableStats th, Fighter owner)
+        {
+            Vector3 at = p.position;
+            at.y = map.collision.GroundHeight(at.x, at.z, 0.2f, at.y + 0.3f);
+            Fires.Add(new FireZone { position = at, radius = th.radius, until = Time + th.fireSeconds, damage = th.fireDamage, nextBurn = Time, owner = owner });
+            Emit(new SimEvent
+            {
+                kind = SimEventKind.Fire, a = p.owner, pos = at, value = Mathf.RoundToInt(th.radius * 10f),
+                item = (byte)Mathf.Clamp(Mathf.RoundToInt(th.fireSeconds), 0, 255)
+            });
+        }
+
+        /// <summary>Every half second each fire burns the fighters standing in it and the cars it reaches.</summary>
+        private void StepFires()
+        {
+            for (int i = Fires.Count - 1; i >= 0; i--)
+            {
+                FireZone z = Fires[i];
+                if (Time >= z.until)
+                {
+                    Fires.RemoveAt(i);
+                    continue;
+                }
+                if (Time < z.nextBurn) continue;
+                z.nextBurn = Time + 0.5f;
+                Fires[i] = z;
+                float burn = z.damage * 0.5f;
+                foreach (Fighter t in Fighters)
+                {
+                    if (!t.Damageable) continue;
+                    Vector3 d = t.motion.position - z.position;
+                    if (d.y < -0.5f || d.y > 1.5f || d.x * d.x + d.z * d.z > z.radius * z.radius) continue;
+                    Damage(t, z.owner, burn, GunKind.None, t.motion.position + Vector3.up, 4, false);
+                }
+                for (int c = 0; c < Cars.Count; c++)
+                {
+                    CarState car = Cars[c];
+                    float nx = Mathf.Clamp(z.position.x, car.min.x, car.max.x) - z.position.x, nz = Mathf.Clamp(z.position.z, car.min.z, car.max.z) - z.position.z;
+                    if (nx * nx + nz * nz <= z.radius * z.radius) DamageCar(c, burn * cfg.blastsOnCars, z.owner);
+                }
+                // Wooden crates catch too
+                List<int> props = map.BreakableProps;
+                for (int b = 0; _propBroken != null && b < props.Count; b++)
+                {
+                    if (_propBroken[b] || map.props[props[b]].kind != PropKind.Crate) continue;
+                    Solid box = map.collision[map.PropSolid(props[b])];
+                    float nx = Mathf.Clamp(z.position.x, box.min.x, box.max.x) - z.position.x, nz = Mathf.Clamp(z.position.z, box.min.z, box.max.z) - z.position.z;
+                    if (nx * nx + nz * nz <= z.radius * z.radius && box.min.y < z.position.y + 1f) DamageProp(b, burn * cfg.blastsOnCars, z.owner);
+                }
+            }
+        }
+
+        /// <summary>Whether a point stands in a fire (bots keep out of them).</summary>
+        public bool InFire(Vector3 at, float margin)
+        {
+            for (int i = 0; i < Fires.Count; i++)
+            {
+                Vector3 d = at - Fires[i].position;
+                float r = Fires[i].radius + margin;
+                if (d.x * d.x + d.z * d.z < r * r) return true;
+            }
+            return false;
+        }
+
+        /// <summary>A flash (session 19): bots who see it within its radius are blinded, longer the nearer they are; players see a white screen (the Flash event).</summary>
+        private void PopFlash(Projectile p, ThrowableStats th)
+        {
+            Vector3 at = p.position + Vector3.up * 0.3f;
+            foreach (Fighter t in Fighters)
+            {
+                if (!t.isBot || !t.Damageable) continue;
+                Vector3 eye = t.motion.position + Vector3.up * 1.5f;
+                float d = Vector3.Distance(at, eye);
+                if (d > th.radius || !map.collision.LineClear(at, eye, SolidFlags.Sight)) continue;
+                t.blindUntil = Mathf.Max(t.blindUntil, Time + th.flashSeconds * (1f - 0.6f * d / th.radius));
+            }
+            Emit(new SimEvent
+            {
+                kind = SimEventKind.Flash, a = p.owner, pos = at, value = Mathf.RoundToInt(th.radius * 10f),
+                item = (byte)Mathf.Clamp(Mathf.RoundToInt(th.flashSeconds * 10f), 0, 255)
+            });
+        }
+
+        private void Stick(Projectile p, Vector3 at, ThrowableStats th)
+        {
+            p.position = at;
+            p.velocity = Vector3.zero;
+            p.stuck = true;
+            p.explodeAt = Time + th.fuseSeconds;
+        }
+
+        private void PopSmoke(Projectile p, ThrowableStats th)
+        {
+            Smokes.Add(new SmokeZone { position = p.position, radius = th.radius, until = Time + th.smokeSeconds });
+            Emit(new SimEvent
+            {
+                kind = SimEventKind.Smoke, a = p.owner, pos = p.position, value = Mathf.RoundToInt(th.radius * 10f),
+                item = (byte)Mathf.Clamp(Mathf.RoundToInt(th.smokeSeconds), 0, 255)
+            });
+        }
+
+        private void StepSmokes()
+        {
+            for (int i = Smokes.Count - 1; i >= 0; i--)
+                if (Time >= Smokes[i].until) Smokes.RemoveAt(i);
+        }
+
+        /// <summary>Whether a smoke cloud stands between two points (flat: the segment against each cloud's circle).</summary>
+        public bool BlocksSight(Vector3 a, Vector3 b)
+        {
+            for (int i = 0; i < Smokes.Count; i++)
+            {
+                SmokeZone z = Smokes[i];
+                Vector2 p = new Vector2(a.x, a.z), q = new Vector2(b.x, b.z), c = new Vector2(z.position.x, z.position.z);
+                Vector2 d = q - p;
+                float t = d.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(c - p, d) / d.sqrMagnitude) : 0f;
+                if ((p + d * t - c).sqrMagnitude < z.radius * z.radius) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// A blast: damage falls off from the centre, blocked by cover; survivors are flung (GDD), and cars round it take
+        /// their share (session 19). <paramref name="ownSolid"/>: a car blowing up, whose whole body is the blast's
+        /// middle (measured from its nearest point, so it shields nobody). <paramref name="fling"/> scales the throw and
+        /// <paramref name="down"/> off leaves nobody lying down after it (the bounce bomb).
+        /// </summary>
+        public void Explode(Vector3 center, float radius, float maxDamage, Fighter owner, GunKind gun = GunKind.None, int ownSolid = -1,
+            float fling = 1f, bool down = true)
         {
             Emit(new SimEvent { kind = SimEventKind.Explosion, a = owner != null ? owner.id : NetId.None, pos = center, value = Mathf.RoundToInt(radius * 10f) });
             Vector3 from = center + Vector3.up * 0.4f;
+            Solid own = ownSolid >= 0 ? map.collision[ownSolid] : default;
             foreach (Fighter t in Fighters)
             {
                 if (!t.Damageable) continue;
                 Vector3 chest = t.motion.position + Vector3.up * Fighter.ChestHeight(t.Crouched);
-                float d = Vector3.Distance(from, chest);
+                Vector3 src = from;
+                if (ownSolid >= 0)
+                {
+                    Vector3 near = new Vector3(Mathf.Clamp(chest.x, own.min.x, own.max.x), Mathf.Clamp(chest.y, own.min.y, own.max.y), Mathf.Clamp(chest.z, own.min.z, own.max.z));
+                    Vector3 off = chest - near;
+                    src = off.sqrMagnitude > 1e-4f ? near + off.normalized * 0.05f : near;
+                }
+                float d = Vector3.Distance(src, chest);
                 if (d > radius) continue;
-                if (!map.collision.LineClear(from, chest, SolidFlags.Shots)) continue;
+                if (!map.collision.LineClear(src, chest, SolidFlags.Shots)) continue;
                 float k = 1f - d / radius;
-                Damage(t, owner, maxDamage * k, GunKind.None, chest, 4, false);
+                Damage(t, owner, maxDamage * k, gun, chest, 4, false);
                 if (!t.Alive) continue;
                 Vector3 away = t.motion.position - center;
                 away.y = 0f;
                 away = away.sqrMagnitude > 0.01f ? away.normalized : FighterInput.YawToDirection(Rng.Range(0f, 360f));
-                t.motion.velocity = away * (cfg.blastFling * k + 2f) + Vector3.up * (cfg.blastFling * 0.6f * k + 3f);
+                t.motion.velocity = (away * (cfg.blastFling * k + 2f) + Vector3.up * (cfg.blastFling * 0.6f * k + 3f)) * fling;
                 t.motion.Set(MotionFlags.Grounded, false);
                 t.motion.Set(MotionFlags.Flung, true);
-                t.blasted = true;
+                t.blasted = down;
                 if (t.Healing) CancelHeal(t);
             }
+            BlastCars(from, radius, maxDamage, owner, ownSolid);
         }
 
         /// <summary>
@@ -408,6 +668,8 @@ namespace CannonCity
                 value = Mathf.CeilToInt(amount), pos = at, flags = flags, item = (byte)gun
             });
             if (victim.Healing) CancelHeal(victim);
+            // A hard hit knocks a rider off the skateboard (session 19)
+            if (cfg.boardFallDamage > 0f && amount >= cfg.boardFallDamage) victim.motion.Set(MotionFlags.Board, false);
             if (victim.health <= 0f) KnockOut(victim, attacker, gun);
         }
 

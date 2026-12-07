@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da1b89751c9186b49bf1d664ef771a1f, type: 3}
+  m_Name: UiKit
+  m_EditorClassIdentifier: 
+  font: {fileID: 11400000, guid: 762ac3e2320972342a7d11fe9331acdd, type: 2}
+  pillBlue: {fileID: 21300000, guid: 6ef4f7b7567571a47a5f17f7e2c5423d, type: 3}
+  pillYellow: {fileID: 21300000, guid: 681f5cfe0b3dcab4487b63a423f78fd3, type: 3}
+  pillPurple: {fileID: 21300000, guid: 08e32c7de90febf4582d06d65946a591, type: 3}
+  pillGreen: {fileID: 21300000, guid: 1a6c127b06258f046880d9c3af21eb59, type: 3}
+  pillSlate: {fileID: 21300000, guid: 01399e0f1436ec846a1a6b24089a769f, type: 3}
+  popupGreen: {fileID: 21300000, guid: 2eb62d53cb35de44e8e8f516eff588e2, type: 3}
+  popupYellow: {fileID: 21300000, guid: e3fa2e4a04010fa40b6229dcd1645929, type: 3}
+  popupPurple: {fileID: 21300000, guid: c0042521c3c102049b7a2612df7c9ae1, type: 3}
+  winHeader: {fileID: 21300000, guid: 42f68f38bdd27cf4182ebe0ea8a40500, type: 3}
+  barBack: {fileID: 21300000, guid: 7cc3b324388be164a80befd8ea03dcbb, type: 3}
+  barFill: {fileID: 21300000, guid: 9320dce57bba0e346afa7da9d1a62ae6, type: 3}
+  nice: {fileID: 21300000, guid: 86ae21e09efc7b342ae847ced5aac1a8, type: 3}
+  great: {fileID: 21300000, guid: f4668992eb9ed1d4c945e5880dcaa780, type: 3}
+  excellent: {fileID: 21300000, guid: 4b526578fa1ff5842af271991c2c80f0, type: 3}
+  awesome: {fileID: 21300000, guid: 9c75ed46d42d7094f848d84f7d8e3308, type: 3}
+  levelCompleted: {fileID: 21300000, guid: b62135fbb0657ac4d81aad1e9fc559c7, type: 3}
+  win: {fileID: 21300000, guid: 8d265aaf53b22cd4498a684f3dd0f214, type: 3}
+  tryAgain: {fileID: 21300000, guid: e8bea90dd1de1b7419cac568867cec44, type: 3}
+  soNear: {fileID: 21300000, guid: 16d0d1958912d0e469eb3c61a771cd82, type: 3}
+  almostNear: {fileID: 21300000, guid: d16da994b79383b42ac521fb6f442486, type: 3}
+  neverGiveUp: {fileID: 21300000, guid: f43ae4083b820124191506d1fc3faf25, type: 3}
+  radialShine: {fileID: 21300000, guid: 31417ab71f2eb5849b47de621f5f81fe, type: 3}
+  bolt: {fileID: 21300000, guid: 143b5bdebf532c54cada0bd7b5a8450c, type: 3}
+  crown: {fileID: 21300000, guid: 33c5cb9fec6274b4c8fa3a5c103f2afe, type: 3}
+  sadFace: {fileID: 21300000, guid: 22463a90e6a753e43ae2ca32c25322e7, type: 3}
+  happyFace: {fileID: 21300000, guid: b897e945f086bcf4bbf56932d92a2272, type: 3}

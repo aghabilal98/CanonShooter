@@ -1,7 +1,7 @@
 # Cannon City — project notes
 
 Read this first. It records what the game is, what was decided, what this project took from Ricochet Rush and the
-kung fu project, and what each milestone chat has to do. Last updated 2026-12-05 (sessions 15 and 16, run side by side).
+kung fu project, and what each milestone chat has to do. Last updated 2026-12-07 (session 17).
 
 ## What this is
 
@@ -52,8 +52,19 @@ phones.
   city kit (with the five Blender city props and the art pack's effects) is an Addressables bundle in the web
   build's `StreamingAssets/aa`, streamed once the game runs, a lighter one for phones; the city is the box blockout
   until it lands, then dresses at a quiet moment; the Poki first download is 13.07 MB (was 14.39; see its log).
-  The owner committed `c740d50` ("bug fixes", 2026-12-05 02:24) with sessions 2–14 and sessions 15 and 16 part way
-  through; their later changes are not committed (the owner commits and pushes when both are done).
+  Sessions 2–16 are committed (`c740d50`, then `9433879` on branch `claude/m1-stream-layout`). Session 17 gave
+  session 15's box pieces Blender models (bus shelter, newsstand, walls, statues and their bases, islands, the six
+  landmarks; they stream with the city kit), sent bots down roof ladders and built the UI kit; only the Poki
+  third-person build is made now (owner; see its log). Not committed. **M1 is closed** (owner, 2026-12-07, session
+  18): the gate's own playtest was skipped rather than held against M3; its items are now a polish backlog (see
+  "Next"). **M3 (content: guns, throwables, cars, destruction) started in session 18**: guns 11 of 12 and three throwables (frag, smoke, sticky) are in code, compile-checked, with Blender models for Smoke and Sticky; the headless probe and the fighter kit rebuild wait for free memory (see its log). Destruction and cars are next, each in its own session.
+  **Session 19 (2026-12-07):** cars are not driven (owner): they **break** (smoke, fire, blow up, a burnt wreck stays as
+  cover), and every fighter carries a **skateboard** for travelling (Q / BOARD on and off; firing gets off). In code,
+  compile-checked for every portal, with a Blender skateboard; nothing ran in Unity yet (1.1 GB free; see its log).
+  **Session 19, second part (owner: "continue whats not started and left except testing"; stopped early, owner low on
+  limit):** the 12th gun (a Blender **bazooka**), three throwables (**bounce bomb, fire bomb, flash**), sticky bombs on
+  fighters, **crates and barriers that break** (collision switched off), smarter bot throws, bots shooting damaged cars
+  beside a target. Compile-checked; **HANDOFF: see "Next", item 0i**.
 - **Way of working (owner):** each milestone runs in its own chat to save tokens. Update the status, the session log
   and the "next" list here at the end of every chat.
 
@@ -231,6 +242,55 @@ session 15. The owner chose the recommended answer to each question.
 | Landing mid-match | **Waits for a quiet moment** (owner; the swap takes about 0.3 s on a desktop): it dresses at once on the home screen, the deck, in the cannon, in flight, when knocked out and on the results; while the own fighter is on foot in a running match it waits (`dressInFights` off). On a very slow phone one match may stay blockout |
 | Phone tier | **The city without the skyscraper pack and without the art pack's effects** (owner): phones and tablets (the light quality tier) load `CityKitLite`; Mini City blocks stand in for the tall buildings and the skyline, the procedural effects stay (`phoneArt` Lite; Full and None are one setting away; `?art=full|lite|none` picks one on any device) |
 
+Session 17 (owner, 2026-12-07): "start with point 1 and point 2, except build only after these 2 including art is
+finalized" (point 1: what the M1 gate needs from a playtest; point 2: the smaller jobs left: art for session 15's
+box pieces, Build UI Kit, the first download, the deck correction, the GDD, bots down ladders, the TMP warnings).
+
+| Question | Decision |
+| --- | --- |
+| Art for the new pieces | **Blender models**, made headless with the session 7/11 pipeline (`Tools/Blender/build_street.py`): BusShelter, Kiosk, WallLow, WallGarden, Statue, StatueBase, Island, ClockTower, Crane, SignPylon, GateArch, Obelisk, Billboard, each the size of its collision box, in `Streamed/Props` (they stream with both city kits). The cannoneer statue (a figure holding a cannonball up) and the billboard's cannon-and-burst picture are this game's own; no text, no brands |
+| Walls | **One piece stretched along each wall** (its brick courses run lengthwise), not tiled modules: hundreds of walls would cost too many triangles on phones |
+| Junction monuments | The island (`PropKind.Steps`, square and under 0.5 m) gets the Island model, the statue box the StatueBase with the Statue on it; a courtyard statue is the Statue alone, scaled by its height |
+| First download | **Not shrunk** (claude's call): the big textures in the build report cost 10–60 KB each once gzipped; the wasm is the bulk |
+| Deck correction | Explained, not changed: bots' friendly shoves on the deck |
+| Bots down ladders | **Bots take a ladder down** from the roof they stand on to a goal below, when one's top is within 30 m (`BotBrain.LadderDown`); otherwise they still walk off the edge |
+| UI kit | Built (`UiKitBuilder`, `Resources/UiKit.asset`): the HUD's pills, popups and the Bumpo font from the hyper-casual GUI pack |
+| GDD | Still refused to this account (not shared); waits for the owner |
+| Left out | The deferred items (a real replay, an emote wheel, the game's own sounds) |
+| Builds | **Only the Poki third-person build** (`BuildPokiThirdPerson`) until the owner asks for others (owner: "we might be going forward with only that, while the game is not fully done building for all just waste time"). The isometric Poki, CrazyGames, YouTube and web builds are not made |
+
+Session 18 (owner, 2026-12-07): "continue the derived plan of m3 from last session" (the plan in
+`~/.claude/plans/jaunty-waddling-wilkinson.md`: Phase A guns, Phase B throwables; destruction and cars later).
+
+| Question | Decision |
+| --- | --- |
+| Guns | **The art pack's other seven** (Tec-9, Desert Eagle, Double Barrel, M16, Dragunov, Minigun, M79): rows in `guns`, starting numbers (plan's table). The twelfth has no art and waits. New `ItemType` values are **appended after the vests** (so no old byte moves); `Items.IsGun`/`Gun`/`FromGun` handle the two runs |
+| M79 | A gun whose bullet **bursts** where it ends (a fighter, a wall or its reach): `GunStats.explosive`, `explodeRadius` 3.5; the blast is `Explode` (splash only, the owner can be hurt, the kill feed names the M79). Its ammo is `AmmoKind.Explosive` ("ROCKETS"), now a pickup (`ItemType.AmmoExplosive`) dropped by the piñata like the others |
+| Throwables | **One kind carried at a time, with a count** (`Fighter.throwableKind`, `throwables`): walking over the same kind tops it up; another kind needs **Use** (the carried stack goes down behind, like a gun swap). `ThrowableStats[] throwables` replaces the flat grenade fields: Frag (3 s, 4 m, 100), **Smoke** (pops after 1.5 s, a 5 m cloud for 10 s, no damage), **Sticky** (sticks to the first wall or ground, 1.2 s later a 2.5 m, 130 blast; not to fighters) |
+| Smoke | **Bots cannot see through it** (`MatchSim.Smokes`, `BlocksSight`, checked in `BotBrain.Tactics`; authority only, not sent); players see big slow puffs (`SimEventKind.Smoke`). Hearing is unchanged. Bots throw smoke and sticky like a frag for now |
+| UI | The touch button reads THROW (was NADE), "G throw" on the home line, the items line names the carried throwable. No prompt for Use-swapping a throwable yet |
+| Protocol | 9 |
+| Popups and texts (owner: "proper UI and text, like fortnite popups and texts etc so game looks polished") | **Our own words and the UI kit's art, nothing copied** (`RushHud.Popups.cs`): a knockout card low in the middle (KNOCKED OUT, the victim, the gun and your total; DOUBLE/TRIPLE KNOCKOUT within 5 s, with the kit's word art GREAT/EXCELLENT/AWESOME, NICE for a head-shot finish), pickup toasts on the left coloured by rarity (from the inventory's changes: guns, ammo, throwables, heals, vests), announcement ribbons under the top pills (LAUNCH!/BACK IN!, 1 MINUTE LEFT, 30 SECONDS!, 5..1, YOU TOOK THE LEAD!/LEAD LOST), pills behind the kill-feed lines and the instructions, and an end splash for the 3 s before the results card (the crown, the spinning shine and the kit's WIN art; otherwise your place, #N of 24). The old YOU WIN!/TIME UP!/MATCH OVER top banners gave way to it (the training keeps TRAINING DONE!). **Then (owner: "panels and large text meshes are covering the center of screen and enemies")**: nothing in the middle band any more. The knockout card is a small card on the right under the minimap (streaks in its title line; the word art went), toasts small and low on the left, the ribbon a slim band under the top pills, the end splash small at the top; the phase banner Heading (was Title), its line and the pick-up prompt Caption (were Label), the prompt just above the slots (228, was 330), the reload bar gone (the crosshair's ring shows it; the bar is for heals, low). In the world: name tags 2.6 (were 4.5), within 22 m (were 40), never over your own head; damage numbers 3.6/4.8 (were 6/8.5), popping 1.25× (was 1.6×); the knockout's comic pop 0.6 and stars 0.7 of their size |
+| Text to the sides (owner: "those text should be moved to side of screens instead") | The phase line, its instructions (on a dark backing) and the announcement band in a column on the left under the kill feed (`LayoutMatchHud`'s `column`); the pick-up and ladder prompt on the right edge between the minimap and the touch buttons; the heal bar low on the left. Nothing of the HUD's text in the middle any more |
+| Free cannons (owner: "a visible area should always be in front of empty canons so user can identify them") | While the own fighter is on the deck, every free cannon shows a pulsing green pad where you climb in, a soft column of light over it, and (fixed directions) a ripple of gold dots the way it fires (`MatchViews.FreeCannons`); taken cannons show nothing |
+| Respawn on the deck (owner: "dont put him directly in the canon instead he should be able to walk in one himself") | **`respawnOnDeck`** (on): a knocked-out brawler comes back on the deck (a random spot behind the row) and walks into a free cannon of their choosing; still walking after `respawnDeckSeconds` 12 they are put in the nearest free one; once in, it fires by itself after `respawnAimSeconds` as before (`Fighter.deckUntil`, `Seat`). Off: straight into their own cannon (sessions 5-17). Bots board within 0.3-1.5 s |
+| Fixed cannon directions (owner: "every canon is supposed to fire in a specific direction so choosing a canon becomes a task as well but keep this functionality on a bool") | **`cannonFixedDirections`** (on): the 24 cannons fan out over the city, the row's ends to `cannonFanWidth` 0.85 of the map's half width either side (`MatchSim.CannonHeading`); a cannon aims along its line at any distance and at most `cannonLaneAngle` 7° either side (`MatchSim.CannonLane`, applied by the rules at the launch and by the cannon view's aim, so the drawn path is the flight). The deck's line names where the cannon in reach fires ("This one fires toward …", `MatchRunner.CannonGoesTo`). Bots pick their landing first and then the free cannon whose line passes nearest it |
+| Narrow gaps (owner: "some colliders wrongfully blocking path, while visible there was a path") | **Closed in the layout**: Map 1 had 42 strips of open ground 0.12–1.05 m wide between two solids (24 of them a yard's car 0.7 m off its garden wall; crates 0.57 m off buildings, container maze gaps, kiosk and hot dog cart, planter and shelter, hedge and tree), which look like a way through but are narrower than a fighter (1 m). `MapLayout.CloseNarrowGaps` (new layout only, before the grid is built) slides the smaller prop until it touches the other (or opens the gap to 1.25 m if that would hit something), taking anything stacked on it along; buildings, landmarks, statues and fountains never move. 89 moves, none left |
+
+Session 19 (owner, 2026-12-07): "instead of making cars driveables, lets just make them destroyable and add a skateboard
+or cycle type vehicle that user can equip or dequip using a button and for traveling".
+
+| Question | Decision |
+| --- | --- |
+| Cars | **Not driven: breakable** (replaces the GDD's "cars to get into and crash"). Every parked car and truck (`PropKind.Car`, in `MapLayout.CarProps` order) takes the damage of each bullet that stops at it and of blasts (`blastsOnCars` 2.5 times a fighter's share), smokes under `carSmokeShare` 0.6 of its health, burns under `carBurnShare` 0.3 and blows up `carBurnSeconds` 5 s later, or `carChainDelay` 0.15-0.4 s after it reaches 0 (so a row goes off one after another). The blast (`carBlastRadius` 5.5 m, `carBlastDamage` 95) is measured from the car's nearest point, flings like a frag and credits whoever damaged the car last (the kill feed shows a blast). `carHealth` 260, trucks `truckHealthScale` 1.7x. Nothing breaks on the deck or after the whistle. `carsBreak` off: plain cover |
+| Wrecks | **The wreck keeps the car's collision** (claude's call): movement, prediction, the bots' paths and sight lines never change mid-match, and the wreck is still cover. Drawn as the same kit model scorched dark (`MapDresser.Wreck`), thrown up by its blast, settling `wreckSink` 0.25 m low and askew, burning 9 s and smoking 30 s; in the blockout a scorched box |
+| What travels | Only the stage changes (`SimEventKind.Car`: whole, smoking, burning, wreck); health stays on the authority. A late joiner (M2) will need the stages in the welcome |
+| Skateboard or cycle | **A skateboard** (claude's call): there are no riding clips for a cycle, a board needs only a standing pose; modelled in Blender (`Resources/Props/Skateboard.fbx`, 1,508 tris, painted the fighter's colours) |
+| Getting one | **Every fighter carries one** (`board`): **Q** on desktop (Q was a second heal key; H stays), **BOARD / GET OFF** on touch (left edge, above DANCE). A fresh press gets on standing on the street or the deck, or off. **Firing, aiming, throwing or healing gets off** (the gun comes up the same tick), so do a fling, a hit of `boardFallDamage` 30 or more, and riding into a wall faster than `boardCrashSpeed` 7.5 m/s (thrown off, cartoon style). No parkour or ladders on a board; a jump is an ollie |
+| Riding | `boardSpeed` 10 m/s (sprint 7), pushing up at `boardAccel` 7 m/s², carving round to the stick at `boardTurnRate` 230°/s (a turn, not a slide), gliding at `boardGlide` 3 m/s² with the stick let go, braking at `boardBrake` 14 with it pulled back. In the motor (`MotionFlags.Board`), so the client predicts it. Drawn side-on on the board (75°), head to where it goes, leaning into carves, gun low |
+| Bots | Ride to goals further than `boardBotRide` 45 m with nobody in sight, off within `boardBotOff` 12 m, in a fight (a shot gets them off anyway), to heal or at a ladder; ease off before sharp turns; off when stuck. They step away from burning cars within the blast's reach. They do not shoot cars on purpose yet |
+| Protocol | 10 (the snapshot's flags are a varint now: `SnapFlags.Board` is bit 16) |
+
 Design switches and tunables belong in the settings asset (`CannonSettings`, `Resources/CannonSettings.asset`, menu
 Cannon City/Settings, read through `.Current` at use time like Ricochet Rush's `RicochetSettings`), not in constants
 or `#if`s.
@@ -282,7 +342,7 @@ Copy files in, never link or edit them in place. Copied code moves to namespace 
 | `CannonCity/Resources/Props` (11 FBX, session 7) | Modelled for this game in Blender (`Downloads/CanonCity.blend`, through the Blender MCP; build scripts in `Tools/Blender`) | `Cannon` (4,972 tris: carriage with spoked wheels, barrel on its trunnions; empties `Carriage`, `Barrel`, `Muzzle`, `FuseTip`), `Parachute` (1,904: 10 gores PanelA/B, lines; empty `Canopy`), `FxPuff`, `FxRing`, `FxBurst`, `FxStreak` (36–390 tris, no colours), `WaterTower`, `UtilityPole` (empties `Wire0..2`), `Awning`, `FireEscape`, `SolarPanel` (these five city props moved to `Streamed/Props` in session 16: they stream with the city kit). One colour role per mesh in its name (`Barrel__Paint`); vertex colours `AO` = ambient occlusion baked in Cycles, remapped 0.45–1. Imported by `PropImportSetup`. **Blender 4.5's FBX export with `bake_space_transform` breaks nodes two levels deep (the cannon's and parachute's meshes): re-export those only with `Tools/Blender/export_fix.py`** |
 | `CannonCity/Animations/Mixamo/Extras/Standing Melee Punch.fbx` | `D:\Fun-Factory/Character/NewCharacters/Locomotion Pack` | Mixamo punch. `Character/Breathing Idle.fbx` was left out: 35 MB with a whole character mesh, and we have a Mixamo idle |
 | `CannonCity/Characters/Kadeo` (session 10) | `D:\Fun-Factory\Assets\Character\Kadeo` (the owner's character, metas kept: no GUID clash) | `Kadeo.fbx` (Humanoid, avatar from the file, readable, no materials), `Kadeo_Outfit_Main.png`, `Kadeo_Face.png`, `Kadeo_Hair.png`. Sources only: nothing references them in a build. `KadeoKitBuilder` makes `Generated/Kadeo` (`Kadeo.prefab`, `KadeoBody.asset`, `KadeoOutfit.png` 512 DXT1, `KadeoRegions.png` 512 RGBA, `KadeoFace.png` 512×256, two materials), which ship through the fighter kit. The Night and Summer outfits were not copied |
-| `CannonCity/Streamed` (session 16) | Moved out of `Resources` (GUIDs kept) | `CityKit.asset` (was `Resources/CityKit.asset`), `CityKitLite.asset` (the phones' copy, made by `CityKitBuilder`), `Props/` (the five Blender city props). Nothing here ships in the first download: each kit is an Addressables group (`City`, `CityLite` in `Assets/AddressableAssetsData`) built into one bundle with everything it references |
+| `CannonCity/Streamed` (session 16) | Moved out of `Resources` (GUIDs kept) | `CityKit.asset` (was `Resources/CityKit.asset`), `CityKitLite.asset` (the phones' copy, made by `CityKitBuilder`), `Props/` (the five Blender city props, and session 17's thirteen street pieces). Nothing here ships in the first download: each kit is an Addressables group (`City`, `CityLite` in `Assets/AddressableAssetsData`) built into one bundle with everything it references |
 
 Not usable: UFE's Mike and Mecanim Bot clips are Generic (3ds Max biped bones), so they were not copied.
 
@@ -453,6 +513,50 @@ against one built before the kit lands and dressed when it does, the lite kit, w
 streamed files); `Tools/Blender/ccprops.py` exports the five city props to `Streamed/Props`; `.gitignore` keeps
 `Assets/StreamingAssets/aa*` and the content-update state out.
 
+**Session 17 additions:** `MapDresser.DressProp` dresses `Shelter` (open side to the nearest street's middle,
+`NearestStreet`), `Kiosk`, `Wall`, square low `Steps` (the Island), `Statue` (with `StatueBase` at junctions) and
+`Landmark` (`DressLandmark`: the crane unscaled, turned so its `Jib` empty points over the site, -x) with
+`FitProp` (a Blender prop stretched into an axis-aligned box, turned by a multiple of 90°, by its mesh bounds,
+`PropBounds`); `MapView`'s `NeonColours`, `CarColours`, `StatueColours`, `WallColours` are internal for it; `PropKit`
+roles `Glass`, `Grass`, `Stone`; `BotBrain.LadderDown` and `_ladderDown` in `FollowPath`; TMP `textWrappingMode`
+instead of `enableWordWrapping`; `M1Probe` (the 13 new props in `PropNames`, bots' climbs down in the bot matches,
+the deck shoves next to the deck corrections). Blender: `build_street.py`, `make_street.py`, `check_street.py`,
+`render_street.py` (`Builds/Previews/m1_street_art*.png`), `ccprops` roles and `STREAMED`;
+`Downloads/CanonCity_street.blend`. `Resources/UiKit.asset` (built).
+
+**Session 18 additions:** `GunKind` Tech9..M79 and `ThrowableKind` (Core); `GunStats.explosive`/`explodeRadius`,
+`ThrowableStats`, `throwables`, `Throwable(kind)` (the flat `grenadeFuse/Radius/Damage`, `maxGrenades` are gone);
+`ItemType` Tech9..M79, `AmmoExplosive`, `Smoke`, `Sticky` appended; `Items.IsThrowable`/`Throwable`/`FromThrowable`,
+`AmmoItem` for Explosive; `ProjectileKind` Smoke, Sticky; `Projectile.stuck`; `SimEventKind.Smoke`;
+`MatchSim.SmokeZone`/`Smokes`/`StepSmokes`/`BlocksSight`/`Stick`/`PopSmoke`, `Explode(..., gun)`, explosive bullets in
+`StepBullets`, `TakeThrowable`; `LootSystem` rows for the nine new items; `PrivateState.ammoExplosive`/
+`throwableKind`/`throwables`, protocol 9; `BotBrain` smoke sight and throwable wants; `MatchViews.ThrowableModel`/
+`ThrowableColour`, the throw ring sized by the carried kind (`Throw(..., radius)`); `MatchEffects.SmokeCloud`, `Kick`/
+`Pitch` per gun, an explosion ends its M79 round; `FighterView.Long` (rifle hold for the long guns); `FighterKitBuilder`
+loads the seven models; `M1Probe.Content` (every gun and throwable: stats, item round trip, model, in the loot;
+in `Run`, `RunQuick`, `RunSim`) and throwable pickups by kind and smoke clouds in the bot matches. Blender:
+`build_items.py` `smoke()`/`sticky()`, `Resources/Props/Smoke.fbx` (648 tris) and `Sticky.fbx` (544),
+`Builds/Previews/items_blender_m3.png`.
+
+**Session 19 additions:** `CannonSettings` ("Skateboard": `board`, `boardSpeed`, `boardAccel`, `boardGlide`, `boardBrake`,
+`boardTurnRate`, `boardCrashSpeed`, `boardFallDamage`, `boardBotRide`, `boardBotOff`; "Breakable cars": `carsBreak`,
+`carHealth`, `truckHealthScale`, `carSmokeShare`, `carBurnShare`, `carBurnSeconds`, `carChainDelay`, `carBlastRadius`,
+`carBlastDamage`, `blastsOnCars`, `wreckSink`); `InputButtons.Board`, `MotionFlags.Board`/`BoardHeld`, `SimEventKind.Car`,
+`CarStage`; `FighterMotor` `BoardToggle`, `Carve`, `BoardWall` (inside `Step`); `MapLayout.PropSolid`, `CarProps`;
+`Sim/MatchSim.Cars.cs` (`CarState`, `Cars`, `SetUpCars` from `Begin`, `CarOfSolid`, `ShotSolid`, `DamageCar`, `StepCars`,
+`BlastCars`); `Bullet.wallSolid`, hitscan's `endSolid`, `Explode(..., ownSolid)`; `Damage` knocks a rider off; heals
+cancelled on a board, no emotes on one; `SnapFlags` is a uint written as a varint, `SnapFlags.Board`, protocol 10;
+`MatchClient` draws the own Board and Flung from the prediction; `BotBrain` (`WatchCars`, `Board`, a wider waypoint
+reach riding, off when stuck); `PlayerControls` (Q, `TouchControls.BoardTap`); `RushHud.Touch` BOARD/GET OFF, "Q board"
+on the home line; `FighterView` (`BuildBoard`, `Ride`, the side-on stance, the lean about the travel, the legs idle,
+the low gun); `MapDresser` (`Place`/`FitBox` into another parent, `CarArt`, `Cars`, `Wreck`, `DressProp(p, index)`);
+`MapView` partial + `Game/World/MapView.Cars.cs` (`ResetCars`, `SetCarStage`, `StageOf`, `AnimateCars`, `RedrawWrecks`
+after `Dress`); `CartoonFx.Puff(..., tint)`; `MatchEffects` flame pop and black smoke on Car events; `MatchRunner`
+routes Car events, resets and animates the cars. `M1Probe.Skateboard` (on, speed, carve, glide, brake, off by firing, a
+crash into a wall; in `Run`, `RunQuick`, `RunSim`), cars and boards counted in the bot matches, Skateboard in
+`PropNames`. Blender: `build_items.py` `skateboard()`, `render_items.py` options `items=`, `fit=`, `low=`,
+`Builds/Previews/items_blender_skateboard.png`.
+
 **Shaders in the bundles:** a bundle carries its own copy of every shader its materials use that lives in
 `Resources` (ToonLit, the sky, URP Lit for the packs' original materials), compiled with only the variants those
 materials need (ToonLit: no keywords). The game finds its shaders with `Shader.Find` once at start and keeps them
@@ -511,11 +615,16 @@ and a phone stream afterwards; `python Tools/build_sizes.py Builds/WebGL_Poki` l
 `python Tools/zip_build.py` (writes `Builds/CannonCity_Poki_<date-time>.zip`),
 `python Tools/youtube_split_build.py Builds/WebGL_YouTube`.
 
-## Next: finish M1 (its own chat), then M3 and M4, then M2 (owner, 2026-12-02: online after the gameplay)
+## Next: M3 (content), then M4, then M2 (owner, 2026-12-02: online after the gameplay)
+
+**M1 closed by owner decision (2026-12-07, session 18), gate unplayed:** the owner chose to skip the gate's own
+playtest ("fun against bots, 30 fps on a mid-range phone in portrait") rather than hold M3 on it, and will report
+any bug found later. Everything below this line (the "Session N follow-ups (play it)" items, items 1–5) is **M1
+polish backlog**, not a blocker: play it when there's time, file what's wrong against the session that built it.
 
 M1's list from the GDD (high follow camera, portrait and landscape, cannon launch, 4 guns and a frag grenade, Map 1
 blockout, zone, knockouts, 15 bots, every input through the Local backend with lag) is in code since session 3.
-**Gate still open:** fun against bots, and 30 fps on a mid-range phone in portrait. To do, roughly in this order:
+Backlog, roughly in this order:
 
 00. **Session 9 follow-ups (play it):** does the city still feel empty after 30 s with 24 fighters and two bots
    sent to you (`botSeekers`, `botSeekRange`, `botSeekAfter`); is it too much once the ease-in ends; the TURN YOUR
@@ -554,11 +663,11 @@ blockout, zone, knockouts, 15 bots, every input through the Local backend with l
    from the palm measured each frame; tune the grip offsets in `FighterView.HoldGun` if a hand misses), shot markers,
    the parachute, the cannon blast, the props in the warmer light. **The GDD needs access** (see the top): then
    bring in sessions 5–7.
-0b. **Load in pieces: done in session 16** (Addressables; see its decisions table and the 0f follow-ups). Left
-   for later, if the first download should shrink further: the wasm (engine and code, 8.7 MB of the 13.1 MB) is now
-   the bulk; in the data file the biggest pieces are Kadeo's region map (`KadeoRegions.png`, 1.3 MB uncompressed
-   RGBA in the build report), the tutorial's `radial_lines.png` (1 MB) and `Hand.png`, the fat guy (`?body=fat`) and
-   the three dances (could stream with the city); the CrazyGames, YouTube and web builds were not rebuilt.
+0b. **Load in pieces: done in session 16** (Addressables; see its decisions table and the 0f follow-ups). The wasm
+   (engine and code, 8.7 MB of the 13.1 MB) is the bulk of the first download. The textures at the top of the build
+   report are big only uncompressed: session 17 measured them gzipped (`KadeoRegions.png` 20 KB, `KadeoFace.png`
+   10 KB, `radial_lines.png` about 60 KB, `Hand.png` 27 KB), so shrinking them is not worth it. The web build was
+   not rebuilt.
 
 0c. **Session 13 follow-ups (play it):** the third-person build's locomotion (strafing with the camera, a sprint
    sideways turning the body, no backwards sprint, the backpedal at 0.75, the feet stepping round past 50° and
@@ -573,6 +682,8 @@ blockout, zone, knockouts, 15 bots, every input through the Local backend with l
    much (`botEmoteChance`, the deck); the winner's dance and the camera on it before the card; the kill cam's slow
    motion (0.3 for 1.2 s, then the catch-up at 2.5× looks like a fast-forward: too much?) and the ragdoll in it; the
    tip in the air and the get-up after a grenade; with `?lag=150` your own shots flash at once and are never doubled.
+   The deck's 0.87 m worst correction (session 14) is a bot's friendly shove (a punch: 5 m/s and a hop), which no
+   prediction can know; session 17's probe saw it within a second of a shove. Left as it is.
 0e. **Session 15 follow-ups (play it):** the new blocks in a fight (three ways through, alleys 4.5–5 m, passages 5 m,
    cover round the courtyards; too busy for the isometric camera?), the trucks and roadworks in the lanes and the
    junction statues (do they break up the streets without making a maze of them; cars in M3 must get round them),
@@ -590,8 +701,62 @@ blockout, zone, knockouts, 15 bots, every input through the Local backend with l
    blocks for the tall buildings and the skyline, the procedural effects; `?art=lite` shows it on a desktop) and
    memory; a second visit (the bundles come from the browser cache: seen in the pane); `?art=none` and
    `?artdelay=N` for testing. On Poki: that its upload takes the `StreamingAssets` folder and serves the `.bundle`
-   files compressed (its CDN). Rebuild CrazyGames and YouTube (their bundles are LZ4) and check them; the YouTube
-   split script leaves `StreamingAssets` alone, and Playables' file rules were not checked.
+   files compressed (its CDN). When other portals are built again (owner's word only): CrazyGames and YouTube bundles
+   are LZ4; the YouTube split script leaves `StreamingAssets` alone, and Playables' file rules were not checked.
+0g. **Session 17 follow-ups (play it, in the third-person build):** the new street pieces in a fight (the bus
+   shelters' glass and the newsstands at the corners, the walls stretched along the yards, the junction monuments
+   and their islands, the six landmarks from the cannon and the flight; whether the stretched walls look right at
+   20–30 m), the HUD with the UI kit (pills, popups, the Bumpo font; was the plain look better?), bots climbing down
+   ladders to you, and the swap's hitch on a phone (`Dress()` is 548 ms in the editor with 2,614 pieces, was 291 ms
+   with 2,278).
+0h. **Session 19 to run (needs 3+ GB free, no editor on this project):** `Unity.exe -batchmode -quit -projectPath .
+   -buildTarget WebGL -executeMethod CannonCity.EditorTools.M1Probe.RunSim -logFile Logs/m1_probe.log` (it imports
+   `Skateboard.fbx` and the two new scripts; its Skateboard step and the bot matches' car and board lines are new),
+   then `BuildPokiThirdPerson`. **Play it:** Q / BOARD, the speed and the carve (`boardSpeed`, `boardTurnRate`), the
+   side-on pose on Kadeo (`FighterView.BoardStance` and the deck height are guesses from the model's numbers, not seen),
+   getting off by firing, a crash into a wall; shooting a car until it smokes, burns and goes up, a chain along a
+   row of parked cars, the wreck's look (the scorched kit model) and the fire's cost on a phone (at most 6 burning cars
+   emit, within 75 m). Then: bots shooting cars near players on purpose, cars in the tutorial's street.
+0i. **HANDOFF (session 19 stopped here; the owner tests everything at the end):**
+   - **Done in code, compile-checked (editor):** `GunKind.Bazooka`/`ItemType.Bazooka` (appended; rocket 30 m/s, 4.5 m
+     blast, rarity 3, Explosive ammo, loot weight 0.5/2; `FighterKitBuilder` loads `Resources/Props/Bazooka.fbx` with
+     muzzle +Z and its grip (0, -0.119, -0.217); `FighterView.ShowGun` paints a gun without materials; shoulder hold;
+     puff trail in `MatchEffects`). `ThrowableKind`/`ItemType`/`ProjectileKind` Impulse, FireBomb, Flash (appended;
+     `ThrowableStats` `fling`, `impact`, `fire`/`fireSeconds`/`fireDamage`, `flash`/`flashSeconds`; `MatchSim.Detonate`,
+     `PopFire`/`StepFires`/`Fires`/`InFire`, `PopFlash` sets `Fighter.blindUntil` on bots; `Explode(..., fling, down)`;
+     events `Fire`, `Flash`; flames in `MatchEffects.UpdateFires`; white screen `RushHud.Match` `_flashWhite` from
+     `MatchRunner.FlashStrength/FlashUntil`). `stickToFighters`: `Projectile.stuckTo/stuckAt`, `ThrownInto`.
+     Breakables: `MapCollision.SetOff/IsOff/ResetOff` (queries and rays skip off solids), `MapLayout.Breakable`,
+     `BreakableProps`, `MatchSim` `SetUpBreakables`/`DamageProp`/`BreakProp` (stacked ones break too, pickups on top
+     drop), event `Broke` (the client switches the solid off at once, `MatchClient.ReadEvents`; `ResetOff` on welcome),
+     settings `propsBreak`, `crateHealth` 70, `barrierHealth` 110; view `MapView.Break`, `MapDresser.Breakables`,
+     blockout crates/barriers as boxes of their own (`BreakableBox`). Bots: `ThrowNow` by kind (smoke at their feet when
+     fleeing, sticky close, flash/bounce mid range), not smoke/flash behind cover, blind = no targets (`Tactics`),
+     `CarBeside`/`_carShot` (shoot a smoking/burning car within 3.2 m of the target, never one near themselves), fires
+     avoided like burning cars. Blender (helper): `Bazooka`, `Impulse`, `FireBomb`, `Flash` in `Resources/Props`
+     (`build_items.py`; sheet `Builds/Previews/items_blender_m3b.png`).
+   - **Not checked yet:** `compile_check.py webgl` after the second part (only the editor pass ran); the protocol is
+     still 10 though events `Fire`, `Flash`, `Broke` and new item/gun bytes were added: **bump `NetProtocol.Version`
+     to 11** with a doc line. `M1Probe`: add Bazooka/Impulse/FireBomb/Flash to `PropNames` and its Content step should
+     pick them up; count breaks, fires, flashes in `BotMatch`.
+   - **`Truck`, `PoliceCar`, `Sandbags` are built** (helper, street pipeline): `Streamed/Props/*.fbx`, CHECK OK, bounds
+     equal their boxes (Truck 3 × 2.9 × 8.5, PoliceCar 2.1 × 1.5 × 4.4, Sandbags 3 × 1.1 × 0.8, long along Unity x),
+     names in `ccprops.STREAMED`; roles: Truck cab Paint, cargo PanelB; PoliceCar White/Dark body, light bar PanelA (red,
+     on its right) and PanelB (blue); Sandbags Paint (khaki) and PanelB ties. Sheets `Builds/Previews/m1_street_art_m3.png`
+     and `_top.png`. Not hooked into `MapDresser` yet; rebuild the kits with `StreamSetup.Rebuild` (they stream with the city kit).
+   - **Left to do:** (1) hook the truck art: in `MapDresser.DressProp` big cars (`size > 6 m`) use `FitProp("Truck", ...)`
+     with the car colour, and `CarArt`/`Wreck` must re-place a Blender prop too (today it re-places a `CityKit.Piece`);
+     (2) police checkpoints: a new appended `PropKind.Sandbags` (sandbag wall, `SolidFlags.Solid`, about 1.1 m) and a
+     police car as a `PropKind.Car` with colour byte 8 (`MapDresser` -> `FitProp("PoliceCar", red, blue)`; `MapView`
+     box colours must handle 8), placed by `MapLayout.ShooterSegment` as a third choice for the second lane blocker
+     (sandbags U, a police car, a barrier), map layout change; LayoutMeasure kinds list; (3) the HUD prompt for swapping
+     a throwable with Use (`RushHud` pick-up prompt: "E SWAP FOR <title>" when standing on another kind while carrying
+     some); (4) open shopfronts: **skip** unless new building art (a building is one collision box and its kit model is
+     solid: an open front would let fighters walk into drawn walls); (5) breakable windows: skip (no glass the bullets
+     meet: the bus shelters stop no shots); (6) CLAUDE.md decisions table rows for this second part (only this handoff
+     records it), and the session 19 log's Verified/Not verified.
+   - Then the testing the owner asked to leave to the end: `M1Probe.RunFighter` (rebuilds the fighter kit with the
+     bazooka; needs 3+ GB free), `StreamSetup.Rebuild`, `BuildPokiThirdPerson`, play.
 1. **Play it.** Owner playtest on desktop and a phone (portrait). Watch: camera distance and lead in portrait, touch
    sticks and auto-aim, cannon drag, match pace (bot-only matches end in 3–5 min against the GDD's 6–8: bots fight
    from the first seconds; tune `botSightRange`, bot skills and the loot odds in the settings asset), the see-through
@@ -602,18 +767,14 @@ blockout, zone, knockouts, 15 bots, every input through the Local backend with l
 3. **Missing from M1: done in sessions 13 and 14** (roof ladders both ways, bots on ladders, the kill cam with
    slow motion, landing dots, flinches, get-ups after blasts, emotes and the victory dance, own shots ahead of the
    authority; play them, see the session 13 and 14 follow-ups). Left for later: a real replay (the slow motion
-   only slows what is drawn: it cannot rewind to before the knockout), bots coming down ladders (they walk off the
-   roof), and emote picks (a wheel, more dances, cosmetics in M4).
-4. **Map and art:** the layout pass is done (session 15: three lanes, cover every 8–10 m, sightline breakers,
-   landmarks, climbable props; play it, see the session 15 follow-ups). Left: **art for the new pieces**, boxes in
-   `MapView` for now (bus shelter, newsstand, low and garden walls, the junction statues and islands, the six
-   landmarks; kit pieces or Blender models through `MapDresser`, which session 15 did not touch; the trucks are
-   `PropKind.Car` 8.5 × 3 m, so the dresser stretches its big vehicles to 3 m wide); tune the city look in the
-   settings (`neon`, sky, haze); run Build UI Kit for the HUD pills (mind the Poki 20 MB budget); City Kit pieces or
-   Ricochet Rush's `CityBuilder` remain options. GDD items the pass left out: open shopfronts 2–3 m deep (a building
-   is one box in the collision), a police checkpoint with sandbags, and the breakables (M3).
-5. Replace Jet Rush's music and effect recipes in `RushSynth` when the game has its own sounds; fix the three
-   `enableWordWrapping` obsolete warnings in `RushHudPrimitives` when touching it.
+   only slows what is drawn: it cannot rewind to before the knockout) and emote picks (a wheel, more dances,
+   cosmetics in M4). Bots come down ladders since session 17.
+4. **Map and art:** the layout pass (session 15) and art for its new pieces (session 17, Blender models through
+   `MapDresser`) are done; the UI kit is built (session 17). Left: the trucks are `PropKind.Car` 8.5 × 3 m, so the
+   dresser stretches its big vehicles to 3 m wide (a Blender truck if that looks wrong); tune the city look in the
+   settings (`neon`, sky, haze). GDD items the pass left out: open shopfronts 2–3 m deep (a building is one box in
+   the collision), a police checkpoint with sandbags, and the breakables (M3).
+5. Replace Jet Rush's music and effect recipes in `RushSynth` when the game has its own sounds.
 
 M2 (online over Poki's peer-to-peer library) builds on the net session as it is: add the adapter, a settings hash in
 the welcome, the full pickup list in the welcome for late joiners, snapshot deltas and relevancy (GDD: under
@@ -630,6 +791,10 @@ channel.
 - Portal calls only through `WebPortalBridge`; no break before the session's first match; every rewarded button says
   what it pays.
 - Verify with the compile check, then the editor, then a WebGL build on localhost; say which were done.
+- **Never stop a batch build part way** (session 17): it left `PLATFORM_CRAZYGAMES` saved and a half-written WebGL
+  build cache (`Library/Bee/artifacts/WebGL`), so the next Poki build shipped CrazyGames code (`[PlatformManager]
+  Platform: CrazyGames`, CrazySDK's site lock) while reporting success. If one was stopped, delete
+  `Library/Bee/artifacts/WebGL` before the next build, and check the platform line in the browser.
 - A batch build or import holds the project lock (`Temp/UnityLockfile`): tell the owner first, and never start one while
   an editor has this project open. This machine has 16 GB RAM and often other editors open; check free memory first.
   `Start-Process -Wait` hangs on Unity's child processes; call Unity.exe directly or use `-PassThru` + `WaitForExit()`.
@@ -1419,3 +1584,137 @@ the network); phones (the light tier picks the lite kit there; only forced with 
 upload and CDN serving the `StreamingAssets` folder; the CrazyGames, YouTube, web and third-person builds (not
 rebuilt: `Builds/WebGL_Poki_ThirdPerson` is still session 13's). Not committed by this session (the owner's `c740d50`
 took this session's files as they were at 02:24; everything after is uncommitted).
+
+### Session 17 (2026-12-07) — art for session 15's pieces, bots down ladders, the UI kit, the third-person build only
+
+The owner asked what was left, then: "start with point 1 and point 2, except build only after these 2 including art
+is finalized"; mid-build: "no need to build for all platforms ... for now just build for poki 3rd person".
+Decisions are in the session 17 table; code in "Session 17 additions".
+
+- **Point 1** (the M1 gate) is a playtest only the owner can do; this session checked what a probe and the browser
+  pane can (below). **Point 2:** the art, the UI kit, the deck correction, bots down ladders and the TMP warnings
+  are done; the first download was measured and left alone; the GDD is still refused (docs `read`: "not shared with
+  you").
+- **The models** were made by a helper agent in headless Blender (about 15 minutes): 13 pieces, 90–2,800 triangles
+  (the crane 2,552), every one the size of its box to 0.000 m, AO baked over a ground plane. Contact sheets
+  `Builds/Previews/m1_street_art.png` and `_landmarks.png`.
+- **Memory:** the kung fu editor and other apps left 0.8–1.1 GB free; the Unity steps waited until the owner freed
+  memory (1.8–3.7 GB free during them).
+
+**Verified:**
+- `compile_check.py` (editor): pass, after each part.
+- Headless `UiKitBuilder.Build` (font ok, pills ok), `StreamSetup.Rebuild` (full kit 18 Blender props; lite kit as
+  before; bundles in 19 s).
+- Headless `M1Probe.Run`, exit 0, no exceptions. The 13 props import at their boxes' sizes with their roles (the
+  crane's `Jib` empty at x +22 in Unity: Blender's -x is Unity's +x, which `DressLandmark` handles). Streaming: dressed
+  at once 2,614 pieces, 2,036 boxes in 55 renderers (session 16: 2,278 pieces, 2,926 boxes), 492 ms; dressed after
+  the kit lands in 548 ms (was 291). Two 24-bot brawls: 91 and 90 knockouts (session 14: 102 and 99 on the same
+  seeds; the session 15 city), placements 1–24 once each, 0.13 ms per tick; bots up ladders 5 and 1 times, **down 4
+  and 1**; 23 and 20 dances. Net session: on the deck 72 corrections, mean 0.023 m, max 0.868 m, **the bots shoved
+  the scripted player twice and the largest correction came within 1 s of a shove**; on foot 0.008 m mean; 8.0 KB/s;
+  slow motion as before. 40 of 40 ladders both ways; 0 of 3,200 arcs through a roof. Renders: `m1_view_flight` (the
+  clock tower on City Hall, the crane over the site, the junction islands and statues, the gate arches, the
+  billboard), `m1_district` (a shelter, a gate arch, a statue).
+- Headless `LayoutProbe.Run`, exit 0: `m1_layout_iso` (a courtyard statue on its island, a low wall),
+  `m1_layout_street`.
+- `BuildPokiThirdPerson` (after clearing the WebGL build cache, see the conventions): 5.1 min, 0 errors. First
+  download **13.66 MB** (was 13.07: the UI kit's sprites and font), then a desktop streams 2.48 MB, a phone 1.54 MB
+  (were 2.32 and 1.39: the new pieces). Zipped as `Builds/CannonCity_Poki_ThirdPerson_20261207-1200.zip` (17.8 MB).
+- That build on 127.0.0.1:8778 in the browser pane (hidden, so frames were driven from a timer:
+  `window.requestAnimationFrame` and `unityInstance.Module.requestAnimationFrame` replaced by a 16 ms timeout, then
+  `pauseMainLoop()`/`resumeMainLoop()`): `session_start` portal Poki, `art_streamed` tier Full, the home screen over
+  the dressed city with the UI kit's pills; a match (PLAY through `SendMessage('Match','Play')`): the deck behind
+  Kadeo in third person, then on a roof across from City Hall with the clock tower on it, the kill feed, the HUD's
+  slots. No exceptions in 20 s of play (the page's console hooked; the pane's console capture showed nothing).
+- The first two third-person builds of this session shipped CrazyGames code (a stopped CrazyGames build's cache),
+  found in the browser and rebuilt clean; the isometric Poki, CrazyGames and YouTube builds were not made (owner).
+
+**Not verified:** anything by hand (the pane cannot hold keys or the mouse): the new pieces in a fight, the UI kit's
+popups and results card, bots climbing down near a player, phones. Nothing committed.
+
+### Session 18 (2026-12-07) — M3 starts: seven guns, smoke and sticky throwables
+
+The owner closed M1 (gate unplayed) and asked to continue last session's M3 plan. Phases A and B are in code;
+destruction and cars stay a backlog for their own sessions (the plan file has their research). Decisions in the
+session 18 table, code in "Session 18 additions".
+
+**Verified:**
+- `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass.
+- Headless Blender: `make_items.py -- Smoke Sticky` built, baked AO and exported both into `Resources/Props`;
+  `check_items.py`: CHECK OK (one root each, meshes direct children with known roles and AO colours, centred, no
+  node transforms); contact sheet `Builds/Previews/items_blender_m3.png` (a grey-blue canister with a yellow band,
+  vent cap, lever and ring; a red dome on a metal rim over lime goo with a light on top).
+
+**Not verified:** nothing in Unity ran: about 1 GB of memory was free (session 14's probe died at 1.7 GB), so the
+fighter kit was **not rebuilt** (the seven gun models are not in `FighterKit.asset` yet: until it is, those guns draw
+no model in the hands) and `M1Probe` did not run. Next: with 3+ GB free and no editor on this project, run
+`Unity.exe -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod CannonCity.EditorTools.M1Probe.RunFighter
+-logFile Logs/m1_probe.log` (the kit, then the probe; its Content step must say every gun and throwable complete),
+then the Poki third-person build. Loot rows were added, so the probe's seeded numbers will differ from session 17's.
+No WebGL build, nothing played. Nothing committed.
+
+**Narrow gaps (later the same day):** measured offline (a .NET harness in the scratchpad compiling `MapLayout`,
+`MapCollision`, `NavGrid` and `MatchRandom` against Unity's CoreModule with a stub settings class, run under Unity's
+dotnet): every pair of street-level blocking solids with a gap 0.12–1.05 m wide, not filled by a third solid, where
+`Blocked` says a fighter cannot stand in the middle: 42 before, **0 after** `CloseNarrowGaps` (89 props slid, 0
+opened, 0 left; the map still builds in under 0.5 s). `MapCollision.Replace`; `MapLayout.NarrowGaps` in
+`M1Probe.MapStats`. Compile check passes. Not checked: places where a model is narrower than its collision box (a
+bus shelter's open side is a solid box: you cannot step under its roof; a courtyard statue's box is a little wider
+than the figure); those need the dressed city in Unity. The layout moved, so the probe's seeded numbers shift again.
+
+**Unity run (later the same day, after the owner freed memory):** headless `M1Probe.RunFighter`, exit 0, 0 compile
+errors. The fighter kit rebuilt: **11 guns**, every clip found. Content: **every gun and throwable complete** (stats,
+item round trip, model or Blender art, all in the loot of seeds 1-4). Map: 89 narrow gaps closed, 0 left. Two
+24-bot brawls finish (83 and 98 knockouts, placements 1-24 once each, 0.16-0.17 ms per tick; one 14 ms worst tick in
+the first); the new guns knock out (Minigun 17, Double Barrel 8 and 17, M16 8 and 15, Tec-9, Desert Eagle,
+Dragunov; no M79 knockout in either); throwable pickups Grenade 32/31, Smoke 9/15, Sticky 4/1, smoke clouds 6 and 5.
+Net session: on foot 0.007 m mean correction, 8.4 KB/s; deck as session 17. 0 of 3,200 arcs through a roof.
+
+**Popups and texts:** `RushHud.Popups.cs` (see the decisions table); `MatchRunner.MyVictim`/`MyKnockoutGun`/
+`MyKnockoutCount`; `RushHud.Match` builds and updates it, its end banners trimmed. Compile checks (editor, webgl)
+pass.
+
+**Cannons (owner's next requests):** `CannonSettings` `respawnOnDeck`, `respawnDeckSeconds`, `cannonFixedDirections`,
+`cannonLaneAngle`, `cannonFanWidth`; `Fighter.deckUntil`; `MatchSim.CannonHeading`/`CannonLane`, `Respawn` onto the
+deck, `Seat` starting the respawn's fire clock, the deck's time-out seat, the lane at the launch and in the cannon's
+yaw; `BotBrain` (`_landing`, `LaneCannon`, quick boarding mid-match, the plan reset on a deck respawn);
+`PlayerControls.CannonControls` aims along the lane; `MatchViews.FreeCannons`; `MatchRunner` (`DeckUntil`,
+`TakenCannons`, `CannonGoesTo`, `CannonFiresAt` from the own Boarded event mid-match); HUD deck and knocked-out lines;
+`M1Probe.BotMatch` counts boards mid-match and the time on the deck. Compile checks pass.
+
+**Verified (cannons):** headless `M1Probe.RunSim`, exit 0, 0 compile errors: content complete; two 24-bot brawls finish
+(86 and 79 knockouts, was 83 and 98: about 7 s a life now goes on the walk back; placements 1-24 once each); **83 and 77
+climbs into a cannon mid-match, 6.8 and 7.0 s on the deck on average** (nobody stuck); the scripted player walks back
+and climbs in too. Net session: on foot 0.008 m mean correction, 8.0 KB/s; on the deck the mean reads 1.6 m and the max
+165.6 m because the scripted player's respawn (the city to the deck) counts as one correction: the client snaps past
+3 m, as on any teleport. Ladders 40 of 40 both ways. `BuildPokiThirdPerson`: success, first download 13.90 MB, then
+2.48 MB desktop / 1.54 MB phone; zipped as `Builds/CannonCity_Poki_ThirdPerson_20261207-1355.zip` (18.0 MB), with
+the side-placed HUD text and the cannon changes. **Not verified:** any of it seen in a browser (the pane gets no
+frames while hidden) or played: the markers, the lanes in the cannon view, the deck prompt naming the place, the
+popups and the side column.
+
+### Session 19 (2026-12-07) — breakable cars and a skateboard instead of driving
+
+The owner: "instead of making cars driveables, lets just make them destroyable and add a skateboard or cycle type
+vehicle that user can equip or dequip using a button and for traveling". Decisions in the session 19 table, code in
+"Session 19 additions". Claude's calls: a skateboard rather than a cycle (no riding clips for a cycle), every fighter
+carries one, the wreck keeps the car's collision, firing gets a rider off.
+
+- **Cars** live in the rules (`MatchSim.Cars.cs`): the bullet's stopping solid (`Bullet.wallSolid`, hitscan's
+  `endSolid`) and blasts (`BlastCars`) find the car; a burning car's own timer, or 0 health, blows it up through
+  `Explode` with the car as its middle (`ownSolid`), which sets off the next cars. The view swaps the dressed model for a
+  scorched copy (static-batched pieces can be switched off one by one) and draws smoke and fire with `CartoonFx`.
+- **The board** is in `FighterMotor` (a motion bit, like the parkour), so prediction needs nothing new; the snapshot
+  flags were full (16 bits), so they became a varint (protocol 10). The rider is drawn on Invector's idle with the legs
+  still, side-on, the torso and head turned to the travel by `FighterIK`.
+- **The model:** a helper agent built `Skateboard` with the item pipeline (headless Blender 4.5, `make_items.py`), CHECK
+  OK, 1,508 triangles, 0.25 × 0.81 × 0.15 m, wheels 0.0765 m under its middle (`FighterView.BoardWheels`).
+
+**Verified:** `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass. The Blender
+skateboard's check and contact sheet (`Builds/Previews/items_blender_skateboard.png`: both tails up, four wheels on the
+ground, a flame under the deck).
+
+**Not verified:** nothing ran in Unity: about 1.1 GB was free with the kung fu editor open (session 14's probe died at
+1.7 GB), so `Skateboard.fbx` has no .meta yet, the probe's new steps never ran and no build was made. The riding pose,
+the wrecks and the fire are unseen; the bots' riding (overshooting corners at 10 m/s on the A* paths) and car avoidance
+are unmeasured. Nothing committed.

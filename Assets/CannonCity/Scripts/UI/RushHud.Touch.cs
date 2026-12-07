@@ -19,7 +19,8 @@ namespace CannonCity
         private RectTransform _touchRoot;
         private RectTransform _leftBase, _leftKnob, _rightBase, _rightKnob;
         private HoldButton _fire, _jump, _crouch, _scope, _grenade, _dive;
-        private GameObject _reload, _heal, _use, _dance;
+        private GameObject _reload, _heal, _use, _dance, _board;
+        private TextMeshProUGUI _boardLabel;
         private TextMeshProUGUI _useLabel;
         private int _leftFinger = -1, _rightFinger = -1, _cannonFinger = -1;
         private Vector2 _leftOrigin, _rightOrigin, _cannonLast;
@@ -52,12 +53,12 @@ namespace CannonCity
             _jump = Hold("Jump", "JUMP", RushUi.Blue, new Vector2(1f, 0f), new Vector2(-260f, 80f), 96f);
             _crouch = Hold("Crouch", "CROUCH", RushUi.Violet, new Vector2(1f, 0f), new Vector2(-270f, 200f), 96f);
             _scope = Hold("Scope", "SCOPE", RushUi.Cyan, new Vector2(1f, 0f), new Vector2(-120f, 300f), 96f);
-            _grenade = Hold("Grenade", "NADE", RushUi.Orange, new Vector2(1f, 0f), new Vector2(-250f, 330f), 96f);
+            _grenade = Hold("Grenade", "THROW", RushUi.Orange, new Vector2(1f, 0f), new Vector2(-250f, 330f), 96f);
             _dive = Hold("Dive", "DIVE", RushUi.Orange, new Vector2(1f, 0f), new Vector2(-130f, 160f), 150f);
             _crouch.onDown = () => _crouchOn = !_crouchOn;
             _scope.onDown = () => _scopeOn = !_scopeOn;
             _grenade.onUp = () => TouchControls.ThrowRelease = true;
-            // Above SCOPE and NADE, so the cluster stays 330 units wide and the stats bar fits beside it on a 16:9 phone
+            // Above SCOPE and THROW, so the cluster stays 330 units wide and the stats bar fits beside it on a 16:9 phone
             // (session 11: they sat 445 in from the edge, under the bar's right end)
             _reload = CreatePressButton("Reload", _touchRoot, "RELOAD", null, RushUi.GlassLight, new Vector2(1f, 0f), new Vector2(-120f, 400f),
                 new Vector2(130f, 72f), RushUi.Caption, () => TouchControls.ReloadTap = true, out _).gameObject;
@@ -66,6 +67,10 @@ namespace CannonCity
             // Emotes (session 14): each tap dances the next of three; at the left edge, above where the move stick lives
             _dance = CreatePressButton("Dance", _touchRoot, "DANCE", null, RushUi.Violet, new Vector2(0f, 0.5f), new Vector2(90f, 70f),
                 new Vector2(130f, 64f), RushUi.Caption, () => TouchControls.EmoteTap = true, out _).gameObject;
+            // The skateboard (session 19): on and off, just above DANCE
+            _board = CreatePressButton("Board", _touchRoot, "BOARD", null, RushUi.Cyan, new Vector2(0f, 0.5f), new Vector2(90f, 150f),
+                new Vector2(130f, 64f), RushUi.Caption, () => TouchControls.BoardTap = true, out Image boardFace).gameObject;
+            _boardLabel = boardFace.GetComponentInChildren<TextMeshProUGUI>();
             Button use = CreatePressButton("Use", _touchRoot, "PICK UP", null, RushUi.Gold, new Vector2(0.5f, 0f), new Vector2(0f, 460f),
                 new Vector2(360f, RushUi.Touch), RushUi.Label, () => TouchControls.UseTap = true, out Image face);
             _use = use.gameObject;
@@ -111,10 +116,16 @@ namespace CannonCity
             SetActive(_jump.gameObject, ground);
             SetActive(_crouch.gameObject, fight);
             SetActive(_scope.gameObject, fight);
-            SetActive(_grenade.gameObject, fight && c.Me.grenades > 0);
+            SetActive(_grenade.gameObject, fight && c.Me.throwables > 0);
             SetActive(_reload, fight);
             SetActive(_heal, fight && (c.Me.bandages > 0 || c.Me.medkits > 0));
             SetActive(_dance, ground && CannonSettings.Current.emoteSeconds > 0f && !c.Tutorial);
+            SetActive(_board, ground && CannonSettings.Current.board);
+            if (_boardLabel != null)
+            {
+                string boardText = c.Fighters[c.MyIndex].Has(SnapFlags.Board) ? "GET OFF" : "BOARD";
+                if (_boardLabel.text != boardText) _boardLabel.text = boardText;
+            }
             SetActive(_dive.gameObject, mode == FighterMode.Flying);
 
             Vector2 move = Vector2.zero, aim = Vector2.zero;

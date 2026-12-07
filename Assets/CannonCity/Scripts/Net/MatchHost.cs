@@ -265,6 +265,7 @@ namespace CannonCity
             if (f.input.Has(InputButtons.Aim)) flags |= SnapFlags.Aiming;
             if (f.mode == FighterMode.Ground && Sim.Time < f.stunnedUntil) flags |= SnapFlags.Down;
             if (f.emote != 0) flags |= SnapFlags.Emote;
+            if (f.motion.Has(MotionFlags.Board)) flags |= SnapFlags.Board;
             flags |= ParkourFlags(f.motion);
             // Where a cannon is aimed, or where a flight comes down (the steered spot): the dots on the cannon view
             Vector3 aim = f.mode == FighterMode.Cannon ? f.input.Target : f.mode == FighterMode.Flying ? f.flight.Landing(Sim.map.collision) : Vector3.zero;
@@ -321,7 +322,9 @@ namespace CannonCity
                 ammoLight = f.ammo[(int)AmmoKind.Light],
                 ammoHeavy = f.ammo[(int)AmmoKind.Heavy],
                 ammoShells = f.ammo[(int)AmmoKind.Shells],
-                grenades = f.grenades,
+                ammoExplosive = f.ammo[(int)AmmoKind.Explosive],
+                throwableKind = f.throwableKind,
+                throwables = f.throwables,
                 bandages = f.bandages,
                 medkits = f.medkits,
                 reload01 = f.Reloading && gun != null ? Mathf.InverseLerp(f.reloadStart, f.reloadEnd, Sim.Time) : 0f,

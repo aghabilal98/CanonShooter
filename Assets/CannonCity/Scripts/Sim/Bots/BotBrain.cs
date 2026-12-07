@@ -166,6 +166,8 @@ namespace CannonCity
         /// <summary>The roof ladder the way to the goal goes up (-1: none), and whether to press Use at its foot this tick.</summary>
         private int _ladder = -1;
         private bool _useLadder;
+        /// <summary>The ladder is for going down from the roof this bot stands on (session 17), not up.</summary>
+        private bool _ladderDown;
 
         private Fighter _target;
         private bool _targetVisible;
@@ -181,6 +183,9 @@ namespace CannonCity
         private Vector3 _deckGoal;
         private float _deckGoalUntil;
         private float _boardAt;
+        /// <summary>Fixed cannon directions (session 18): the landing chosen on the deck, which picked the cannon.</summary>
+        private Vector3 _landing;
+        private bool _hasLanding;
 
         private Vector3 _stuckFrom;
         private float _stuckCheck;
@@ -226,10 +231,12 @@ namespace CannonCity
             input.buttons = InputButtons.None;
             input.viewTick = (ushort)_sim.Tick;
             input.seq++;
-            // Brawl: back in the cannon after a knockout, so a fresh landing and a fresh plan
-            if (_f.mode == FighterMode.Cannon && _lastMode == FighterMode.Out)
+            // Brawl: back in the cannon (or on the deck) after a knockout, so a fresh landing and a fresh plan
+            if ((_f.mode == FighterMode.Cannon || _f.mode == FighterMode.Deck) && _lastMode == FighterMode.Out)
             {
                 _cannonFireAt = -1f;
+                _boardAt = 0f;
+                _hasLanding = false;
                 _target = null;
                 _hunt = null;
                 _hasGoal = false;
@@ -298,11 +305,23 @@ namespace CannonCity
             float now = _sim.Time;
             MapLayout map = _sim.map;
             // A moment on the deck, then off to a free cannon (the one kept for it if nobody took it) and in
-            if (_boardAt <= 0f) _boardAt = now + _rng.Range(1f, 5f);
+            // Back on the deck mid-match (a respawn): no lingering
+            if (_boardAt <= 0f) _boardAt = now + (_sim.Phase == MatchPhase.Lobby ? _rng.Range(1f, 5f) : _rng.Range(0.3f, 1.5f));
             if (now >= _boardAt)
             {
                 ulong taken = _sim.TakenCannons();
                 int k = (taken & (1UL << _f.cannon)) == 0 ? _f.cannon : MatchSim.CannonInReach(map, _f.Position, float.MaxValue, taken);
+                // Every cannon firing its own way: choose the landing first, then the free cannon whose line passes nearest it
+                if (Cfg.cannonFixedDirections)
+                {
+                    if (!_hasLanding)
+                    {
+                        _landing = PickLanding();
+                        _hasLanding = true;
+                    }
+                    int best = LaneCannon(_landing, taken);
+                    if (best >= 0) k = best;
+                }
                 if (k >= 0)
                 {
                     // Up to the breech from behind, then a press of Use (every other tick, so each is a fresh press)
@@ -364,13 +383,29 @@ namespace CannonCity
             }
             if (_cannonFireAt < 0f)
             {
-                _cannonAim = PickLanding();
+                _cannonAim = _hasLanding ? MatchSim.CannonLane(_sim.map, _f.cannon, _landing, Cfg) : MatchSim.CannonLane(_sim.map, _f.cannon, PickLanding(), Cfg);
+                _hasLanding = false;
                 _dir.landings.Add(_cannonAim);
                 float window = _f.cannonUntil > 0f ? Cfg.respawnAimSeconds - 0.4f : Cfg.launchWindowSeconds - 1f;
                 _cannonFireAt = _sim.Time + _rng.Range(Mathf.Min(1.2f, window * 0.3f), Mathf.Max(0.6f, window));
             }
             input.SetTarget(_cannonAim);
             if (_sim.Time >= _cannonFireAt) input.buttons |= InputButtons.Fire;
+        }
+
+        /// <summary>The free cannon whose line of fire passes nearest <paramref name="landing"/> (-1: none free).</summary>
+        private int LaneCannon(Vector3 landing, ulong taken)
+        {
+            MapLayout map = _sim.map;
+            int best = -1;
+            float bestD = float.MaxValue;
+            for (int k = 0; k < map.cannons.Length && k < 64; k++)
+            {
+                if ((taken & (1UL << k)) != 0) continue;
+                float d = Flat(MatchSim.CannonLane(map, k, landing, Cfg) - landing).magnitude;
+                if (d < bestD) { bestD = d; best = k; }
+            }
+            return best;
         }
 
         /// <summary>A landing spot by loot value, crowding and personality (bold bots go where the crowd goes).</summary>
@@ -496,15 +531,21 @@ namespace CannonCity
                     to += new Vector3(tv.x, 0f, tv.z) * (dist / gun.bulletSpeed * lead);
                 }
                 yaw = FighterInput.DirectionToYaw(to) + _aimError;
+                // A damaged car right beside the target: shoot the car instead and let it go up (session 19)
+                if (_carShot >= 0 && armed && !gun.explosive)
+                {
+                    Vector3 car = Flat(_sim.Cars[_carShot].Center - _f.Position);
+                    if (car.magnitude < gun.range) yaw = FighterInput.DirectionToYaw(car) + _aimError * 0.5f;
+                }
                 bool inRange = armed ? dist <= Mathf.Min(gun.range, gun.autoAimRange * 1.2f) : dist <= Cfg.punchRange + 0.8f;
                 if (canShoot && now >= _reactionReady && inRange && !flee) input.buttons |= InputButtons.Fire;
                 else _burstStart = now;
                 if (canShoot && _f.skill >= BotSkill.Veteran && armed && dist > 8f && _rng.Chance(0.004f)) input.buttons |= InputButtons.Crouch;
-                // Now and then a grenade at someone in grenade range (they flush fighters out of cover)
-                if (canShoot && _throwAtVisible && _f.grenades > 0 && dist > 7f && dist < Cfg.throwRange * 0.85f)
+                // Now and then a throwable at someone in range (they flush fighters out of cover; smoke and sticky the same, for now)
+                if (_f.throwables > 0 && now >= _nextThrow && ThrowNow(canShoot, flee, dist, dirTo, out Vector3 at))
                 {
                     _throwAtVisible = false;
-                    input.SetTarget(_target.Position);
+                    input.SetTarget(at);
                     input.buttons |= InputButtons.Throw;
                     input.buttons &= ~InputButtons.Fire;
                     _nextThrow = now + _rng.Range(5f, 10f);
@@ -514,7 +555,8 @@ namespace CannonCity
             {
                 _burstStart = now;
                 // Behind cover: a grenade at where they were last seen (Regular and up, GDD)
-                if (_target != null && _target.Alive && !_targetVisible && _f.grenades > 0 && now >= _nextThrow &&
+                if (_target != null && _target.Alive && !_targetVisible && _f.throwables > 0 && now >= _nextThrow && _f.throwableKind != ThrowableKind.Smoke &&
+                    _f.throwableKind != ThrowableKind.Flash &&
                     now - _lastSeenTime < 3f && Cfg.Skill(_f.skill).throws && InView(_target) && !Spared(_target))
                 {
                     float d = Vector3.Distance(_lastSeen, _f.Position);
@@ -545,9 +587,67 @@ namespace CannonCity
                 Vector3.Distance(gp.position, _f.Position) < Cfg.pickupRange)
                 input.buttons |= InputButtons.Use;
 
+            // A burning car close by: away from it before it goes up (session 19)
+            if (_carDanger)
+            {
+                Vector3 away = Flat(_f.Position - _carAt);
+                Vector2 off = away.sqrMagnitude > 0.01f ? new Vector2(away.x, away.z).normalized : Vector2.zero;
+                move = (move + off * 1.3f).normalized;
+                if (!fighting) yaw = FighterInput.DirectionToYaw(new Vector3(move.x, 0f, move.y));
+            }
+            Board(ref input, ref move, fighting);
+
             Unstick(ref input, move);
             input.SetMove(move);
             input.SetYaw(yaw);
+        }
+
+        /// <summary>
+        /// The skateboard (session 19): on for a long way to its goal with nobody in sight, off near it, at a ladder,
+        /// to heal or in a fight (a shot gets it off anyway). Riding, it eases off the stick before a sharp turn, so it
+        /// carves round the corners of its path instead of running wide.
+        /// </summary>
+        private void Board(ref FighterInput input, ref Vector2 move, bool fighting)
+        {
+            if (!Cfg.board) return;
+            bool riding = _f.motion.Has(MotionFlags.Board);
+            float left = _hasGoal ? Flat(_goal - _f.Position).magnitude : 0f;
+            bool want = !fighting && _target == null && !_carDanger && _hasGoal && _ladder < 0 && !_f.Healing && !input.Has(InputButtons.Heal) &&
+                        !_f.motion.Has(MotionFlags.OnWall) && left > (riding ? Cfg.boardBotOff : Cfg.boardBotRide);
+            if (want != riding && _sim.Time >= _nextBoard && (riding || _f.motion.Has(MotionFlags.Grounded)))
+            {
+                input.buttons |= InputButtons.Board;
+                _nextBoard = _sim.Time + 1f;
+            }
+            if (!riding || move.sqrMagnitude < 0.01f) return;
+            Vector3 v = Flat(_f.motion.velocity);
+            if (v.magnitude < 3f) return;
+            float c = Vector3.Dot(v.normalized, new Vector3(move.x, 0f, move.y).normalized);
+            if (c < 0.6f) move *= Mathf.Lerp(0.25f, 0.6f, Mathf.Clamp01(c + 0.2f));
+        }
+
+        /// <summary>
+        /// Whether to throw what it carries now, and where (session 19, by kind): smoke at its own feet while it runs
+        /// for it at low health; a flash or a bounce bomb at the target from mid range; a sticky bomb up close; a frag
+        /// or a fire bomb at the target from mid range. The frag's old chance per sighting gates all but the smoke.
+        /// </summary>
+        private bool ThrowNow(bool canShoot, bool flee, float dist, Vector3 dirTo, out Vector3 at)
+        {
+            at = _target.Position;
+            ThrowableKind k = _f.throwableKind;
+            if (k == ThrowableKind.Smoke)
+            {
+                at = _f.Position + dirTo * 2.5f;
+                return flee && dist < 25f;
+            }
+            if (!canShoot || !_throwAtVisible) return false;
+            switch (k)
+            {
+                case ThrowableKind.Sticky: return dist > 4f && dist < 12f;
+                case ThrowableKind.Flash:
+                case ThrowableKind.Impulse: return dist > 5f && dist < 16f;
+                default: return dist > 7f && dist < Cfg.throwRange * 0.85f;
+            }
         }
 
         private int BestSlot()
@@ -569,9 +669,70 @@ namespace CannonCity
             return best;
         }
 
+        /// <summary>A burning car close by (session 19), which the bot keeps away from until it has gone up; its middle.</summary>
+        private bool _carDanger;
+        private Vector3 _carAt;
+        /// <summary>When the bot may press the board button again (it gets on and off at most once a second).</summary>
+        private float _nextBoard;
+
+        /// <summary>A smoking or burning car right beside <paramref name="target"/> and well away from this bot (-1: none), to shoot at instead (session 19).</summary>
+        private int _carShot = -1;
+
+        private int CarBeside(Fighter target)
+        {
+            if (_f.skill == BotSkill.Rookie || _sim.Cars.Count == 0) return -1;
+            int best = -1;
+            float bestD = 3.2f * 3.2f;
+            for (int c = 0; c < _sim.Cars.Count; c++)
+            {
+                MatchSim.CarState car = _sim.Cars[c];
+                if (car.stage != CarStage.Smoking && car.stage != CarStage.Burning) continue;
+                Vector3 near = new Vector3(Mathf.Clamp(target.Position.x, car.min.x, car.max.x), 0f, Mathf.Clamp(target.Position.z, car.min.z, car.max.z));
+                float d = Flat(near - target.Position).sqrMagnitude;
+                if (d >= bestD || Flat(car.Center - _f.Position).magnitude < Cfg.carBlastRadius + 3f) continue;
+                bestD = d;
+                best = c;
+            }
+            return best;
+        }
+
+        /// <summary>The nearest burning car within its blast's reach, or none.</summary>
+        private void WatchCars()
+        {
+            _carDanger = false;
+            // A fire bomb's flames (session 19) are kept out of like a burning car
+            for (int i = 0; i < _sim.Fires.Count; i++)
+            {
+                Vector3 d = Flat(_f.Position - _sim.Fires[i].position);
+                float r = _sim.Fires[i].radius + 1.5f;
+                if (d.sqrMagnitude >= r * r) continue;
+                _carDanger = true;
+                _carAt = _sim.Fires[i].position;
+                return;
+            }
+            float best = Cfg.carBlastRadius + 2f;
+            best *= best;
+            foreach (MatchSim.CarState c in _sim.Cars)
+            {
+                if (c.stage != CarStage.Burning) continue;
+                Vector3 d = Flat(c.Center - _f.Position);
+                if (d.sqrMagnitude >= best) continue;
+                best = d.sqrMagnitude;
+                _carDanger = true;
+                _carAt = c.Center;
+            }
+        }
+
         private void Tactics()
         {
             float now = _sim.Time;
+            WatchCars();
+            // Blinded by a flash (session 19): nobody in sight until it wears off
+            if (now < _f.blindUntil)
+            {
+                _targetVisible = false;
+                return;
+            }
             Vector3 eye = _f.Position + Vector3.up * 1.5f;
             Fighter best = null;
             float bestD = Cfg.botSightRange;
@@ -587,6 +748,8 @@ namespace CannonCity
                 // The fighter it chose to go after (Hear) or was sent to counts as nearer, so it fights them first when both are in sight
                 if (o == _hunt || o == seek) d *= 0.6f;
                 if (d > bestD) continue;
+                // A smoke cloud between them hides a fighter (M3)
+                if (_sim.Smokes.Count > 0 && _sim.BlocksSight(eye, o.Position)) continue;
                 if (o == _target && _targetVisible && d < bestD * 0.9f) { best = o; bestD = d; continue; }
                 if (_dir.sightBudget <= 0 || checks >= 3) continue;
                 _dir.sightBudget--;
@@ -595,6 +758,7 @@ namespace CannonCity
                 best = o;
                 bestD = d;
             }
+            _carShot = best != null ? CarBeside(best) : -1;
             if (best != null)
             {
                 if (best != _target) _reactionReady = now + Cfg.Skill(_f.skill).reaction * _rng.Range(0.8f, 1.3f) + WarmupDelay(best);
@@ -602,7 +766,7 @@ namespace CannonCity
                 _targetVisible = true;
                 _lastSeen = best.Position;
                 _lastSeenTime = now;
-                _throwAtVisible = _f.grenades > 0 && now >= _nextThrow && Cfg.Skill(_f.skill).throws && _rng.Chance(0.12f);
+                _throwAtVisible = _f.throwables > 0 && now >= _nextThrow && Cfg.Skill(_f.skill).throws && _rng.Chance(0.12f);
                 return;
             }
             _targetVisible = false;
@@ -836,6 +1000,7 @@ namespace CannonCity
                 case ItemType.AmmoLight:
                 case ItemType.AmmoHeavy:
                 case ItemType.AmmoShells:
+                case ItemType.AmmoExplosive:
                     for (int i = 0; i < Fighter.Slots; i++)
                     {
                         GunStats g = Cfg.Gun(_f.guns[i].kind);
@@ -846,7 +1011,21 @@ namespace CannonCity
                 case ItemType.VestMedium: return _f.armour < Cfg.mediumVest ? 4f : 0f;
                 case ItemType.Bandage: return _f.bandages < 4 ? 1.5f : 0f;
                 case ItemType.Medkit: return _f.medkits < 2 ? 2.5f : 0f;
-                case ItemType.Grenade: return !Cfg.Skill(_f.skill).throws || _f.grenades >= Cfg.maxGrenades ? 0f : _f.grenades == 0 ? 3f : 1.2f;
+                case ItemType.Grenade:
+                case ItemType.Smoke:
+                case ItemType.Sticky:
+                case ItemType.Impulse:
+                case ItemType.FireBomb:
+                case ItemType.Flash:
+                {
+                    // One kind is carried at a time: bots keep what they have and only top it up
+                    if (!Cfg.Skill(_f.skill).throws) return 0f;
+                    ThrowableKind kind = Items.Throwable(k.type);
+                    if (_f.throwables > 0 && kind != _f.throwableKind) return 0f;
+                    ThrowableStats th = Cfg.Throwable(kind);
+                    if (th == null || _f.throwables >= th.maxCarry) return 0f;
+                    return _f.throwables == 0 ? (th.smoke ? 1.5f : 3f) : 1.2f;
+                }
                 default: return 0f;
             }
         }
@@ -863,7 +1042,9 @@ namespace CannonCity
         /// <summary>
         /// Walks the path to the goal; finds a new path when the goal changes or every few seconds. A goal up on a roof
         /// with a ladder (a pickup, a fighter, a shooter heard up there) goes by the ladder: the path to its foot, Use and
-        /// up into the wall, over the top, then straight to the goal across the roof (session 14: bots use ladders).
+        /// up into the wall, over the top, then straight to the goal across the roof (session 14: bots use ladders). A goal
+        /// below the roof this bot is on goes down a ladder of that roof when there is one: across the roof to its top,
+        /// Use, back down the rungs, then the street paths (session 17; before, bots walked off the edge).
         /// </summary>
         private Vector2 FollowPath(out bool far)
         {
@@ -877,11 +1058,42 @@ namespace CannonCity
                 _repathAt = now + _rng.Range(2.5f, 4f);
                 _pathIndex = 0;
                 _ladder = LadderTo(_goal);
-                Vector3 way = _ladder >= 0 ? _sim.map.Ladders[_ladder].foot : _goal;
-                if (!_sim.map.nav.FindPath(me, way, _path)) { _path.Clear(); _path.Add(way); }
+                _ladderDown = false;
+                if (_ladder < 0 && !_f.motion.Has(MotionFlags.OnWall))
+                {
+                    _ladder = LadderDown(_goal);
+                    _ladderDown = _ladder >= 0;
+                }
+                Vector3 way = _ladder >= 0 ? (_ladderDown ? _sim.map.Ladders[_ladder].roof : _sim.map.Ladders[_ladder].foot) : _goal;
+                // The street grid knows no roofs: across one it is a straight line
+                if (_ladderDown || !_sim.map.nav.FindPath(me, way, _path)) { _path.Clear(); _path.Add(way); }
             }
-            while (_pathIndex < _path.Count - 1 && Flat(_path[_pathIndex] - me).magnitude < 1.4f) _pathIndex++;
+            // On a skateboard a corner is taken sooner, as the board carves round it
+            float reach = _f.motion.Has(MotionFlags.Board) ? 3.5f : 1.4f;
+            while (_pathIndex < _path.Count - 1 && Flat(_path[_pathIndex] - me).magnitude < reach) _pathIndex++;
             if (_path.Count == 0) return Vector2.zero;
+            if (_ladder >= 0 && _ladderDown)
+            {
+                Ladder l = _sim.map.Ladders[_ladder];
+                Vector3 wd = FighterMotion.WallDir(l.side);
+                // Over the edge, then pulled back from the wall all the way down (off at the foot)
+                if (_f.motion.Has(MotionFlags.OnWall)) return new Vector2(-wd.x, -wd.z);
+                if (me.y < l.foot.y + 0.6f || me.y < l.top - 1.5f)
+                {
+                    // Down (or off the roof some other way): the street paths from here
+                    _ladder = -1;
+                    _ladderDown = false;
+                    _repathAt = 0f;
+                    return Vector2.zero;
+                }
+                Vector3 top = Flat(l.roof - me);
+                if (top.magnitude < Cfg.ladderReach * 0.9f)
+                {
+                    _useLadder = true;
+                    return new Vector2(-wd.x, -wd.z) * 0.6f;
+                }
+                return new Vector2(top.x, top.z).normalized * (top.magnitude < 2.5f ? 0.6f : 1f);
+            }
             if (_ladder >= 0)
             {
                 Ladder l = _sim.map.Ladders[_ladder];
@@ -941,6 +1153,29 @@ namespace CannonCity
             return best;
         }
 
+        /// <summary>
+        /// A ladder down from the roof this bot stands on, towards a <paramref name="goal"/> below it: the one with the
+        /// shortest way round, if its top is within 30 m (-1: on the street, the goal is up here too, or no ladder).
+        /// </summary>
+        private int LadderDown(Vector3 goal)
+        {
+            List<Ladder> ladders = _sim.map.Ladders;
+            Vector3 me = _f.Position;
+            if (ladders.Count == 0 || me.y < 2.5f) return -1;
+            float goalY = _sim.map.collision.GroundHeight(goal.x, goal.z, 0.3f, goal.y + 1f);
+            if (goalY > me.y - 2.5f) return -1;
+            int best = -1;
+            float bestD = float.MaxValue;
+            for (int i = 0; i < ladders.Count; i++)
+            {
+                Ladder l = ladders[i];
+                if (!l.OnRoof(me) || Flat(l.roof - me).magnitude > 30f) continue;
+                float d = Flat(l.roof - me).magnitude + Flat(goal - l.foot).magnitude;
+                if (d < bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
         /// <summary>Not getting anywhere for a second: jump; for three: a new path; for longer: a new goal.</summary>
         private void Unstick(ref FighterInput input, Vector2 move)
         {
@@ -963,6 +1198,12 @@ namespace CannonCity
             }
             _stuckCount++;
             input.buttons |= InputButtons.Jump;
+            // Stuck on the board: off it, and on foot for a while
+            if (_f.motion.Has(MotionFlags.Board))
+            {
+                input.buttons |= InputButtons.Board;
+                _nextBoard = now + 4f;
+            }
             if (_stuckCount == 3) _repathAt = 0f;
             if (_stuckCount >= 5)
             {

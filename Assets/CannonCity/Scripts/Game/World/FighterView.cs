@@ -103,6 +103,15 @@ namespace CannonCity
         private float _bodyScale = 1f;
         private static Material _outline, _ink;
         private float _recoil, _squash, _hitStopUntil;
+        /// <summary>The skateboard under the feet (session 19), shown while riding; how high it lifts the body, eased.</summary>
+        private GameObject _board;
+        private float _ride, _boardYaw;
+        private bool _riding;
+
+        /// <summary>The skateboard's own size against the 1.8 m figure, its wheels' bottom and its deck's top under the model's middle (Blender, build_items.py).</summary>
+        private const float BoardScale = 1.15f, BoardWheels = 0.0765f, BoardDeck = 0.11f;
+        /// <summary>A rider stands side-on to the board, the head turned to where it goes.</summary>
+        private const float BoardStance = 75f;
 
         /// <summary>A fighter's view; <paramref name="body"/> overrides <see cref="CannonSettings.Body"/> (the editor's side-by-side previews).</summary>
         public static FighterView Create(Transform parent, int index, string name, bool isMe, Outfits.Look look, FighterBody? body = null)
@@ -159,10 +168,38 @@ namespace CannonCity
             LookColours();
             if (!IsMe)
             {
-                _tag = GreyboxKit.Label(transform, displayName, Vector3.up * (0.6f + 1.8f * Size), Vector3.forward, 4.5f, Color.white);
+                _tag = GreyboxKit.Label(transform, displayName, Vector3.up * (0.45f + 1.8f * Size), Vector3.forward, 2.6f, Color.white);
                 _tag.outlineWidth = 0.3f;
             }
             BuildUmbrella(look.top);
+            BuildBoard(look);
+        }
+
+        /// <summary>On and off the skateboard: it pops out under the feet with a puff, and goes again the same way.</summary>
+        private void Ride(in SnapFighter s, bool hidden, float dt)
+        {
+            bool riding = s.Has(SnapFlags.Board) && !hidden && !_ragdoll && (s.mode == FighterMode.Ground || s.mode == FighterMode.Deck);
+            if (riding != _riding)
+            {
+                if (riding) _boardYaw = s.yaw;
+                if (CartoonFx.Available) CartoonFx.Puff(transform.position + Vector3.up * (0.25f * Size), 0.55f * Size, Vector3.up * 0.6f, 0.45f);
+                _riding = riding;
+            }
+            Vector3 flat = new Vector3(_vel.x, 0f, _vel.z);
+            if (riding && flat.sqrMagnitude > 1f) _boardYaw = FighterInput.DirectionToYaw(flat);
+            if (_board != null && _board.activeSelf != riding) _board.SetActive(riding);
+            _ride = Mathf.MoveTowards(_ride, riding ? 1f : 0f, dt * 8f);
+        }
+
+        /// <summary>The Blender skateboard in the fighter's colours, under the feet while riding (none without the model).</summary>
+        private void BuildBoard(Outfits.Look look)
+        {
+            _board = PropKit.Spawn("Skateboard", transform, look.top, look.pants);
+            if (_board == null) return;
+            float k = BoardScale * Size;
+            _board.transform.localScale = Vector3.one * k;
+            _board.transform.localPosition = Vector3.up * (BoardWheels * k);
+            _board.SetActive(false);
         }
 
         /// <summary>A figure of boxes in the outfit's colours, for a project without the fighter kit.</summary>
@@ -213,6 +250,8 @@ namespace CannonCity
             _turnOnSpot = turnOnSpot;
             if (s.mode == FighterMode.Out)
             {
+                if (_board != null && _board.activeSelf) _board.SetActive(false);
+                _riding = false;
                 if (!_ragdoll) KnockOut(Vector3.zero);
                 if (Time.time - _outAt > 6f && _body != null && _body.gameObject.activeSelf) _body.gameObject.SetActive(false);
                 if (_tag != null) _tag.gameObject.SetActive(false);
@@ -236,6 +275,7 @@ namespace CannonCity
             bool hidden = s.mode == FighterMode.Cannon;
             if (_body != null && _body.gameObject.activeSelf == hidden) _body.gameObject.SetActive(!hidden);
             bool handsBusy = s.Has(SnapFlags.Hanging | SnapFlags.Climbing | SnapFlags.WallClimb | SnapFlags.Ladder | SnapFlags.Emote | SnapFlags.Down);
+            Ride(s, hidden, dt);
             if (_gun != null) _gun.SetActive(!hidden && s.mode != FighterMode.Flying && !handsBusy);
 
             // The parachute pops open on the way down, some way above whatever is below (a roof too), and folds away
@@ -261,7 +301,8 @@ namespace CannonCity
 
             if (_tag != null)
             {
-                bool show = !hidden && (focus - pos).sqrMagnitude < 40f * 40f;
+                // Small and near only (owner, session 18: big names covered the fighters); never over your own head
+                bool show = !hidden && !IsMe && (focus - pos).sqrMagnitude < 22f * 22f;
                 if (_tag.gameObject.activeSelf != show) _tag.gameObject.SetActive(show);
                 if (show && cam != null) _tag.transform.rotation = cam.transform.rotation;
             }
@@ -324,7 +365,9 @@ namespace CannonCity
             float want = s.yaw;
             Vector3 flat = new Vector3(_vel.x, 0f, _vel.z);
             bool wallRun = s.Has(SnapFlags.WallRun);
-            if (wallRun && flat.sqrMagnitude > 1f) want = FighterInput.DirectionToYaw(flat);
+            // On the skateboard: side-on to where it rolls (or to the aim while it stands still)
+            if (_riding) want = (flat.sqrMagnitude > 1f ? FighterInput.DirectionToYaw(flat) : _boardYaw) + BoardStance;
+            else if (wallRun && flat.sqrMagnitude > 1f) want = FighterInput.DirectionToYaw(flat);
             // A sprint has the gun down: the body runs where it goes, wherever the aim is (third person sprints
             // sideways with the camera ahead, owner 2026-12-04; the aim hold after a shot)
             else if (s.Has(SnapFlags.Sprinting) && s.mode == FighterMode.Ground && flat.sqrMagnitude > 2.25f) want = FighterInput.DirectionToYaw(flat);
@@ -350,8 +393,10 @@ namespace CannonCity
             float turnRate = dt > 0f ? Mathf.DeltaAngle(before, _yawShown) / dt : 0f;
             float speed = flat.magnitude;
             float lean = s.mode == FighterMode.Ground && s.Has(SnapFlags.Grounded) ? Mathf.Clamp(-turnRate * speed * 0.0012f, -9f, 9f) : 0f;
+            // A carve on the board leans further, over the way it rolls (the body is side-on to it)
+            if (_riding) lean = s.Has(SnapFlags.Grounded) ? Mathf.Clamp(-turnRate * speed * 0.002f, -18f, 18f) : 0f;
             _lean = Mathf.Lerp(_lean, lean, 1f - Mathf.Exp(-dt * 8f));
-            float roll = wallRun ? (s.Has(SnapFlags.WallLeft) ? -24f : 24f) : _lean;
+            float roll = wallRun ? (s.Has(SnapFlags.WallLeft) ? -24f : 24f) : _riding ? 0f : _lean;
             float pitch = s.Has(SnapFlags.WallClimb) ? -28f : 0f;
             // Thrown through the air (a blast, a hard hit): tipped over the way they fly, Smash style; the way it tips
             // picks the get-up after a blast (from the back or the front)
@@ -368,9 +413,17 @@ namespace CannonCity
             {
                 // Pivot about the hips, not the feet, so a lean does not swing the head far out
                 Quaternion tilt = Quaternion.Euler(_tiltPitch + _flinch.x, 0f, _tiltRoll + _flinch.y);
+                // On the board the lean is about the way it rolls, turned into the side-on body's own frame
+                if (_ride > 0.001f)
+                {
+                    Vector3 along = Quaternion.Euler(0f, -BoardStance, 0f) * Vector3.forward;
+                    tilt = Quaternion.AngleAxis(_lean * _ride, along) * tilt;
+                }
                 Vector3 hips = Vector3.up * (0.95f * Size);
                 _body.localRotation = tilt;
-                _body.localPosition = hips - tilt * hips;
+                _body.localPosition = hips - tilt * hips + Vector3.up * (BoardDeck * BoardScale * Size * _ride);
+                if (_board != null && _board.activeSelf)
+                    _board.transform.localRotation = Quaternion.Euler(0f, -BoardStance, 0f) * Quaternion.Euler(0f, 0f, _lean * 0.6f);
             }
         }
 
@@ -378,7 +431,7 @@ namespace CannonCity
         private bool Planted(in SnapFighter s, Vector3 flat) =>
             !_ragdoll && (s.mode == FighterMode.Ground || s.mode == FighterMode.Deck) && s.Has(SnapFlags.Grounded) && flat.magnitude < 0.6f &&
             !s.Has(SnapFlags.Crouched | SnapFlags.Sprinting | SnapFlags.Flung | SnapFlags.WallRun | SnapFlags.WallClimb | SnapFlags.Hanging | SnapFlags.Climbing |
-                   SnapFlags.Emote | SnapFlags.Down);
+                   SnapFlags.Emote | SnapFlags.Down | SnapFlags.Board);
 
         /// <summary>
         /// Turning on the spot (owner, 2026-12-04: third person like Fortnite): the feet stay put while the torso and
@@ -451,11 +504,13 @@ namespace CannonCity
                 if (_body != null) _body.localPosition = new Vector3(0f, speed > 0.5f ? Mathf.Abs(Mathf.Sin(Time.time * 12f)) * 0.08f : 0f, 0f);
                 return;
             }
+            // Riding: the legs stand still on the deck (the idle), the board does the moving
+            if (_riding) local = Vector3.zero;
             SetFloat(HMoveX, local.x / cfg.runSpeed);
             SetFloat(HMoveZ, local.z / cfg.runSpeed);
-            SetFloat(HSpeed, speed);
+            SetFloat(HSpeed, _riding ? 0f : speed);
             SetBool(HArmed, s.gun != GunKind.None);
-            SetBool(HHeavy, s.gun == GunKind.AK47 || s.gun == GunKind.Shotgun);
+            SetBool(HHeavy, Long(s.gun));
             SetBool(HCrouch, s.Has(SnapFlags.Crouched));
             SetBool(HSprint, s.Has(SnapFlags.Sprinting));
             SetBool(HGrounded, s.mode == FighterMode.Flying ? false : s.Has(SnapFlags.Grounded) || s.mode == FighterMode.Deck);
@@ -489,8 +544,10 @@ namespace CannonCity
                         !s.Has(SnapFlags.Hanging | SnapFlags.Climbing | SnapFlags.WallClimb | SnapFlags.Ladder | SnapFlags.Sprinting | SnapFlags.Flung | SnapFlags.Emote | SnapFlags.Down);
             bool aim = free && s.gun != GunKind.None && s.mode == FighterMode.Ground;
             float look = aim ? 1f : free && _turnOnSpot && CannonSettings.Current.turnOnSpot ? 0.75f : 0f;
+            // A rider's head and shoulders turn to where the board goes
+            if (_riding && free) look = 0.8f;
             AimWeight = Mathf.MoveTowards(AimWeight, look, Time.deltaTime * 4f);
-            AimPoint = transform.position + Vector3.up * (1.35f * Size) + FighterInput.YawToDirection(s.yaw) * 10f;
+            AimPoint = transform.position + Vector3.up * (1.35f * Size) + FighterInput.YawToDirection(_riding ? _yawShown - BoardStance : s.yaw) * 10f;
             // A hit freezes the pose for a blink (hit-stop) and squashes the body, cartoon style
             _anim.speed = (Time.time < _hitStopUntil ? 0.05f : 1f) * TimeScale;
         }
@@ -532,6 +589,9 @@ namespace CannonCity
             inst.transform.localScale = Vector3.one * (m.scale * Size);
             inst.transform.localPosition = -(inst.transform.localRotation * (m.grip * m.scale * Size));
             foreach (Renderer r in inst.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // A gun modelled in Blender (session 19: the bazooka) comes without materials: painted by its colour roles
+            if (System.Array.Exists(inst.GetComponentsInChildren<Renderer>(), r => r.sharedMaterial == null))
+                PropKit.Paint(inst, new Color(0.42f, 0.5f, 0.26f), new Color(0.95f, 0.75f, 0.2f), false, false);
         }
 
         private void LateUpdate()
@@ -578,6 +638,11 @@ namespace CannonCity
             return hand.position + along * (0.07f * Size);
         }
 
+        /// <summary>Long guns held at the shoulder (the rifle shots and reloads on the upper body: the animator's Heavy).</summary>
+        public static bool Long(GunKind g) =>
+            g == GunKind.AK47 || g == GunKind.Shotgun || g == GunKind.DoubleBarrel || g == GunKind.M16 || g == GunKind.Dragunov || g == GunKind.Minigun || g == GunKind.M79 ||
+            g == GunKind.Bazooka;
+
         /// <summary>
         /// Both hands on the gun (called by FighterIK in the base layer's IK pass, owner 2026-12-01: the guns were not
         /// set in the hands). The gun is held in front of the chest along the aim, a rifle at the shoulder and a pistol
@@ -601,7 +666,7 @@ namespace CannonCity
             }
 
             float k = Size;
-            bool sprint = _state.Has(SnapFlags.Sprinting);
+            bool sprint = _state.Has(SnapFlags.Sprinting) || _riding;
             Quaternion aim = Quaternion.Euler(0f, sprint ? _yawShown : _state.yaw, 0f);
             // Grip offsets from the chest in the aim's frame (right, up, forward; m on a 1.8 m figure)
             Vector3 o;
@@ -609,8 +674,16 @@ namespace CannonCity
             switch (_gunShown)
             {
                 case GunKind.AK47:
-                case GunKind.Shotgun: o = new Vector3(0.15f, -0.05f, 0.3f); break;
-                case GunKind.Uzi: o = new Vector3(0.11f, -0.02f, 0.38f); break;
+                case GunKind.Shotgun:
+                case GunKind.DoubleBarrel:
+                case GunKind.M16:
+                case GunKind.Dragunov:
+                case GunKind.Minigun:
+                case GunKind.M79: o = new Vector3(0.15f, -0.05f, 0.3f); break;
+                // On the shoulder: higher and further back than a rifle
+                case GunKind.Bazooka: o = new Vector3(0.17f, 0.06f, 0.12f); break;
+                case GunKind.Uzi:
+                case GunKind.Tech9: o = new Vector3(0.11f, -0.02f, 0.38f); break;
                 default: o = new Vector3(0.04f, 0.05f, 0.5f); break;
             }
             if (sprint)
@@ -630,9 +703,10 @@ namespace CannonCity
             float length = _gunModel.length * _gunModel.scale * k;
             Vector3 left = _gunShown switch
             {
-                GunKind.AK47 => grip + fwd * (length * 0.42f) - up * (0.02f * k),
-                GunKind.Shotgun => grip + fwd * (length * 0.47f) - up * (0.03f * k),
-                GunKind.Uzi => grip + fwd * (length * 0.3f) - up * (0.03f * k),
+                GunKind.AK47 or GunKind.M16 or GunKind.Dragunov or GunKind.Minigun => grip + fwd * (length * 0.42f) - up * (0.02f * k),
+                GunKind.Shotgun or GunKind.DoubleBarrel or GunKind.M79 => grip + fwd * (length * 0.47f) - up * (0.03f * k),
+                GunKind.Bazooka => grip + fwd * (length * 0.3f) - up * (0.06f * k),
+                GunKind.Uzi or GunKind.Tech9 => grip + fwd * (length * 0.3f) - up * (0.03f * k),
                 _ => grip - right * (0.05f * k) - up * (0.03f * k),
             };
             anim.SetIKPositionWeight(AvatarIKGoal.RightHand, _hold);

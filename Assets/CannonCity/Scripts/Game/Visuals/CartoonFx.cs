@@ -82,10 +82,13 @@ namespace CannonCity
         }
 
         /// <summary>A smoke puff of <paramref name="size"/> m that drifts along <paramref name="drift"/> (m/s, slowing down).</summary>
-        public static void Puff(Vector3 at, float size, Vector3 drift, float life = 0.9f)
+        public static void Puff(Vector3 at, float size, Vector3 drift, float life = 0.9f) => Puff(at, size, drift, life, null);
+
+        /// <summary>A puff in a colour of its own (session 19: grey and black smoke over a broken car).</summary>
+        public static void Puff(Vector3 at, float size, Vector3 drift, float life, Color? tint)
         {
             if (!Available) return;
-            Fx f = Instance.Take(Kind.Puff, _puff, _smoke);
+            Fx f = Instance.Take(Kind.Puff, _puff, tint.HasValue ? GreyboxKit.Toon(tint.Value) : _smoke);
             f.t.position = at;
             f.size = size;
             f.life = life;

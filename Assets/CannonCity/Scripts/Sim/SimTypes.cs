@@ -47,7 +47,9 @@ namespace CannonCity
         /// <summary>Two bits for an emote (1..3, <see cref="FighterInput.Emote"/>), sent for one tick like Throw.</summary>
         EmoteLow = 1 << 10,
         EmoteHigh = 1 << 11,
-        Emote = EmoteLow | EmoteHigh
+        Emote = EmoteLow | EmoteHigh,
+        /// <summary>Gets on or off the skateboard (session 19), sent for one tick like Throw; the motor takes a fresh press only.</summary>
+        Board = 1 << 12
     }
 
     /// <summary>
@@ -129,6 +131,10 @@ namespace CannonCity
         Ladder = 1024,
         /// <summary>Getting onto a roof ladder from its roof: turned to the wall, stepping back over the edge onto the rungs.</summary>
         LadderTop = 2048,
+        /// <summary>Riding the skateboard (session 19): the motor carves and glides instead of running (FighterMotor.StepBoard).</summary>
+        Board = 4096,
+        /// <summary>The board button was held last tick (getting on or off needs a fresh press).</summary>
+        BoardHeld = 8192,
         /// <summary>Any parkour state where the motor, not the stick, moves the fighter.</summary>
         OnWall = WallRun | WallClimb | Hanging | Climbing | Ladder | LadderTop
     }
@@ -187,19 +193,64 @@ namespace CannonCity
         Revolver, Uzi, Shotgun, AK47,
         AmmoLight, AmmoHeavy, AmmoShells,
         Grenade, Bandage, Medkit,
-        VestLight, VestMedium
+        VestLight, VestMedium,
+        // M3 (session 18), appended so the values above keep their bytes
+        Tech9, DesertEagle, DoubleBarrel, M16, Dragunov, Minigun, M79,
+        AmmoExplosive,
+        Smoke, Sticky,
+        // Session 19
+        Bazooka, Impulse, FireBomb, Flash
     }
 
     public static class Items
     {
-        public static bool IsGun(ItemType t) => t >= ItemType.Revolver && t <= ItemType.AK47;
+        // Guns sit in two runs: M1's four, and M3's seven after the vests (GunKind keeps one run: AK47 then Tech9)
+        public static bool IsGun(ItemType t) => (t >= ItemType.Revolver && t <= ItemType.AK47) || (t >= ItemType.Tech9 && t <= ItemType.M79) || t == ItemType.Bazooka;
 
-        public static GunKind Gun(ItemType t) => IsGun(t) ? (GunKind)(t - ItemType.Revolver + 1) : GunKind.None;
+        public static GunKind Gun(ItemType t) =>
+            t >= ItemType.Revolver && t <= ItemType.AK47 ? (GunKind)(t - ItemType.Revolver + GunKind.Revolver)
+            : t >= ItemType.Tech9 && t <= ItemType.M79 ? (GunKind)(t - ItemType.Tech9 + GunKind.Tech9)
+            : t == ItemType.Bazooka ? GunKind.Bazooka
+            : GunKind.None;
 
-        public static ItemType FromGun(GunKind g) => g == GunKind.None ? ItemType.None : (ItemType)((int)ItemType.Revolver + (int)g - 1);
+        public static ItemType FromGun(GunKind g) =>
+            g >= GunKind.Revolver && g <= GunKind.AK47 ? (ItemType)((int)ItemType.Revolver + (g - GunKind.Revolver))
+            : g >= GunKind.Tech9 && g <= GunKind.M79 ? (ItemType)((int)ItemType.Tech9 + (g - GunKind.Tech9))
+            : g == GunKind.Bazooka ? ItemType.Bazooka
+            : ItemType.None;
 
         public static ItemType AmmoItem(AmmoKind a) =>
-            a == AmmoKind.Light ? ItemType.AmmoLight : a == AmmoKind.Heavy ? ItemType.AmmoHeavy : a == AmmoKind.Shells ? ItemType.AmmoShells : ItemType.None;
+            a == AmmoKind.Light ? ItemType.AmmoLight : a == AmmoKind.Heavy ? ItemType.AmmoHeavy : a == AmmoKind.Shells ? ItemType.AmmoShells
+            : a == AmmoKind.Explosive ? ItemType.AmmoExplosive : ItemType.None;
+
+        public static bool IsThrowable(ItemType t) =>
+            t == ItemType.Grenade || t == ItemType.Smoke || t == ItemType.Sticky || t == ItemType.Impulse || t == ItemType.FireBomb || t == ItemType.Flash;
+
+        public static ThrowableKind Throwable(ItemType t)
+        {
+            switch (t)
+            {
+                case ItemType.Smoke: return ThrowableKind.Smoke;
+                case ItemType.Sticky: return ThrowableKind.Sticky;
+                case ItemType.Impulse: return ThrowableKind.Impulse;
+                case ItemType.FireBomb: return ThrowableKind.FireBomb;
+                case ItemType.Flash: return ThrowableKind.Flash;
+                default: return ThrowableKind.Grenade;
+            }
+        }
+
+        public static ItemType FromThrowable(ThrowableKind k)
+        {
+            switch (k)
+            {
+                case ThrowableKind.Smoke: return ItemType.Smoke;
+                case ThrowableKind.Sticky: return ItemType.Sticky;
+                case ThrowableKind.Impulse: return ItemType.Impulse;
+                case ThrowableKind.FireBomb: return ItemType.FireBomb;
+                case ThrowableKind.Flash: return ItemType.Flash;
+                default: return ItemType.Grenade;
+            }
+        }
 
         public static string Title(ItemType t)
         {
@@ -213,7 +264,15 @@ namespace CannonCity
                 case ItemType.AmmoLight: return "LIGHT AMMO";
                 case ItemType.AmmoHeavy: return "HEAVY AMMO";
                 case ItemType.AmmoShells: return "SHELLS";
-                case ItemType.Grenade: return "FRAG GRENADE";
+                case ItemType.AmmoExplosive: return "ROCKETS";
+                case ItemType.Grenade:
+                case ItemType.Smoke:
+                case ItemType.Sticky:
+                case ItemType.Impulse:
+                case ItemType.FireBomb:
+                case ItemType.Flash:
+                    ThrowableStats th = CannonSettings.Current.Throwable(Throwable(t));
+                    return th != null ? th.title : t.ToString().ToUpperInvariant();
                 case ItemType.Bandage: return "BANDAGES";
                 case ItemType.Medkit: return "MEDKIT";
                 case ItemType.VestLight: return "LIGHT VEST";
@@ -230,12 +289,17 @@ namespace CannonCity
                 GunStats g = CannonSettings.Current.Gun(Gun(t));
                 return g != null ? g.rarity : 0;
             }
+            if (IsThrowable(t))
+            {
+                ThrowableStats th = CannonSettings.Current.Throwable(Throwable(t));
+                return th != null ? th.rarity : 1;
+            }
             switch (t)
             {
                 case ItemType.Medkit:
+                case ItemType.AmmoExplosive:
                 case ItemType.VestMedium: return 2;
-                case ItemType.VestLight:
-                case ItemType.Grenade: return 1;
+                case ItemType.VestLight: return 1;
                 default: return 0;
             }
         }
@@ -252,7 +316,8 @@ namespace CannonCity
         public bool fresh;
     }
 
-    public enum ProjectileKind : byte { Grenade }
+    /// <summary>Same order as <see cref="ThrowableKind"/>.</summary>
+    public enum ProjectileKind : byte { Grenade, Smoke, Sticky, Impulse, FireBomb, Flash }
 
     public sealed class Projectile
     {
@@ -261,6 +326,11 @@ namespace CannonCity
         public NetId owner;
         public Vector3 position, velocity;
         public float explodeAt;
+        /// <summary>A sticky charge stuck to a wall or the ground: it stays put and its short fuse runs.</summary>
+        public bool stuck;
+        /// <summary>A sticky charge stuck to a fighter (session 19): it rides on them, this far from their feet.</summary>
+        public NetId stuckTo;
+        public Vector3 stuckAt;
     }
 
     public enum SimEventKind : byte
@@ -301,7 +371,32 @@ namespace CannonCity
         /// <summary>Brawl: a fighter back in their cannon after a knockout.</summary>
         Respawned,
         /// <summary>a fighter climbed into a cannon from the deck, item the cannon, pos the cannon.</summary>
-        Boarded
+        Boarded,
+        /// <summary>M3: a smoke cloud, a owner, pos centre, value radius in decimetres, item its seconds.</summary>
+        Smoke,
+        /// <summary>
+        /// Session 19: a parked car changed state, value the car (<see cref="MatchSim.Cars"/>), item its <see cref="CarStage"/>,
+        /// a who did it, pos its middle (its blast is an Explosion event of its own).
+        /// </summary>
+        Car,
+        /// <summary>Session 19: a fire bomb's patch of fire, a owner, pos centre, value radius in decimetres, item its seconds.</summary>
+        Fire,
+        /// <summary>Session 19: a flash, a owner, pos where, value radius in decimetres, item the seconds it blinds for (tenths).</summary>
+        Flash,
+        /// <summary>Session 19: a crate or barrier shot to bits, value its place in <see cref="MapLayout.BreakableProps"/>, item its PropKind, a who, pos its middle. Its solid is off from now on (state, like a pickup).</summary>
+        Broke
+    }
+
+    /// <summary>How broken a parked car is (session 19). Only the changes travel, as Car events.</summary>
+    public enum CarStage : byte
+    {
+        Whole,
+        /// <summary>Under carSmokeShare of its health: smoke from the bonnet.</summary>
+        Smoking,
+        /// <summary>Under carBurnShare: on fire, and it blows up after carBurnSeconds.</summary>
+        Burning,
+        /// <summary>Blown up: a burnt wreck that is still cover.</summary>
+        Wreck
     }
 
     /// <summary>Something that happened in a tick, for effects, sounds and the kill feed. Plain data (GDD rule).</summary>

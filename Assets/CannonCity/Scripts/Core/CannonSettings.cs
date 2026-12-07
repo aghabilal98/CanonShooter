@@ -20,7 +20,10 @@ namespace CannonCity
     }
 
     /// <summary>The guns in the game (GDD "Weapons"). M1 has four; the other eight follow in M3. Sent as a byte.</summary>
-    public enum GunKind : byte { None, Revolver, Uzi, Shotgun, AK47 }
+    public enum GunKind : byte { None, Revolver, Uzi, Shotgun, AK47, Tech9, DesertEagle, DoubleBarrel, M16, Dragunov, Minigun, M79, Bazooka }
+
+    /// <summary>What a fighter throws (M3). One kind is carried at a time, with a count. Same order as the sim's ProjectileKind.</summary>
+    public enum ThrowableKind : byte { Grenade, Smoke, Sticky, Impulse, FireBomb, Flash }
 
     /// <summary>The four kinds of ammo (GDD).</summary>
     public enum AmmoKind : byte { Light, Heavy, Shells, Explosive }
@@ -121,6 +124,40 @@ namespace CannonCity
         public float bulletSpeed = 70f;
         [Tooltip("How hard a hit shoves the target (m/s). Hits in one tick add up; past flingKnockback the target is sent flying.")]
         public float knockback = 1.5f;
+        [Tooltip("The bullet bursts where it ends (a fighter, a wall or its reach) instead of hitting: a blast of its damage within explodeRadius (the M79).")]
+        public bool explosive;
+        public float explodeRadius = 3.5f;
+    }
+
+    /// <summary>One throwable's numbers (M3; starting values to tune here).</summary>
+    [Serializable]
+    public sealed class ThrowableStats
+    {
+        public ThrowableKind kind;
+        public string title;
+        [Tooltip("Seconds from the throw to the blast (a sticky charge: from when it sticks).")]
+        public float fuseSeconds = 3f;
+        [Tooltip("Blast radius (m), or the smoke cloud's radius.")]
+        public float radius = 4f;
+        [Tooltip("Blast damage at the centre (0 for smoke).")]
+        public float damage = 100f;
+        [Tooltip("Sticks to the first wall or ground it touches instead of bouncing.")]
+        public bool sticky;
+        [Tooltip("Makes a smoke cloud instead of a blast: bots cannot see through it.")]
+        public bool smoke;
+        public float smokeSeconds = 10f;
+        [Tooltip("Session 19: the blast flings this many times a frag's fling (blastFling); a blast with no damage leaves nobody down to get up (the bounce bomb).")]
+        public float fling = 1f;
+        [Tooltip("Session 19: bursts the moment it touches anything (the fire bomb) instead of bouncing until its fuse runs out.")]
+        public bool impact;
+        [Tooltip("Session 19: leaves a patch of fire as wide as radius for fireSeconds, hurting whoever stands in it fireDamage a second (cars too).")]
+        public bool fire;
+        public float fireSeconds = 6f, fireDamage = 16f;
+        [Tooltip("Session 19: a flash instead of a blast: bots who see it within radius are blinded for up to flashSeconds; players get a white screen.")]
+        public bool flash;
+        public float flashSeconds = 3.5f;
+        [Range(1, 12)] public int maxCarry = 6;
+        [Range(0, 4)] public int rarity = 1;
     }
 
     /// <summary>One on-foot camera (<see cref="ViewMode"/>): where it sits and how much it shows, landscape and portrait.</summary>
@@ -372,6 +409,16 @@ namespace CannonCity
         public float respawnAimSeconds = 4f;
         [Tooltip("Brawl: respawn flights take this share of a first flight's time.")]
         [Range(0.3f, 1f)] public float respawnFlightScale = 0.6f;
+        [Tooltip("Brawl (owner, session 18): a knocked-out fighter comes back on the deck and walks into a free cannon of their choosing. Off: straight back into their own cannon.")]
+        public bool respawnOnDeck = true;
+        [Tooltip("Brawl, respawnOnDeck: still on the deck after this long (s), they are put into the nearest free cannon.")]
+        public float respawnDeckSeconds = 12f;
+        [Tooltip("Owner (session 18): every cannon fires its own way, a fan over the city from the pier, so choosing a cannon chooses where you can land. Off: any cannon aims anywhere.")]
+        public bool cannonFixedDirections = true;
+        [Tooltip("cannonFixedDirections: how far either side of its line a cannon can still aim (degrees).")]
+        [Range(1f, 30f)] public float cannonLaneAngle = 7f;
+        [Tooltip("cannonFixedDirections: the fan's outer lines point at this share of the map's half width either side.")]
+        [Range(0.3f, 1f)] public float cannonFanWidth = 0.85f;
         [Tooltip("Brawl: the gun everyone respawns with (None: fists), with one magazine and two more in the pocket.")]
         public GunKind respawnGun = GunKind.Revolver;
 
@@ -470,13 +517,23 @@ namespace CannonCity
         [Tooltip("Kerb cover along the streets comes every this many metres, min and max (the sides take turns).")]
         public Vector2 coverSpacing = new Vector2(8f, 10f);
 
-        [Header("Guns (M1: four of the GDD's twelve)")]
+        [Header("Guns (M3: eleven of the GDD's twelve)")]
         public GunStats[] guns =
         {
             new GunStats { kind = GunKind.Revolver, title = "REVOLVER", ammo = AmmoKind.Light, damage = 34f, shotsPerSecond = 2f, magazine = 6, range = 30f, spread = 1f, moveSpread = 2.5f, reloadSeconds = 1.8f, rarity = 0, autoAimRange = 24f, bulletSpeed = 70f, knockback = 3.2f },
             new GunStats { kind = GunKind.Uzi, title = "UZI", ammo = AmmoKind.Light, damage = 12f, shotsPerSecond = 12f, magazine = 30, range = 18f, spread = 4f, moveSpread = 3f, reloadSeconds = 1.6f, rarity = 0, autoAimRange = 18f, bulletSpeed = 60f, knockback = 0.9f },
             new GunStats { kind = GunKind.Shotgun, title = "SHOTGUN", ammo = AmmoKind.Shells, damage = 11f, pellets = 8, shotsPerSecond = 1.1f, magazine = 6, range = 12f, spread = 7f, moveSpread = 2f, reloadSeconds = 2.2f, headMultiplier = 1.5f, rarity = 0, autoAimRange = 12f, bulletSpeed = 50f, knockback = 1.4f },
             new GunStats { kind = GunKind.AK47, title = "AK-47", ammo = AmmoKind.Heavy, damage = 24f, shotsPerSecond = 8f, magazine = 30, range = 40f, spread = 1.8f, moveSpread = 3.5f, reloadSeconds = 2f, rarity = 1, autoAimRange = 30f, bulletSpeed = 85f, knockback = 1.6f },
+            // M3 (session 18): the art pack's other seven guns
+            new GunStats { kind = GunKind.Tech9, title = "TEC-9", ammo = AmmoKind.Light, damage = 10f, shotsPerSecond = 12f, magazine = 20, range = 16f, spread = 4.5f, moveSpread = 3f, reloadSeconds = 1.4f, rarity = 0, autoAimRange = 16f, bulletSpeed = 58f, knockback = 0.8f },
+            new GunStats { kind = GunKind.DesertEagle, title = "DESERT EAGLE", ammo = AmmoKind.Heavy, damage = 46f, shotsPerSecond = 1.6f, magazine = 7, range = 26f, spread = 1.2f, moveSpread = 3f, reloadSeconds = 2f, rarity = 1, autoAimRange = 24f, bulletSpeed = 80f, knockback = 3.8f },
+            new GunStats { kind = GunKind.DoubleBarrel, title = "DOUBLE BARREL", ammo = AmmoKind.Shells, damage = 18f, pellets = 10, shotsPerSecond = 0.8f, magazine = 2, range = 10f, spread = 8f, moveSpread = 2f, reloadSeconds = 2.8f, headMultiplier = 1.5f, rarity = 1, autoAimRange = 10f, bulletSpeed = 50f, knockback = 1.2f },
+            new GunStats { kind = GunKind.M16, title = "M16", ammo = AmmoKind.Heavy, damage = 20f, shotsPerSecond = 9f, magazine = 30, range = 38f, spread = 1.4f, moveSpread = 3.2f, reloadSeconds = 1.9f, rarity = 1, autoAimRange = 30f, bulletSpeed = 90f, knockback = 1.4f },
+            new GunStats { kind = GunKind.Dragunov, title = "DRAGUNOV", ammo = AmmoKind.Heavy, damage = 62f, shotsPerSecond = 0.9f, magazine = 10, range = 55f, spread = 0.4f, moveSpread = 5f, reloadSeconds = 2.4f, headMultiplier = 2.5f, rarity = 2, autoAimRange = 38f, bulletSpeed = 110f, knockback = 3f },
+            new GunStats { kind = GunKind.Minigun, title = "MINIGUN", ammo = AmmoKind.Heavy, damage = 14f, shotsPerSecond = 16f, magazine = 100, range = 35f, spread = 3.5f, moveSpread = 4f, reloadSeconds = 3.5f, rarity = 2, autoAimRange = 28f, bulletSpeed = 80f, knockback = 1f },
+            new GunStats { kind = GunKind.M79, title = "M79", ammo = AmmoKind.Explosive, damage = 70f, shotsPerSecond = 0.7f, magazine = 1, range = 30f, spread = 1f, moveSpread = 2.5f, reloadSeconds = 2.6f, headMultiplier = 1f, rarity = 2, autoAimRange = 26f, bulletSpeed = 40f, knockback = 0f, explosive = true, explodeRadius = 3.5f },
+            // Session 19: the twelfth, modelled in Blender (owner, session 1: bazookas are core): a slow rocket with a big blast
+            new GunStats { kind = GunKind.Bazooka, title = "BAZOOKA", ammo = AmmoKind.Explosive, damage = 105f, shotsPerSecond = 0.45f, magazine = 1, range = 42f, spread = 0.6f, moveSpread = 3f, reloadSeconds = 3f, headMultiplier = 1f, rarity = 3, autoAimRange = 32f, bulletSpeed = 30f, knockback = 0f, explosive = true, explodeRadius = 4.5f },
         };
         [Tooltip("Spread multiplier while crouched or aiming down sights.")]
         [Range(0.2f, 1f)] public float steadySpread = 0.55f;
@@ -488,12 +545,20 @@ namespace CannonCity
         [Range(1f, 2.5f)] public float bulletReach = 1.6f;
 
         [Header("Throwables and items")]
-        public float grenadeFuse = 3f;
-        public float grenadeRadius = 4f;
-        public float grenadeDamage = 100f;
+        public ThrowableStats[] throwables =
+        {
+            new ThrowableStats { kind = ThrowableKind.Grenade, title = "FRAG GRENADE", fuseSeconds = 3f, radius = 4f, damage = 100f, maxCarry = 6, rarity = 1 },
+            new ThrowableStats { kind = ThrowableKind.Smoke, title = "SMOKE", fuseSeconds = 1.5f, radius = 5f, damage = 0f, smoke = true, smokeSeconds = 10f, maxCarry = 4, rarity = 1 },
+            new ThrowableStats { kind = ThrowableKind.Sticky, title = "STICKY BOMB", fuseSeconds = 1.2f, radius = 2.5f, damage = 130f, sticky = true, maxCarry = 4, rarity = 2 },
+            // Session 19: three more, as claude picked them for a cartoon brawl (no blood)
+            new ThrowableStats { kind = ThrowableKind.Impulse, title = "BOUNCE BOMB", fuseSeconds = 1.6f, radius = 5f, damage = 0f, fling = 1.8f, maxCarry = 4, rarity = 2 },
+            new ThrowableStats { kind = ThrowableKind.FireBomb, title = "FIRE BOMB", fuseSeconds = 4f, radius = 3.5f, damage = 0f, impact = true, fire = true, fireSeconds = 6f, fireDamage = 16f, maxCarry = 4, rarity = 1 },
+            new ThrowableStats { kind = ThrowableKind.Flash, title = "FLASH", fuseSeconds = 1.6f, radius = 10f, damage = 0f, flash = true, flashSeconds = 3.5f, maxCarry = 4, rarity = 1 },
+        };
+        [Tooltip("A sticky bomb thrown into a fighter sticks to them (session 19); off: only to walls and the ground.")]
+        public bool stickToFighters = true;
         [Tooltip("Furthest throw (m).")]
         public float throwRange = 22f;
-        [Range(1, 12)] public int maxGrenades = 6;
         [Tooltip("Blasts that do not knock you out fling you this fast at the centre (m/s).")]
         public float blastFling = 11f;
         [Tooltip("After a blast's fling, down on the ground and getting up (Invector's get-up, from the back or the front by how they landed) for this long (s): no control until then.")]
@@ -505,6 +570,51 @@ namespace CannonCity
         public float medkitSeconds = 5f;
         public float lightVest = 25f;
         public float mediumVest = 50f;
+
+        [Header("Skateboard (session 19, owner: \"a skateboard or cycle type vehicle that user can equip or dequip using a button and for traveling\")")]
+        [Tooltip("Every fighter carries a skateboard: the board button (Q, BOARD on touch) gets on and off it on the street and the deck. Off: no boards.")]
+        public bool board = true;
+        [Tooltip("Top speed on the board (m/s; running is 5.5, sprinting 7).")]
+        public float boardSpeed = 10f;
+        [Tooltip("Pushing off: speed gained a second towards the top speed (m/s²), so getting on is a short run-up, not a jump to full speed.")]
+        public float boardAccel = 7f;
+        [Tooltip("Rolling on with the stick let go loses this much speed a second (m/s²).")]
+        public float boardGlide = 3f;
+        [Tooltip("Pulling the stick back brakes this hard (m/s²).")]
+        public float boardBrake = 14f;
+        [Tooltip("How fast the board carves round to the stick (degrees a second): lower is a wider turn.")]
+        public float boardTurnRate = 230f;
+        [Tooltip("Running into a wall faster than this (m/s, the speed into it) throws the rider off, cartoon style.")]
+        public float boardCrashSpeed = 7.5f;
+        [Tooltip("A hit of at least this much damage knocks the rider off the board (0: hits never do; blasts and flings always do).")]
+        public float boardFallDamage = 30f;
+        [Tooltip("Bots ride their boards to goals further than this (m) when nobody is in sight, and get off within boardBotOff of it.")]
+        public float boardBotRide = 45f;
+        public float boardBotOff = 12f;
+
+        [Header("Breakable cars (session 19, owner: \"instead of making cars driveables, lets just make them destroyable\")")]
+        [Tooltip("Parked cars and trucks take damage from bullets and blasts, catch fire and blow up. Off: they are plain cover.")]
+        public bool carsBreak = true;
+        [Tooltip("A car's health; trucks (the long lane blockers) have truckHealthScale times as much.")]
+        public float carHealth = 260f;
+        public float truckHealthScale = 1.7f;
+        [Tooltip("Under this share of its health a car smokes (a warning), under carBurnShare it burns...")]
+        [Range(0f, 1f)] public float carSmokeShare = 0.6f;
+        [Range(0f, 1f)] public float carBurnShare = 0.3f;
+        [Tooltip("...and blows up by itself this long after it caught fire (s), if nobody finishes it first.")]
+        public float carBurnSeconds = 5f;
+        [Tooltip("A car at 0 health blows up after a moment between these (s), so a blast next to a row of cars sets them off one after another.")]
+        public Vector2 carChainDelay = new Vector2(0.15f, 0.4f);
+        [Tooltip("The car's blast: radius (m) and damage at the middle (a frag is 4 m, 100). The last fighter to damage the car is credited.")]
+        public float carBlastRadius = 5.5f;
+        public float carBlastDamage = 95f;
+        [Tooltip("Blasts (frags, stickies, M79 rounds, other cars) hurt cars this many times what they do to a fighter, so a row of cars goes up one after another.")]
+        public float blastsOnCars = 2.5f;
+        [Tooltip("Session 19: wooden crates and road barriers can be shot to bits (and blown up), and are gone, cover and all. Off: they are plain cover.")]
+        public bool propsBreak = true;
+        public float crateHealth = 70f, barrierHealth = 110f;
+        [Tooltip("A wreck stays where the car was as cover (it keeps its collision); this much lower when drawn (m).")]
+        public float wreckSink = 0.25f;
 
         [Header("Loot")]
         [Tooltip("Items a ground spot rolls: chance of none, one, two (named places add one more roll).")]
@@ -873,6 +983,15 @@ namespace CannonCity
             for (int i = 0; i < guns.Length; i++)
                 if (guns[i] != null && guns[i].kind == kind) return guns[i];
             return null;
+        }
+
+        /// <summary>The numbers for a throwable; the first row if the kind is missing from the table.</summary>
+        public ThrowableStats Throwable(ThrowableKind kind)
+        {
+            if (throwables == null || throwables.Length == 0) return null;
+            for (int i = 0; i < throwables.Length; i++)
+                if (throwables[i] != null && throwables[i].kind == kind) return throwables[i];
+            return throwables[0];
         }
 
         /// <summary>The body to draw fighters with: <see cref="fighterBody"/>, or ?body=fat|kadeo on a web build (to compare the two).</summary>

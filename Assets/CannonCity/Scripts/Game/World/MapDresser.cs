@@ -43,11 +43,11 @@ namespace CannonCity
         /// <paramref name="fit"/> it is stretched so its footprint (x across, z deep, in the piece's own frame) and its
         /// height above the ground match exactly.
         /// </summary>
-        private GameObject Place(CityKit.Piece p, Vector3 bottomCenter, float yaw, Vector3? fit, bool seeThrough, bool shadows)
+        private GameObject Place(CityKit.Piece p, Vector3 bottomCenter, float yaw, Vector3? fit, bool seeThrough, bool shadows, Transform parent = null)
         {
             if (p == null || p.prefab == null) return null;
             GameObject holder = new GameObject(p.prefab.name);
-            holder.transform.SetParent(_root, false);
+            holder.transform.SetParent(parent != null ? parent : _root, false);
             holder.transform.SetPositionAndRotation(bottomCenter, Quaternion.Euler(0f, yaw + p.yaw, 0f));
             GameObject go = Object.Instantiate(p.prefab, holder.transform, false);
             float k = Mathf.Max(1e-4f, p.scale);
@@ -78,7 +78,8 @@ namespace CannonCity
                 for (int i = 0; i < mats.Length; i++) mats[i] = Clear(mats[i]);
                 r.sharedMaterials = mats;
             }
-            Placed++;
+            // Pieces placed elsewhere (a car's wreck) are not part of the dressing
+            if (parent == null) Placed++;
             return holder;
         }
 
@@ -94,7 +95,7 @@ namespace CannonCity
         }
 
         /// <summary>Places a piece fitted into an axis-aligned box, its long side along the box's long side.</summary>
-        private GameObject FitBox(CityKit.Piece p, Vector3 min, Vector3 max, bool seeThrough, bool shadows, bool flip = false)
+        private GameObject FitBox(CityKit.Piece p, Vector3 min, Vector3 max, bool seeThrough, bool shadows, bool flip = false, Transform parent = null)
         {
             if (p == null) return null;
             Vector3 size = max - min;
@@ -104,7 +105,7 @@ namespace CannonCity
             float yaw = (turn ? 90f : 0f) + (flip ? 180f : 0f);
             Vector3 fit = turn ? new Vector3(size.z, size.y, size.x) : size;
             Vector3 bottom = new Vector3((min.x + max.x) * 0.5f, min.y, (min.z + max.z) * 0.5f);
-            return Place(p, bottom, yaw, fit, seeThrough, shadows);
+            return Place(p, bottom, yaw, fit, seeThrough, shadows, parent);
         }
 
         private CityKit.Piece Pick(List<CityKit.Piece> list) => list == null || list.Count == 0 ? null : list[_rng.Next(list.Count)];
@@ -178,9 +179,9 @@ namespace CannonCity
             new Color(0.98f, 0.55f, 0.15f), new Color(0.12f, 0.6f, 0.62f), new Color(0.62f, 0.3f, 0.75f)
         };
 
-        private GameObject PlaceProp(string name, Vector3 at, float yaw, Color paint, Color second, bool seeThrough, bool shadows = true)
+        private GameObject PlaceProp(string name, Vector3 at, float yaw, Color paint, Color second, bool seeThrough, bool shadows = true, Transform parent = null)
         {
-            GameObject go = PropKit.Spawn(name, _root, paint, second, shadows, seeThrough);
+            GameObject go = PropKit.Spawn(name, parent != null ? parent : _root, paint, second, shadows, seeThrough);
             if (go == null) return null;
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
             Placed++;
@@ -325,8 +326,64 @@ namespace CannonCity
 
         // ------------------------------------------------------------------ props
 
-        /// <summary>The kit's model for a prop, fitted to its collision box. False: MapView draws its box.</summary>
-        public bool DressProp(Prop p)
+        /// <summary>A dressed car (session 19: they break): the piece placed for it, so its wreck can be the same model.</summary>
+        public struct CarArt
+        {
+            public GameObject holder;
+            public CityKit.Piece piece;
+            public bool flip;
+            /// <summary>A Blender vehicle instead of a kit piece (session 19: the truck, the police car), its turn and colours.</summary>
+            public string prop;
+            public float yaw;
+            public Color paint, second;
+        }
+
+        /// <summary>The cars' art, by their prop's index (the ones <see cref="DressProp"/> was given an index for).</summary>
+        public readonly Dictionary<int, CarArt> Cars = new Dictionary<int, CarArt>();
+        /// <summary>The crates' and barriers' art by their prop's index (session 19: they break, and their model goes).</summary>
+        public readonly Dictionary<int, GameObject> Breakables = new Dictionary<int, GameObject>();
+        private readonly Dictionary<Material, Material> _burnt = new Dictionary<Material, Material>();
+
+        /// <summary>
+        /// A burnt copy of a car's model in <paramref name="parent"/> (session 19): the same piece fitted to the same
+        /// box, every colour scorched dark. Null when the car has no art.
+        /// </summary>
+        public GameObject Wreck(int prop, Prop p, Transform parent)
+        {
+            if (!Cars.TryGetValue(prop, out CarArt art)) return null;
+            GameObject go = art.prop != null ? FitProp(art.prop, p.min, p.max, art.yaw, art.paint, art.second, false, true, parent)
+                : art.piece != null ? FitBox(art.piece, p.min, p.max, false, true, art.flip, parent) : null;
+            if (go == null) return null;
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = Burnt(mats[i]);
+                r.sharedMaterials = mats;
+            }
+            return go;
+        }
+
+        private Material Burnt(Material m)
+        {
+            if (m == null) return null;
+            if (_burnt.TryGetValue(m, out Material b)) return b;
+            b = new Material(m) { name = m.name + " (burnt)" };
+            Color soot = new Color(0.16f, 0.13f, 0.12f);
+            if (b.HasProperty("_BaseColor")) b.SetColor("_BaseColor", b.GetColor("_BaseColor") * soot * 1.6f);
+            if (b.HasProperty("_Color")) b.SetColor("_Color", b.GetColor("_Color") * soot * 1.6f);
+            if (b.HasProperty("_EmissionColor")) b.SetColor("_EmissionColor", Color.black);
+            _burnt[m] = b;
+            return b;
+        }
+
+        private bool Keep(int index, GameObject placed)
+        {
+            if (placed != null && index >= 0) Breakables[index] = placed;
+            return placed != null;
+        }
+
+        /// <summary>The kit's model for a prop, fitted to its collision box. False: MapView draws its box. <paramref name="index"/>: the prop's, to find a car's art again.</summary>
+        public bool DressProp(Prop p, int index = -1)
         {
             Vector3 size = p.max - p.min;
             bool flip = (p.colour & 1) == 1;
@@ -334,9 +391,26 @@ namespace CannonCity
             {
                 case PropKind.Car:
                 {
+                    // Session 19: the lane trucks and the checkpoints' police cars are Blender models (long along x)
+                    string blender = p.colour == MapLayout.PoliceColour ? "PoliceCar" : Mathf.Max(size.x, size.z) > 6f ? "Truck" : null;
+                    if (blender != null && PropKit.Has(blender))
+                    {
+                        float yaw = (size.x >= size.z ? 0f : 90f) + (flip ? 180f : 0f);
+                        bool police = blender == "PoliceCar";
+                        Color paint = police ? new Color(0.95f, 0.18f, 0.2f) : MapView.CarColours[p.colour % MapView.CarColours.Length];
+                        Color second = police ? new Color(0.2f, 0.45f, 1f) : new Color(0.9f, 0.9f, 0.88f);
+                        GameObject made = FitProp(blender, p.min, p.max, yaw, paint, second, false);
+                        if (made != null)
+                        {
+                            if (index >= 0) Cars[index] = new CarArt { holder = made, prop = blender, yaw = yaw, paint = paint, second = second };
+                            return true;
+                        }
+                    }
                     bool big = Mathf.Max(size.x, size.z) > 6f && _kit.bigVehicles.Count > 0;
                     CityKit.Piece car = Pick(big ? _kit.bigVehicles : _kit.cars);
-                    return FitBox(car, p.min, p.max, false, true, flip) != null;
+                    GameObject placed = FitBox(car, p.min, p.max, false, true, flip);
+                    if (placed != null && index >= 0) Cars[index] = new CarArt { holder = placed, piece = car, flip = flip };
+                    return placed != null;
                 }
                 case PropKind.Tree:
                 {
@@ -347,9 +421,9 @@ namespace CannonCity
                 }
                 case PropKind.Dumpster: return FitBox(_kit.dumpster, p.min, p.max, false, true, flip) != null;
                 case PropKind.Planter: return FitBox(_kit.planter, p.min, p.max + new Vector3(0f, 0.5f, 0f), false, true) != null;
-                case PropKind.Barrier: return FitBox(_kit.barrier, p.min, p.max, false, true, flip) != null;
+                case PropKind.Barrier: return Keep(index, FitBox(_kit.barrier, p.min, p.max, false, true, flip));
                 case PropKind.Pump: return FitBox(_kit.petrolPump, p.min, p.max, false, true) != null;
-                case PropKind.Crate: return FitBox(_kit.crate, p.min, p.max, false, true, flip) != null;
+                case PropKind.Crate: return Keep(index, FitBox(_kit.crate, p.min, p.max, false, true, flip));
                 case PropKind.Stall: return FitBox(_kit.hotdogCart, p.min, p.max, false, true, flip) != null;
                 case PropKind.Hedge:
                 {
@@ -368,8 +442,148 @@ namespace CannonCity
                     }
                     return true;
                 }
+                case PropKind.Shelter:
+                {
+                    // Its open side to the road: the street whose middle is nearest across its short side
+                    bool acrossX = size.x < size.z;
+                    float c = acrossX ? (p.min.x + p.max.x) * 0.5f : (p.min.z + p.max.z) * 0.5f;
+                    float road = Mathf.Sign(NearestStreet(c) - c);
+                    Vector3 face = acrossX ? new Vector3(road, 0f, 0f) : new Vector3(0f, 0f, road);
+                    return FitProp("BusShelter", p.min, p.max, FighterInput.DirectionToYaw(face), MapView.NeonColours[p.colour % MapView.NeonColours.Length], Color.white, true) != null;
+                }
+                case PropKind.Sandbags:
+                    // The Blender wall is long along x: turned to lie along the box
+                    return Keep(-1, FitProp("Sandbags", p.min, p.max, size.x >= size.z ? 0f : 90f, new Color(0.72f, 0.64f, 0.45f), new Color(0.45f, 0.38f, 0.26f), false));
+                case PropKind.Kiosk:
+                    return FitProp("Kiosk", p.min, p.max, (p.colour % 4) * 90f, MapView.CarColours[p.colour % MapView.CarColours.Length],
+                        MapView.NeonColours[p.colour % MapView.NeonColours.Length], true) != null;
+                case PropKind.Wall:
+                {
+                    // One piece stretched along the wall (its courses run lengthwise); a garden wall is see-through, a low one is cover
+                    bool garden = size.y > 1.5f;
+                    return FitProp(garden ? "WallGarden" : "WallLow", p.min, p.max, size.x >= size.z ? 0f : 90f,
+                        MapView.WallColours[p.colour % MapView.WallColours.Length], Color.white, garden) != null;
+                }
+                case PropKind.Steps:
+                    // The junctions' and courtyards' islands under a monument; the other steps stay boxes
+                    return size.y < 0.5f && Mathf.Abs(size.x - size.z) < 0.1f && FitProp("Island", p.min, p.max, 0f, new Color(0.95f, 0.45f, 0.55f), Color.white, false) != null;
+                case PropKind.Statue:
+                {
+                    Color metal = MapView.StatueColours[p.colour % MapView.StatueColours.Length];
+                    if (size.x < 3f)
+                    {
+                        // On its own plinth, scaled by its height
+                        Vector3 own = PropSize("Statue");
+                        if (own.y <= 0f) return false;
+                        float k = size.y / own.y;
+                        Vector3 c = (p.min + p.max) * 0.5f;
+                        Vector3 half = new Vector3(own.x * k * 0.5f, 0f, own.z * k * 0.5f);
+                        return FitProp("Statue", new Vector3(c.x, p.min.y, c.z) - half, new Vector3(c.x, p.max.y, c.z) + half, 180f, metal, Color.white, false) != null;
+                    }
+                    // A junction's monument: the stepped base, the figure on it
+                    const float plinth = 1.4f;
+                    if (FitProp("StatueBase", p.min, new Vector3(p.max.x, p.min.y + plinth, p.max.z), 0f, metal, Color.white, false) == null) return false;
+                    Vector3 fig = PropSize("Statue");
+                    float h = size.y - plinth, s = fig.y > 0f ? h / fig.y : 1f;
+                    Vector3 mid = (p.min + p.max) * 0.5f, half2 = new Vector3(fig.x * s * 0.5f, 0f, fig.z * s * 0.5f);
+                    FitProp("Statue", new Vector3(mid.x, p.min.y + plinth, mid.z) - half2, new Vector3(mid.x, p.max.y, mid.z) + half2, 225f, metal, Color.white, false);
+                    return true;
+                }
+                case PropKind.Landmark:
+                    return DressLandmark(p, size);
                 default: return false;
             }
+        }
+
+        /// <summary>The landmarks of the named places (session 15) in their Blender models. False: MapView draws their boxes.</summary>
+        private bool DressLandmark(Prop p, Vector3 size)
+        {
+            float lengthways = size.x >= size.z ? 0f : 90f;
+            switch ((LandmarkKind)p.colour)
+            {
+                case LandmarkKind.ClockTower:
+                    return FitProp("ClockTower", p.min, p.max, 0f, new Color(1f, 0.95f, 0.78f), Color.white, true) != null;
+                case LandmarkKind.Crane:
+                {
+                    // Its real size (the jib reaches far out of the mast's box), the jib out over the site (-x, as the box view had it)
+                    Vector3 at = new Vector3((p.min.x + p.max.x) * 0.5f, p.min.y, (p.min.z + p.max.z) * 0.5f);
+                    GameObject crane = PlaceProp("Crane", at, 0f, new Color(1f, 0.78f, 0.15f), new Color(0.95f, 0.3f, 0.2f), true);
+                    if (crane == null) return false;
+                    Transform jib = PropKit.Find(crane.transform, "Jib");
+                    if (jib != null && jib.position.x > at.x) crane.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                    return true;
+                }
+                case LandmarkKind.Pylon:
+                    return FitProp("SignPylon", p.min, p.max, lengthways, MapView.NeonColours[Mathf.Abs(Mathf.RoundToInt(p.min.x + p.min.z)) % MapView.NeonColours.Length], Color.white, true) != null;
+                case LandmarkKind.Arch:
+                    return FitProp("GateArch", p.min, p.max, lengthways, new Color(0.9f, 0.25f, 0.22f), new Color(1f, 0.85f, 0.3f), true) != null;
+                case LandmarkKind.Obelisk:
+                    return FitProp("Obelisk", p.min, p.max, 0f, Color.white, Color.white, true) != null;
+                case LandmarkKind.Billboard:
+                    return FitProp("Billboard", p.min, p.max, lengthways, new Color(1f, 0.42f, 0.55f), new Color(0.25f, 0.55f, 0.95f), true) != null;
+                default: return false;
+            }
+        }
+
+        /// <summary>The middle of the street line nearest <paramref name="at"/> (on either axis: the grid is square).</summary>
+        private static float NearestStreet(float at)
+        {
+            float best = MapLayout.StreetCenter(0);
+            for (int i = 1; i <= MapLayout.Blocks; i++)
+                if (Mathf.Abs(MapLayout.StreetCenter(i) - at) < Mathf.Abs(best - at)) best = MapLayout.StreetCenter(i);
+            return best;
+        }
+
+        private static readonly Dictionary<string, Bounds> _propBounds = new Dictionary<string, Bounds>();
+
+        /// <summary>A Blender prop's bounds in its own frame (x across, y up, z deep), from its meshes; empty when it is missing.</summary>
+        private static Bounds PropBounds(string name)
+        {
+            if (_propBounds.TryGetValue(name, out Bounds b)) return b;
+            GameObject prefab = PropKit.Load(name);
+            if (prefab == null) return default;
+            // In the root's frame at the root's own scale (FitProp scales on top of it)
+            Matrix4x4 toRoot = Matrix4x4.Scale(prefab.transform.localScale) * prefab.transform.worldToLocalMatrix;
+            bool any = false;
+            foreach (MeshFilter mf in prefab.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
+                Bounds mb = mf.sharedMesh.bounds;
+                for (int k = 0; k < 8; k++)
+                {
+                    Vector3 corner = mb.center + Vector3.Scale(mb.extents, new Vector3((k & 1) == 0 ? -1f : 1f, (k & 2) == 0 ? -1f : 1f, (k & 4) == 0 ? -1f : 1f));
+                    Vector3 c = m.MultiplyPoint3x4(corner);
+                    if (any) b.Encapsulate(c);
+                    else { b = new Bounds(c, Vector3.zero); any = true; }
+                }
+            }
+            _propBounds[name] = b;
+            return b;
+        }
+
+        private static Vector3 PropSize(string name) => PropBounds(name).size;
+
+        /// <summary>
+        /// A Blender prop stretched to fill an axis-aligned box, turned by <paramref name="yaw"/> (a multiple of 90°; its
+        /// front, +z, faces that way), its bottom on the box's floor. Null when the prop is missing.
+        /// </summary>
+        private GameObject FitProp(string name, Vector3 min, Vector3 max, float yaw, Color paint, Color second, bool seeThrough, bool shadows = true, Transform parent = null)
+        {
+            Bounds own = PropBounds(name);
+            if (own.size.x <= 0f || own.size.y <= 0f || own.size.z <= 0f) return null;
+            Vector3 size = max - min;
+            bool turned = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > 0.5f;
+            Vector3 fit = turned ? new Vector3(size.z, size.y, size.x) : size;
+            Vector3 scale = new Vector3(fit.x / own.size.x, fit.y / own.size.y, fit.z / own.size.z);
+            Vector3 bottom = new Vector3((min.x + max.x) * 0.5f, min.y, (min.z + max.z) * 0.5f);
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            GameObject go = PlaceProp(name, bottom, yaw, paint, second, seeThrough, shadows, parent);
+            if (go == null) return null;
+            go.transform.localScale = Vector3.Scale(go.transform.localScale, scale);
+            // Its own bottom centre, not its pivot, onto the box's
+            go.transform.position = bottom - turn * Vector3.Scale(new Vector3(own.center.x, own.min.y, own.center.z), scale);
+            return go;
         }
 
         // ------------------------------------------------------------------ street furniture, skyline, sky

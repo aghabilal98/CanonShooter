@@ -162,6 +162,7 @@ namespace CannonCity
             _heldTicks.Clear();
             Events.Clear();
             Projectiles.Clear();
+            Map.collision.ResetOff();
             Fighters = new SnapFighter[n];
             FighterCount = 0;
             Phase = MatchPhase.Lobby;
@@ -187,6 +188,10 @@ namespace CannonCity
                     Pickups[e.a.Value] = new Pickup { id = e.a, type = (ItemType)e.item, amount = e.value, position = e.pos };
                 else if (e.kind == SimEventKind.PickupRemoved)
                     Pickups.Remove(e.a.Value);
+                // A crate or barrier shot to bits is gone at once for the prediction too (session 19; on a loopback the
+                // authority has already switched it off in the shared map)
+                else if (e.kind == SimEventKind.Broke && e.value >= 0 && e.value < Map.BreakableProps.Count)
+                    Map.collision.SetOff(Map.PropSolid(Map.BreakableProps[e.value]), true);
                 bool mine = e.a == MyId || e.b == MyId;
                 if (mine || e.kind == SimEventKind.Phase || e.kind == SimEventKind.MatchOver || !_clockStarted) Events.Add(e);
                 else
@@ -434,11 +439,14 @@ namespace CannonCity
                     // A dance keeps the way it started facing (the rules hold the yaw), whatever the mouse does
                     me.yaw = FighterMotor.FacesWall(_predicted, out float wallYaw) ? wallYaw : me.Has(SnapFlags.Emote) ? me.yaw : _myYaw;
                     const SnapFlags motion = SnapFlags.Crouched | SnapFlags.Sprinting | SnapFlags.Grounded |
-                                             SnapFlags.WallRun | SnapFlags.WallClimb | SnapFlags.Hanging | SnapFlags.Climbing | SnapFlags.WallLeft | SnapFlags.Ladder;
+                                             SnapFlags.WallRun | SnapFlags.WallClimb | SnapFlags.Hanging | SnapFlags.Climbing | SnapFlags.WallLeft | SnapFlags.Ladder |
+                                             SnapFlags.Board | SnapFlags.Flung;
                     me.flags = (me.flags & ~motion)
                                | (_predicted.Has(MotionFlags.Crouched) ? SnapFlags.Crouched : 0)
                                | (_predicted.Has(MotionFlags.Sprinting) ? SnapFlags.Sprinting : 0)
                                | (_predicted.Has(MotionFlags.Grounded) ? SnapFlags.Grounded : 0)
+                               | (_predicted.Has(MotionFlags.Board) ? SnapFlags.Board : 0)
+                               | (_predicted.Has(MotionFlags.Flung) ? SnapFlags.Flung : 0)
                                | MatchHost.ParkourFlags(_predicted);
                 }
                 else if (me.mode == FighterMode.Flying || me.mode == FighterMode.Cannon)

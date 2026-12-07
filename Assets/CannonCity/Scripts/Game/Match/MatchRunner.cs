@@ -47,6 +47,8 @@ namespace CannonCity
         public int MatchesPlayed { get; private set; }
         /// <summary>Brawl: when the own fighter goes back into the cannon, and when that cannon fires by itself (Time.time).</summary>
         public float RespawnAt { get; private set; }
+        /// <summary>Brawl, back on the deck: when the rules put the own fighter into the nearest free cannon (Time.time).</summary>
+        public float DeckUntil { get; private set; }
         public float CannonFiresAt { get; private set; }
 
         private NetServices _net;
@@ -177,6 +179,7 @@ namespace CannonCity
             Client.TickAlpha = _tickAcc / tick;
             Client.Update(dt);
             Map.AnimateCannons(dt, Cam.Focus);
+            Map.AnimateCars(Cam.Focus);
 
             if (!Client.InMatch || !Client.HasSnapshot)
             {
@@ -249,6 +252,7 @@ namespace CannonCity
             Cam.Menu(new Vector3(Mathf.Sin(t) * 60f, 0f, Mathf.Cos(t * 0.7f) * 40f), dt);
             _views?.SetAim(false);
             _views?.Board(null);
+            _views?.FreeCannons(null, 0, false, null);
             Map?.ShowClouds(true);
             Map?.Cutaway(Cam.Cam.transform.position, null, dt);
             BoardCannon = -1;
@@ -268,6 +272,7 @@ namespace CannonCity
             _fighters.Clear();
             _views.ResetMatch();
             _fx.Clear();
+            Map.ResetCars();
             _targeted = -1;
             _shotAt = new float[Client.Roster.Length];
             _hitMeAt = new float[Client.Roster.Length];
@@ -300,6 +305,11 @@ namespace CannonCity
         {
             foreach (SimEvent e in Client.Events)
             {
+                // Breakable cars (session 19): smoke, fire, the wreck
+                if (e.kind == SimEventKind.Car) Map.SetCarStage(e.value, (CarStage)e.item);
+                else if (e.kind == SimEventKind.Broke) Map.Break(e.value, e.pos);
+                // A flash the own fighter can see (session 19): the HUD whites out the screen, more the nearer
+                if (e.kind == SimEventKind.Flash) Flashed(e);
                 int from = (int)e.a.Value - 1;
                 if (from >= 0 && from < _shotAt.Length)
                 {
@@ -315,7 +325,13 @@ namespace CannonCity
                         MyHitAt = Time.time;
                         MyHitHead = (e.flags & 1) != 0;
                     }
-                    else if (e.kind == SimEventKind.Knockout) MyKnockoutAt = Time.time;
+                    else if (e.kind == SimEventKind.Knockout)
+                    {
+                        MyKnockoutAt = Time.time;
+                        MyVictim = Client.NameOf(e.b);
+                        MyKnockoutGun = (GunKind)e.item;
+                        MyKnockoutCount++;
+                    }
                 }
                 if (e.kind == SimEventKind.Knockout)
                 {
@@ -350,8 +366,12 @@ namespace CannonCity
                 else if (e.kind == SimEventKind.Respawned && e.a == Client.MyId)
                 {
                     MeOut = false;
-                    CannonFiresAt = Time.time + CannonSettings.Current.respawnAimSeconds;
+                    // Back on the deck (session 18): the cannon's own clock starts when they climb in
+                    if (CannonSettings.Current.respawnOnDeck) DeckUntil = Time.time + CannonSettings.Current.respawnDeckSeconds;
+                    else CannonFiresAt = Time.time + CannonSettings.Current.respawnAimSeconds;
                 }
+                else if (e.kind == SimEventKind.Boarded && e.a == Client.MyId && Client.Phase == MatchPhase.Play)
+                    CannonFiresAt = Time.time + CannonSettings.Current.respawnAimSeconds;
                 else if (e.kind == SimEventKind.MatchOver)
                 {
                     Over = true;
@@ -478,6 +498,7 @@ namespace CannonCity
                 SnapFighter w = c.Fighters[winner];
                 _views.SetAim(false);
                 _views.Board(null);
+                _views.FreeCannons(null, 0, false, null);
                 Cam.Follow(w.position, Vector3.zero, w.position + Vector3.up * 1.25f, dt, true, heading: w.yaw + 180f, zoom: cfg.killCamZoom);
             }
             else switch (me.mode)
@@ -485,6 +506,7 @@ namespace CannonCity
                 case FighterMode.Cannon:
                 {
                     _views.Board(null);
+                    _views.FreeCannons(null, 0, false, null);
                     Vector3 cannon = MapLayout.Map1.cannons[me.cannon % MapLayout.CannonCount];
                     Vector3 muzzle = cannon + new Vector3(0f, 2.4f, 1.4f);
                     // The path first, so the camera frames the whole of it
@@ -498,12 +520,14 @@ namespace CannonCity
                 case FighterMode.Flying:
                     _views.SetAim(false);
                     _views.Board(null);
+                    _views.FreeCannons(null, 0, false, null);
                     Cam.Flight(me.position, _fighters[c.MyIndex].Velocity, dt);
                     break;
                 case FighterMode.Out:
                 {
                     _views.SetAim(false);
                     _views.Board(null);
+                    _views.FreeCannons(null, 0, false, null);
                     int watch = Spectated();
                     Vector3 p = watch >= 0 ? c.Fighters[watch].position : me.position;
                     Cam.Follow(p, Vector3.zero, watch >= 0 ? p + Vector3.up * 1.25f : (Vector3?)null, dt, true,
@@ -515,6 +539,7 @@ namespace CannonCity
                     _views.SetAim(false);
                     // On the deck: the cannon a press of Use (or a walk into it) would climb into
                     _views.Board(me.mode == FighterMode.Deck ? BoardableCannon(c, me) : (Vector3?)null);
+                    _views.FreeCannons(c.Map, TakenCannons(c), me.mode == FighterMode.Deck, cfg);
                     bool scoped = me.Has(SnapFlags.Aiming);
                     Vector3 lead = FighterInput.YawToDirection(me.yaw) * (Cam.Rig.lead + (scoped ? cfg.scopeLean : 0f));
                     Cam.Follow(me.position, lead, chest, dt, false, scoped, _fighters[c.MyIndex].Velocity);
@@ -528,7 +553,7 @@ namespace CannonCity
                 : me.mode == FighterMode.Ground ? me.position : watched >= 0 ? c.Fighters[watched].position : (Vector3?)null;
             Map.Cutaway(Cam.Cam.transform.position, cutFor, dt);
 
-            if (Controls.Throwing) _views.Throw(me.position, Controls.ThrowTarget, Cam.Cam, c.Map.collision);
+            if (Controls.Throwing) _views.Throw(me.position, Controls.ThrowTarget, Cam.Cam, c.Map.collision, cfg.Throwable(c.Me.throwableKind)?.radius ?? 4f);
             else _views.SetThrow(false);
 
             // Where the gun points, and the enemy under it (or locked by auto-aim): outline, ring and health bar
@@ -577,11 +602,34 @@ namespace CannonCity
         /// </summary>
         private Vector3? BoardableCannon(MatchClient c, SnapFighter me)
         {
+            BoardCannon = MatchSim.CannonInReach(c.Map, me.position, CannonSettings.Current.boardRange, TakenCannons(c));
+            return BoardCannon >= 0 ? c.Map.cannons[BoardCannon] : (Vector3?)null;
+        }
+
+        /// <summary>The cannons someone sits in, as the client sees them (one bit each).</summary>
+        private static ulong TakenCannons(MatchClient c)
+        {
             ulong taken = 0;
             for (int i = 0; i < c.FighterCount; i++)
                 if (c.Fighters[i].mode == FighterMode.Cannon) taken |= 1UL << c.Fighters[i].cannon;
-            BoardCannon = MatchSim.CannonInReach(c.Map, me.position, CannonSettings.Current.boardRange, taken);
-            return BoardCannon >= 0 ? c.Map.cannons[BoardCannon] : (Vector3?)null;
+            return taken;
+        }
+
+        /// <summary>Where a cannon fires, for the deck's prompt: the first named place along its line (fixed directions only).</summary>
+        public string CannonGoesTo(int k)
+        {
+            CannonSettings cfg = CannonSettings.Current;
+            MatchClient c = Client;
+            if (!cfg.cannonFixedDirections || c == null || k < 0 || k >= c.Map.cannons.Length) return "";
+            Vector3 from = c.Map.cannons[k], d = MatchSim.CannonHeading(c.Map, k, cfg);
+            for (float s = 120f; s < 520f; s += 20f)
+            {
+                Vector3 p = from + d * s;
+                if (Mathf.Abs(p.x) > MapLayout.Half || Mathf.Abs(p.z) > MapLayout.Half) break;
+                MapPlace place = c.Map.PlaceAt(p.x, p.z);
+                if (place != null && !string.IsNullOrEmpty(place.name)) return place.name;
+            }
+            return d.x < -0.25f ? "THE WEST SIDE" : d.x > 0.25f ? "THE EAST SIDE" : "DOWNTOWN";
         }
 
         /// <summary>The next on-foot camera (V, or the CAM button on touch, while players may switch); the HUD names it.</summary>
@@ -599,9 +647,30 @@ namespace CannonCity
 
         /// <summary>The own last shot, hit (and whether it was a head shot) and knockout (Time.time), for the crosshair.</summary>
         public float MyShotAt { get; private set; } = -99f;
+        /// <summary>A flash the own fighter saw (session 19): how strong (0..1) and when it has faded (Time.time), and how long it lasts.</summary>
+        public float FlashStrength { get; private set; }
+        public float FlashUntil { get; private set; } = -99f;
+        public float FlashSeconds { get; private set; } = 1f;
+
+        private void Flashed(in SimEvent e)
+        {
+            if (Client.MyIndex < 0 || Client.MyIndex >= Client.FighterCount) return;
+            SnapFighter me = Client.Fighters[Client.MyIndex];
+            if (me.mode != FighterMode.Ground) return;
+            Vector3 eye = me.position + Vector3.up * 1.5f;
+            float radius = e.value / 10f, d = Vector3.Distance(e.pos, eye);
+            if (d > radius || !MapLayout.Map1.collision.LineClear(e.pos, eye, SolidFlags.Sight)) return;
+            FlashStrength = 1f - 0.6f * d / radius;
+            FlashSeconds = Mathf.Max(0.3f, e.item / 10f * FlashStrength);
+            FlashUntil = Time.time + FlashSeconds;
+        }
         public float MyHitAt { get; private set; } = -99f;
         public bool MyHitHead { get; private set; }
         public float MyKnockoutAt { get; private set; } = -99f;
+        /// <summary>The own last knockout's victim and gun, and a count that rises with each one (the HUD's knockout popup).</summary>
+        public string MyVictim { get; private set; } = "";
+        public GunKind MyKnockoutGun { get; private set; }
+        public int MyKnockoutCount { get; private set; }
 
         /// <summary>When fighter i last fired or threw, and last hit the own fighter (Time.time): the HUD's off-screen arrows.</summary>
         public float ShotAt(int i) => i >= 0 && i < _shotAt.Length ? _shotAt[i] : -99f;

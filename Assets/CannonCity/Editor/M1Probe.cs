@@ -46,8 +46,10 @@ namespace CannonCity.EditorTools
             StringBuilder log = new StringBuilder();
             log.AppendLine("M1 quick probe " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             Step(log, "Map", () => MapStats(log));
+            Step(log, "Content", () => Content(log));
             Step(log, "Layout", () => LayoutProbe.Measures(log));
             Step(log, "Parkour", () => Parkour(log));
+            Step(log, "Skateboard", () => Skateboard(log));
             Step(log, "Roof edges", () => RoofEdges(log));
             Step(log, "Kit roofs", () => KitRoofs(log));
             Step(log, "Cannon arcs", () => Arcs(log));
@@ -68,12 +70,14 @@ namespace CannonCity.EditorTools
             StringBuilder log = new StringBuilder();
             log.AppendLine("M1 probe " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             Step(log, "Map", () => MapStats(log));
+            Step(log, "Content", () => Content(log));
             Step(log, "Layout", () => LayoutProbe.Measures(log));
             Step(log, "Bot match", () => BotMatch(log, 0xC0FFEE12UL));
             Step(log, "Bot match 2", () => BotMatch(log, 0xBADA55UL));
             Step(log, "Player against bots", () => PlayerMatches(log));
             Step(log, "Net session", () => NetLoop(log));
             Step(log, "Parkour", () => Parkour(log));
+            Step(log, "Skateboard", () => Skateboard(log));
             Step(log, "Roof edges", () => RoofEdges(log));
             Step(log, "Cannon arcs", () => Arcs(log));
             Step(log, "Blender props", () => Props(log));
@@ -123,12 +127,14 @@ namespace CannonCity.EditorTools
             StringBuilder log = new StringBuilder();
             log.AppendLine("M1 probe (simulation and moves) " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             Step(log, "Map", () => MapStats(log));
+            Step(log, "Content", () => Content(log));
             Step(log, "Layout", () => LayoutProbe.Measures(log));
             Step(log, "Bot match", () => BotMatch(log, 0xC0FFEE12UL));
             Step(log, "Bot match 2", () => BotMatch(log, 0xBADA55UL));
             Step(log, "Player against bots", () => PlayerMatches(log));
             Step(log, "Net session", () => NetLoop(log));
             Step(log, "Parkour", () => Parkour(log));
+            Step(log, "Skateboard", () => Skateboard(log));
             Step(log, "Roof edges", () => RoofEdges(log));
             Step(log, "Moves", () => MoveRenders(log));
             _report = "m1_probe.txt";
@@ -140,6 +146,7 @@ namespace CannonCity.EditorTools
             Stopwatch sw = Stopwatch.StartNew();
             MapLayout map = MapLayout.Map1;
             sw.Stop();
+            log.AppendLine($"narrow gaps (session 18): {map.NarrowGaps.x} closed, {map.NarrowGaps.y} opened to 1.25 m, {map.NarrowGaps.z} left");
             NavGrid nav = map.nav;
             int open = 0;
             for (int r = 0; r < nav.rows; r++)
@@ -180,8 +187,12 @@ namespace CannonCity.EditorTools
             }
             sim.Begin();
             sim.Events.Clear();
-            HashSet<uint> grenadeIds = new HashSet<uint>(sim.Pickups.Values.Where(p => p.type == ItemType.Grenade).Select(p => p.id.Value));
-            int grenadesTaken = 0;
+            // Session 18: every throwable pickup by kind, and how many of each were taken
+            Dictionary<uint, ItemType> throwableIds = sim.Pickups.Values.Where(p => Items.IsThrowable(p.type)).ToDictionary(p => p.id.Value, p => p.type);
+            Dictionary<ItemType, int> throwablesTaken = new Dictionary<ItemType, int>();
+            int smokes = 0, deckBoards = 0;
+            float deckTime = 0f;
+            Dictionary<int, float> deckSince = new Dictionary<int, float>();
 
             int shots = 0, hits = 0, kos = 0, gasKos = 0, blastKos = 0, taken = 0, launches = 0, landings = 0, throws = 0, explosions = 0, heals = 0, respawns = 0;
             float firstLanding = -1f, lastLanding = 0f, firstKo = -1f, firstShot = -1f;
@@ -193,9 +204,16 @@ namespace CannonCity.EditorTools
             int limit = (int)sim.SecondsToTicks(9f * 60f);
             MapLayout map = sim.map;
             HashSet<int> ladderBots = new HashSet<int>();
-            bool[] wasClimbing = new bool[sim.Fighters.Count];
-            int ladderTops = 0, dances = 0;
+            bool[] wasClimbing = new bool[sim.Fighters.Count], wasMounting = new bool[sim.Fighters.Count];
+            int ladderTops = 0, ladderDowns = 0, dances = 0;
             byte[] lastEmote = new byte[sim.Fighters.Count];
+            // Session 19: cars broken, and the knockouts in the ticks their blasts went off; bots on skateboards
+            int carsSmoking = 0, carsBurning = 0, carsWrecked = 0, carKos = 0, boardOns = 0, boardBails = 0;
+            // Session 19, second part: crates and barriers broken, fire patches, flashes
+            int broke = 0, fires = 0, flashes = 0;
+            float boardTime = 0f, boardTop = 0f;
+            HashSet<int> riders = new HashSet<int>();
+            bool[] wasRiding = new bool[sim.Fighters.Count];
             while (!sim.Finished && ticks < limit)
             {
                 sw.Restart();
@@ -211,6 +229,9 @@ namespace CannonCity.EditorTools
                     switch (e.kind)
                     {
                         case SimEventKind.Shot: shots++; if (firstShot < 0f) firstShot = sim.Time; break;
+                        case SimEventKind.Broke: broke++; break;
+                        case SimEventKind.Fire: fires++; break;
+                        case SimEventKind.Flash: flashes++; break;
                         case SimEventKind.Hit: if ((e.flags & 8) == 0) hits++; break;
                         case SimEventKind.Knockout:
                             kos++;
@@ -222,16 +243,53 @@ namespace CannonCity.EditorTools
                             break;
                         case SimEventKind.PickupRemoved:
                             if (e.b.IsValid) taken++;
-                            if (e.b.IsValid && grenadeIds.Contains(e.a.Value)) grenadesTaken++;
+                            if (e.b.IsValid && throwableIds.TryGetValue(e.a.Value, out ItemType tt)) throwablesTaken[tt] = throwablesTaken.TryGetValue(tt, out int tn) ? tn + 1 : 1;
                             break;
-                        case SimEventKind.PickupAdded: if ((ItemType)e.item == ItemType.Grenade) grenadeIds.Add(e.a.Value); break;
+                        case SimEventKind.PickupAdded: if (Items.IsThrowable((ItemType)e.item)) throwableIds[e.a.Value] = (ItemType)e.item; break;
+                        case SimEventKind.Smoke: smokes++; break;
+                        case SimEventKind.Boarded:
+                            if (sim.Phase == MatchPhase.Play)
+                            {
+                                Fighter bf = sim.FighterById(e.a);
+                                deckBoards++;
+                                if (bf != null && deckSince.TryGetValue(bf.index, out float since)) deckTime += sim.Time - since;
+                            }
+                            break;
                         case SimEventKind.Launched: launches++; break;
                         case SimEventKind.Landed: landings++; if (firstLanding < 0f) firstLanding = sim.Time; lastLanding = sim.Time; break;
                         case SimEventKind.Thrown: throws++; break;
                         case SimEventKind.Explosion: explosions++; break;
                         case SimEventKind.Healed: heals++; break;
-                        case SimEventKind.Respawned: respawns++; break;
+                        case SimEventKind.Respawned:
+                            respawns++;
+                            Fighter rf = sim.FighterById(e.a);
+                            if (rf != null) deckSince[rf.index] = sim.Time;
+                            break;
                     }
+                bool carBlew = sim.Events.Exists(e => e.kind == SimEventKind.Car && e.item == (byte)CarStage.Wreck);
+                foreach (SimEvent e in sim.Events)
+                {
+                    if (e.kind == SimEventKind.Car)
+                    {
+                        if (e.item == (byte)CarStage.Smoking) carsSmoking++;
+                        else if (e.item == (byte)CarStage.Burning) carsBurning++;
+                        else if (e.item == (byte)CarStage.Wreck) carsWrecked++;
+                    }
+                    else if (carBlew && e.kind == SimEventKind.Knockout && e.item == 0 && e.a.IsValid) carKos++;
+                }
+                foreach (Fighter f in sim.Fighters)
+                {
+                    bool riding = f.motion.Has(MotionFlags.Board);
+                    if (riding)
+                    {
+                        riders.Add(f.index);
+                        boardTime += sim.dt;
+                        boardTop = Mathf.Max(boardTop, new Vector2(f.motion.velocity.x, f.motion.velocity.z).magnitude);
+                        if (!wasRiding[f.index]) boardOns++;
+                    }
+                    else if (wasRiding[f.index] && f.motion.Has(MotionFlags.Flung)) boardBails++;
+                    wasRiding[f.index] = riding;
+                }
                 sim.Events.Clear();
                 // Session 14: bots up roof ladders (to pickups, fighters and gunfire up on a roof)
                 foreach (Fighter f in sim.Fighters)
@@ -241,13 +299,16 @@ namespace CannonCity.EditorTools
                             Vector2.Distance(new Vector2(l.foot.x, l.foot.z), new Vector2(f.motion.position.x, f.motion.position.z)) < 0.8f) && !wasClimbing[f.index])
                         ladderTops++;
                     wasClimbing[f.index] = f.motion.Has(MotionFlags.Climbing);
+                    // Session 17: and down them, over the top from the roof
+                    if (f.motion.Has(MotionFlags.LadderTop) && !wasMounting[f.index]) ladderDowns++;
+                    wasMounting[f.index] = f.motion.Has(MotionFlags.LadderTop);
                     if (f.emote != 0 && lastEmote[f.index] == 0) dances++;
                     lastEmote[f.index] = f.emote;
                 }
             }
             Fighter winner = sim.FighterById(sim.Winner);
             placements.Add(1);
-            log.AppendLine($"roof ladders: {ladderBots.Count} bots got on one, {ladderTops} climbs over a ladder's top onto its roof; " +
+            log.AppendLine($"roof ladders: {ladderBots.Count} bots got on one, {ladderTops} climbs over a ladder's top onto its roof, {ladderDowns} down from a roof; " +
                            $"dances {dances}; the winner {(winner != null && winner.emote != 0 ? "danced emote " + winner.emote + " at the end" : "did not dance (" + (winner != null ? winner.mode.ToString() : "none") + ")")}");
             // A brawl places everyone by score at the end; the battle royale by order of knockout
             bool placementsOk = sim.Brawl
@@ -264,8 +325,14 @@ namespace CannonCity.EditorTools
                 log.AppendLine($"brawl ({cfg.brawlSeconds:0} s): respawns {respawns}, top scores " +
                                string.Join(" ", sim.Fighters.OrderBy(f => f.placement).Take(5).Select(f => f.knockouts + "/" + f.deaths)) + " (knockouts/knocked out)");
             int armed = sim.Fighters.Count(f => f.guns.Any(g => g.kind != GunKind.None) || !f.Alive);
-            log.AppendLine($"grenade pickups taken {grenadesTaken}");
+            log.AppendLine($"respawns on the deck (session 18, respawnOnDeck {cfg.respawnOnDeck}): climbed into a cannon mid-match {deckBoards} times, {(deckBoards > 0 ? deckTime / deckBoards : 0f):0.0} s on the deck on average");
+            log.AppendLine("throwable pickups taken: " + (throwablesTaken.Count == 0 ? "none" : string.Join(", ", throwablesTaken.OrderBy(k => k.Key).Select(k => k.Key + " " + k.Value))) + $"; smoke clouds {smokes}");
             log.AppendLine($"fighters who ever held a gun at the end or were knocked out: {armed}/{sim.Fighters.Count}");
+            log.AppendLine($"breakables (session 19): {broke} crates and barriers broken; fire patches {fires}; flashes {flashes}");
+            log.AppendLine($"cars (session 19, {sim.Cars.Count} breakable): {carsSmoking} smoking, {carsBurning} caught fire, {carsWrecked} blown up; " +
+                           $"{carKos} knockouts by blasts in a tick a car blew up");
+            log.AppendLine($"skateboards (session 19): {riders.Count} bots rode, got on {boardOns} times, {boardTime:0} s on boards in all, top speed {boardTop:0.0} m/s, " +
+                           $"thrown off {boardBails} times (a crash or a blast)");
             log.AppendLine($"cost: {total / Math.Max(1, ticks):0.000} ms per tick average (bots + rules), worst {worst:0.00} ms (editor, Mono)");
         }
 
@@ -494,7 +561,8 @@ namespace CannonCity.EditorTools
             uint lastTick = 0;
             float corrSum = 0f, corrMax = 0f, lastCorr = -1f, landedAt = -1f;
             float deckSum = 0f, deckMax = 0f, lastDeckCorr = -1f, boardedAt = -1f;
-            int deckCorrections = 0, deckSeen = 0;
+            int deckCorrections = 0, deckSeen = 0, deckShoves = 0;
+            float shovedAt = -9f, shoveCorrMax = 0f;
             int seq = 0;
             float slowAt = -1f, caughtAt = -1f, slowBehind = 0f, slowRate = 9f;
             while (t < 70f)
@@ -557,6 +625,10 @@ namespace CannonCity.EditorTools
                     if (t > slowAt + CannonSettings.Current.killCamSlowSeconds && behind < 0.05f) caughtAt = t;
                 }
                 events += client.Events.Count;
+                // Session 17: a bot's friendly shove on the deck (a punch) moves the player where the prediction cannot know
+                foreach (SimEvent e in client.Events)
+                    if (e.kind == SimEventKind.Punch && e.b == client.MyId && client.MyIndex >= 0 && client.MyIndex < client.FighterCount &&
+                        client.Fighters[client.MyIndex].mode == FighterMode.Deck) { deckShoves++; shovedAt = t; }
                 client.Events.Clear();
                 if (client.LatestTick != lastTick) { snaps++; lastTick = client.LatestTick; }
                 if (client.InMatch && client.MyIndex >= 0 && client.MyIndex < client.FighterCount && client.Fighters[client.MyIndex].mode == FighterMode.Ground)
@@ -581,6 +653,7 @@ namespace CannonCity.EditorTools
                         deckCorrections++;
                         deckSum += lastDeckCorr;
                         deckMax = Mathf.Max(deckMax, lastDeckCorr);
+                        if (t - shovedAt < 1f) shoveCorrMax = Mathf.Max(shoveCorrMax, lastDeckCorr);
                     }
                 }
                 t += frame;
@@ -590,7 +663,8 @@ namespace CannonCity.EditorTools
                            $"snapshots {snaps} ({snaps / 70f:0.0}/s), events {events}, unreliable dropped {backend.Dropped}");
             log.AppendLine($"slow motion ({CannonSettings.Current.killCamSlowSeconds} s at {CannonSettings.Current.killCamSlow}): the drawn world ran at {slowRate:0.00} of real time, " +
                            $"fell {slowBehind / client.TickRate:0.00} s behind, " + (caughtAt > 0f ? $"caught up {caughtAt - slowAt:0.00} s after it began" : "DID NOT catch up"));
-            log.AppendLine($"on the deck: prediction corrections {deckCorrections}, mean {(deckCorrections > 0 ? deckSum / deckCorrections : 0f):0.000} m, max {deckMax:0.000} m; climbed into a cannon at {boardedAt:0.0} s");
+            log.AppendLine($"on the deck: prediction corrections {deckCorrections}, mean {(deckCorrections > 0 ? deckSum / deckCorrections : 0f):0.000} m, max {deckMax:0.000} m; climbed into a cannon at {boardedAt:0.0} s; " +
+                           $"shoved by bots {deckShoves} times, largest correction within 1 s of a shove {shoveCorrMax:0.000} m");
             log.AppendLine($"landed at {landedAt:0.0} s; prediction corrections on foot: {corrections}, mean {(corrections > 0 ? corrSum / corrections : 0f):0.000} m, max {corrMax:0.000} m (fire held {fireTicks} ticks)");
             log.AppendLine($"host upload to this player: {host.BytesPerSecond / 1024f:0.0} KB/s (last second), phase {client.Phase}, alive {client.Alive}");
         }
@@ -712,6 +786,78 @@ namespace CannonCity.EditorTools
                                $"main roof {p.roof:0.0} m (flat {p.flat:0.00}, raised {p.raised:0.00}): " +
                                (p.roof <= 0f ? "not measured" : p.flat >= CannonSettings.Current.kitRoofFlat && p.raised <= CannonSettings.Current.kitRoofRaised ? "dresses the city" : "left out"));
             }
+        }
+
+        /// <summary>
+        /// The skateboard on the motor alone (session 19): getting on, pushing up to speed, a carve round to the east,
+        /// gliding, braking, getting off by firing, and riding into a wall at full speed.
+        /// </summary>
+        internal static void Skateboard(StringBuilder log)
+        {
+            CannonSettings cfg = CannonSettings.Current;
+            MapCollision map = MapLayout.Map1.collision;
+            float dt = 1f / Mathf.Max(10, cfg.simTickRate);
+            FighterMotion m = new FighterMotion { position = new Vector3(-45f, 0f, -209f), flags = MotionFlags.Grounded };
+            void Run(float seconds, Vector2 stick, InputButtons buttons, InputButtons once = InputButtons.None)
+            {
+                for (int i = 0, n = Mathf.Max(1, Mathf.RoundToInt(seconds / dt)); i < n; i++)
+                {
+                    FighterInput input = new FighterInput { buttons = buttons | (i == 0 ? once : InputButtons.None) };
+                    input.SetMove(stick);
+                    FighterMotor.Step(ref m, input, map, dt, cfg, true, true, 1f, true);
+                }
+            }
+            float Speed() => new Vector2(m.velocity.x, m.velocity.z).magnitude;
+            Run(0.1f, Vector2.zero, InputButtons.None, InputButtons.Board);
+            bool on = m.Has(MotionFlags.Board);
+            Vector3 start = m.position;
+            Run(1f, Vector2.up, InputButtons.None);
+            float s1 = Speed();
+            Run(1f, Vector2.up, InputButtons.None);
+            float s2 = Speed();
+            Run(1f, Vector2.up, InputButtons.None);
+            float s3 = Speed(), d3 = Vector3.Distance(start, m.position);
+            // Carve to the east: how long until the board heads within 10 degrees of it, and how far north it ran on
+            Vector3 before = m.position;
+            float turned = -1f;
+            for (int i = 0; i < 90 && turned < 0f; i++)
+            {
+                Run(dt, Vector2.right, InputButtons.None);
+                if (Vector3.Angle(new Vector3(m.velocity.x, 0f, m.velocity.z), Vector3.right) < 10f) turned = (i + 1) * dt;
+            }
+            float wide = m.position.z - before.z;
+            Run(2f, Vector2.zero, InputButtons.None);
+            float glide = Speed();
+            Run(0.5f, Vector2.right, InputButtons.None);
+            Run(0.5f, Vector2.left, InputButtons.None);
+            float braked = Speed();
+            Run(dt, Vector2.zero, InputButtons.Fire);
+            bool offByFire = !m.Has(MotionFlags.Board);
+            log.AppendLine($"on: {on}; speed after 1/2/3 s {s1:0.0}/{s2:0.0}/{s3:0.0} m/s (boardSpeed {cfg.boardSpeed}), {d3:0.0} m in 3 s (a sprint covers {cfg.sprintSpeed * 3f:0.0}); " +
+                           $"carve to the east in {turned:0.00} s, running on {wide:0.0} m; after a 2 s glide {glide:0.0} m/s; braked to {braked:0.0} m/s in 0.5 s; off by firing: {offByFire}");
+
+            // Into a wall at full speed: a building whose south face has open street in front
+            string crash = "no wall found";
+            foreach (Building b in MapLayout.Map1.buildings)
+            {
+                Vector3 p0 = new Vector3((b.min.x + b.max.x) * 0.5f, 0f, b.min.z - 16f);
+                bool clear = true;
+                for (float z = p0.z; z < b.min.z - 1f && clear; z += 1f) clear = !map.Blocked(new Vector3(p0.x, 0f, z), cfg.fighterRadius + 0.4f, 1.8f, cfg.stepHeight);
+                if (!clear || map.GroundHeight(p0.x, p0.z, 0.3f, 1f) > 0.1f) continue;
+                m = new FighterMotion { position = p0, flags = MotionFlags.Grounded };
+                Run(dt, Vector2.zero, InputButtons.None, InputButtons.Board);
+                float hit = -1f, at = 0f;
+                for (int i = 0; i < 150 && hit < 0f; i++)
+                {
+                    at = Speed();
+                    Run(dt, Vector2.up, InputButtons.None);
+                    if (!m.Has(MotionFlags.Board)) hit = (i + 1) * dt;
+                }
+                crash = hit < 0f ? $"still riding after 5 s against the wall at z {b.min.z:0}" :
+                    $"thrown off at {at:0.0} m/s {hit:0.00} s after setting off (flung {m.Has(MotionFlags.Flung)}), {b.min.z - m.position.z:0.0} m short of the wall";
+                break;
+            }
+            log.AppendLine("crash: " + crash);
         }
 
         internal static void Parkour(StringBuilder log)
@@ -980,7 +1126,52 @@ namespace CannonCity.EditorTools
 
         private static readonly string[] PropNames =
             { "Cannon", "Parachute", "FxPuff", "FxRing", "FxBurst", "FxStreak", "WaterTower", "UtilityPole", "Awning", "FireEscape", "SolarPanel",
-              "MedKit", "Bandage", "Grenade", "Vest", "AmmoBox" };
+              "MedKit", "Bandage", "Grenade", "Vest", "AmmoBox", "Smoke", "Sticky", "Skateboard", "Bazooka", "Impulse", "FireBomb", "Flash",
+              "BusShelter", "Kiosk", "WallLow", "WallGarden", "Statue", "StatueBase", "Island", "ClockTower", "Crane", "SignPylon",
+              "GateArch", "Obelisk", "Billboard" };
+
+        /// <summary>
+        /// Session 18 (M3): every gun and throwable has its numbers, its item and its art, and turns up in the loot. Gun
+        /// models come from the fighter kit (built by FighterKitBuilder), the throwables' from Resources/Props.
+        /// </summary>
+        private static void Content(StringBuilder log)
+        {
+            CannonSettings cfg = CannonSettings.Current;
+            FighterKit kit = FighterKit.Current;
+            Dictionary<ItemType, int> loot = new Dictionary<ItemType, int>();
+            foreach (ulong seed in new[] { 1UL, 2UL, 3UL, 4UL })
+                foreach (Pickup p in LootSystem.SpawnInitial(MapLayout.Map1, seed, cfg))
+                    loot[p.type] = loot.TryGetValue(p.type, out int n) ? n + 1 : 1;
+            int bad = 0;
+            foreach (GunKind g in Enum.GetValues(typeof(GunKind)))
+            {
+                if (g == GunKind.None) continue;
+                GunStats s = cfg.Gun(g);
+                ItemType item = Items.FromGun(g);
+                bool roundTrip = Items.IsGun(item) && Items.Gun(item) == g;
+                bool model = kit != null && kit.Gun(g) != null;
+                loot.TryGetValue(item, out int count);
+                bool ok = s != null && roundTrip && model && count > 0 && (s.ammo != AmmoKind.Explosive || loot.ContainsKey(ItemType.AmmoExplosive));
+                if (!ok) bad++;
+                log.AppendLine($"gun {g}: {(s != null ? s.title + ", " + s.ammo + (s.explosive ? ", explosive " + s.explodeRadius + " m" : "") : "NO STATS")}, item {item}{(roundTrip ? "" : " (NO ROUND TRIP)")}, " +
+                               $"model {(model ? "ok" : "MISSING")}, in the loot of seeds 1-4: {count}{(ok ? "" : "  << check")}");
+            }
+            foreach (ThrowableKind k in Enum.GetValues(typeof(ThrowableKind)))
+            {
+                ThrowableStats s = cfg.Throwable(k);
+                ItemType item = Items.FromThrowable(k);
+                bool roundTrip = Items.IsThrowable(item) && Items.Throwable(item) == k && (int)k == (int)(ProjectileKind)(int)k;
+                string prop = k == ThrowableKind.Grenade ? "Grenade" : k.ToString();
+                bool art = PropKit.Load(prop) != null;
+                loot.TryGetValue(item, out int count);
+                bool ok = s != null && s.kind == k && roundTrip && art && count > 0;
+                if (!ok) bad++;
+                log.AppendLine($"throwable {k}: {(s != null && s.kind == k ? s.title + ", fuse " + s.fuseSeconds + " s, radius " + s.radius + " m, damage " + s.damage + (s.sticky ? ", sticky" : "") + (s.smoke ? ", smoke " + s.smokeSeconds + " s" : "") : "NO STATS")}, " +
+                               $"item {item}, art {(art ? "ok" : "MISSING")}, in the loot of seeds 1-4: {count}{(ok ? "" : "  << check")}");
+            }
+            log.AppendLine("loot of seeds 1-4 by type: " + string.Join(", ", loot.OrderBy(k => k.Key).Select(k => k.Key + " " + k.Value)));
+            log.AppendLine(bad == 0 ? "content: every gun and throwable complete" : $"content: {bad} incomplete");
+        }
 
         /// <summary>The Blender props (PropKit): re-imported with PropImportSetup's settings, then each one's parts, roles, sizes and empties.</summary>
         private static void Props(StringBuilder log)

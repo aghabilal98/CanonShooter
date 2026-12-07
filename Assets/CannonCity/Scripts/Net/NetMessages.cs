@@ -21,7 +21,7 @@ namespace CannonCity
 
     /// <summary>Bits of <see cref="SnapFighter.flags"/>: what the view needs to animate a fighter.</summary>
     [System.Flags]
-    public enum SnapFlags : ushort
+    public enum SnapFlags : uint
     {
         None = 0,
         Crouched = 1,
@@ -43,7 +43,9 @@ namespace CannonCity
         /// <summary>Down after a blast, getting up (no control).</summary>
         Down = 16384,
         /// <summary>Dancing an emote: <see cref="SnapFighter.emote"/> follows.</summary>
-        Emote = 32768
+        Emote = 32768,
+        /// <summary>Riding the skateboard (session 19).</summary>
+        Board = 65536
     }
 
     /// <summary>One fighter as every player sees it.</summary>
@@ -79,8 +81,9 @@ namespace CannonCity
         public float parkourTimer, ledge, cooldown;
         public int activeSlot;
         public GunSlot gun0, gun1, gun2;
-        public int ammoLight, ammoHeavy, ammoShells;
-        public int grenades, bandages, medkits;
+        public int ammoLight, ammoHeavy, ammoShells, ammoExplosive;
+        public ThrowableKind throwableKind;
+        public int throwables, bandages, medkits;
         public float reload01, heal01;
         public int healKind;
         public int knockouts, damage, placement;
@@ -90,7 +93,7 @@ namespace CannonCity
 
         public GunSlot Gun(int i) => i == 0 ? gun0 : i == 1 ? gun1 : gun2;
 
-        public int Ammo(AmmoKind k) => k == AmmoKind.Light ? ammoLight : k == AmmoKind.Heavy ? ammoHeavy : k == AmmoKind.Shells ? ammoShells : 0;
+        public int Ammo(AmmoKind k) => k == AmmoKind.Light ? ammoLight : k == AmmoKind.Heavy ? ammoHeavy : k == AmmoKind.Shells ? ammoShells : k == AmmoKind.Explosive ? ammoExplosive : 0;
     }
 
     public struct SnapProjectile
@@ -105,8 +108,11 @@ namespace CannonCity
         /// <summary>
         /// 7: fighters in a cannon or in flight carry their aim (the landing dots on the cannon view); roof ladders (MotionFlags.Ladder, SnapFlags.Ladder).
         /// 8: emotes (InputButtons.Emote, SnapFlags.Emote and a byte), down after a blast (SnapFlags.Down), onto a ladder from its roof (MotionFlags.LadderTop).
+        /// 9: M3 guns and throwables (new GunKind and ItemType values, ProjectileKind Smoke and Sticky, the Smoke event), explosive ammo and the throwable's kind in the private state.
+        /// 10: the skateboard (InputButtons.Board, MotionFlags.Board and BoardHeld, SnapFlags.Board: the snapshot's flags are a varint now) and breakable cars (the Car event).
+        /// 11: the bazooka, the bounce bomb, fire bomb and flash (new GunKind, ThrowableKind, ItemType and ProjectileKind values), the Fire, Flash and Broke events (breakable crates and barriers).
         /// </summary>
-        public const byte Version = 8;
+        public const byte Version = 11;
         /// <summary>Inputs per input message: the newest and the ones before it, against packet loss (GDD: 3).</summary>
         public const int InputRedundancy = 3;
 
@@ -200,7 +206,8 @@ namespace CannonCity
         {
             w.Byte(f.index);
             w.Byte((byte)f.mode);
-            w.UShort((ushort)f.flags);
+            // A varint: one or two bytes for the usual flags, three with the rarer high bits (session 19)
+            w.VarUInt((uint)f.flags);
             w.Pos(f.position);
             w.Angle(f.yaw);
             w.Byte(f.health);
@@ -222,7 +229,7 @@ namespace CannonCity
             {
                 index = r.Byte(),
                 mode = (FighterMode)r.Byte(),
-                flags = (SnapFlags)r.UShort(),
+                flags = (SnapFlags)r.VarUInt(),
                 position = r.Pos(),
                 yaw = r.Angle(),
                 health = r.Byte(),
@@ -254,7 +261,9 @@ namespace CannonCity
             w.VarUInt((uint)Mathf.Max(0, p.ammoLight));
             w.VarUInt((uint)Mathf.Max(0, p.ammoHeavy));
             w.VarUInt((uint)Mathf.Max(0, p.ammoShells));
-            w.Byte((byte)Mathf.Clamp(p.grenades, 0, 255));
+            w.VarUInt((uint)Mathf.Max(0, p.ammoExplosive));
+            w.Byte((byte)p.throwableKind);
+            w.Byte((byte)Mathf.Clamp(p.throwables, 0, 255));
             w.Byte((byte)Mathf.Clamp(p.bandages, 0, 255));
             w.Byte((byte)Mathf.Clamp(p.medkits, 0, 255));
             w.Unit(p.reload01);
@@ -285,7 +294,9 @@ namespace CannonCity
                 ammoLight = (int)r.VarUInt(),
                 ammoHeavy = (int)r.VarUInt(),
                 ammoShells = (int)r.VarUInt(),
-                grenades = r.Byte(),
+                ammoExplosive = (int)r.VarUInt(),
+                throwableKind = (ThrowableKind)r.Byte(),
+                throwables = r.Byte(),
                 bandages = r.Byte(),
                 medkits = r.Byte(),
                 reload01 = r.Unit(),
