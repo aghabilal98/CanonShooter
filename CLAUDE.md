@@ -70,7 +70,7 @@ phones.
   cars and their wrecks, police checkpoints with sandbags, the throwable swap prompt, probe lists) and **M3 closed**
   in code; **M4 (meta) in code**: XP and levels, three daily missions, a locker of outfits bought with coins and worn
   by the player, the home screen's level badge, MISSIONS and LOCKER panels, the end card's progress line. Committed and
-  pushed (`6eff116` M3, then M4) to `origin/claude/m1-stream-layout`; the Unity runs waited for memory (see its log).
+  pushed (`6eff116` M3, then `509d9e7` M4) to `origin/claude/m1-stream-layout`; no Unity run or build yet (owner: "dont build for now").
 - **Way of working (owner):** each milestone runs in its own chat to save tokens. Update the status, the session log
   and the "next" list here at the end of every chat.
 
@@ -1763,10 +1763,10 @@ session 20 table.
 and after M4.
 
 **Not verified:** nothing in Unity when this was written: the kung fu project's editor was running a player build
-(2.8 GB) with about 0.5 GB free (1.7 GB of commit), less than session 14's probe died at. A background job waits for
-3.5 GB of commit and then runs `StreamSetup.Rebuild` (the truck, police car and sandbags into the city kits),
-`M1Probe.RunFighter` (the fighter kit with the bazooka, then the probe) and `BuildPokiThirdPerson` with its zip; its
-results, if it ran, are added below. The new FBX files (`Bazooka`, `Impulse`, `FireBomb`, `Flash`, `Skateboard`,
+(2.8 GB) with about 0.5 GB free (1.7 GB of commit), less than session 14's probe died at. A background job waiting for
+memory was stopped by the owner before it started anything ("dont build for now"). **Still to run, when the owner
+says:** `StreamSetup.Rebuild` (the truck, police car and sandbags into the city kits), `M1Probe.RunFighter` (the
+fighter kit with the bazooka, then the probe) and `BuildPokiThirdPerson` with its zip. The new FBX files (`Bazooka`, `Impulse`, `FireBomb`, `Flash`, `Skateboard`,
 `Truck`, `PoliceCar`, `Sandbags`) get their .meta files on that import. Nothing of M3's second half or M4 has been
 seen on screen or played.
 
