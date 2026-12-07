@@ -39,6 +39,8 @@ namespace CannonCity
 
         public int Index { get; private set; }
         public bool IsMe { get; private set; }
+        /// <summary>Kadeo's own colours (the player in the default outfit); otherwise <see cref="Look"/>'s on his regions (M4: the locker's outfits).</summary>
+        public bool OwnColours { get; private set; }
         public Vector3 Position => transform.position;
         /// <summary>A ragdoll now (brawl: the runner gives the fighter a fresh view when they respawn).</summary>
         public bool KnockedOut => _ragdoll;
@@ -114,13 +116,14 @@ namespace CannonCity
         private const float BoardStance = 75f;
 
         /// <summary>A fighter's view; <paramref name="body"/> overrides <see cref="CannonSettings.Body"/> (the editor's side-by-side previews).</summary>
-        public static FighterView Create(Transform parent, int index, string name, bool isMe, Outfits.Look look, FighterBody? body = null)
+        public static FighterView Create(Transform parent, int index, string name, bool isMe, Outfits.Look look, FighterBody? body = null, bool ownColours = true)
         {
             GameObject go = new GameObject("Fighter " + index);
             go.transform.SetParent(parent, false);
             FighterView v = go.AddComponent<FighterView>();
             v.Index = index;
             v.IsMe = isMe;
+            v.OwnColours = isMe && ownColours;
             v.Look = look;
             v.Build(name, look, body ?? CannonSettings.Current.Body);
             return v;
@@ -328,7 +331,7 @@ namespace CannonCity
                 return;
             }
             _mpb.Clear();
-            Outfits.Regions(_mpb, Look, IsMe);
+            Outfits.Regions(_mpb, Look, OwnColours);
             _skin.SetPropertyBlock(_mpb);
         }
 
@@ -770,7 +773,7 @@ namespace CannonCity
             }
             if (_skin == null) return;
             _mpb.Clear();
-            if (_kadeo) Outfits.Regions(_mpb, Look, IsMe);
+            if (_kadeo) Outfits.Regions(_mpb, Look, OwnColours);
             _mpb.SetColor("_EmissionColor", new Color(0.9f, 0.9f, 0.9f));
             _skin.SetPropertyBlock(_mpb);
             _flashUntil = Time.time + 0.08f;

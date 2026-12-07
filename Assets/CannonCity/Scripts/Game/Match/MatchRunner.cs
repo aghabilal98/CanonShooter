@@ -89,6 +89,9 @@ namespace CannonCity
             MeOut = Won = Over = false;
             Placement = 0;
             Feed.Clear();
+            Stats = default;
+            Reward = null;
+            _boardFrom = null;
             _startPending = true;
             _tutorialNext = TutorialDue();
         }
@@ -281,7 +284,14 @@ namespace CannonCity
             {
                 System.Random rng = new System.Random((int)(Client.Seed & 0x7FFFFFFF) + i * 977);
                 Outfits.Look look = i % 5 == 3 ? Outfits.Boss(rng.Next(12)) : i % 7 == 5 ? Outfits.Thug(rng) : Outfits.Citizen(rng);
-                _fighters.Add(FighterView.Create(_fighterRoot, i, Client.NameOf(new NetId((uint)(i + 1))), i == Client.MyIndex, look));
+                // M4: the player wears the locker's outfit (Kadeo's own colours by default)
+                bool dressed = false;
+                if (i == Client.MyIndex && Profile.WornLook(out Outfits.Look worn))
+                {
+                    look = worn;
+                    dressed = true;
+                }
+                _fighters.Add(FighterView.Create(_fighterRoot, i, Client.NameOf(new NetId((uint)(i + 1))), i == Client.MyIndex, look, null, !dressed));
             }
             Cam.Snap();
             _matchStartTime = Time.time;
@@ -305,6 +315,7 @@ namespace CannonCity
         {
             foreach (SimEvent e in Client.Events)
             {
+                CountStats(e);
                 // Breakable cars (session 19): smoke, fire, the wreck
                 if (e.kind == SimEventKind.Car) Map.SetCarStage(e.value, (CarStage)e.item);
                 else if (e.kind == SimEventKind.Broke) Map.Break(e.value, e.pos);
@@ -428,6 +439,14 @@ namespace CannonCity
             MatchCoins = Coins.Pay(me.knockouts, Won ? 1 : Placement, CannonSettings.Current);
             CoinsDoubled = false;
             Coins.Add(MatchCoins);
+            // M4: XP, levels and the daily missions (not for the training)
+            Stats.knockouts = me.knockouts;
+            Stats.damage = me.damage;
+            Stats.placement = Won ? 1 : Placement > 0 ? Placement : RankOf(Client.MyIndex);
+            Stats.won = Won;
+            Reward = Client.Tutorial ? null : Profile.Finish(Stats);
+            if (Reward != null)
+                GameEvents.Track("progress", "xp", Reward.xp, "level", Reward.levelAfter, "missions", Reward.missionsDone.Count, "coins", Reward.levelCoins + Reward.missionCoins);
             GameEvents.Track("match_end", "how", how, "placement", Placement, "knockouts", me.knockouts, "damage", me.damage,
                 "seconds", Mathf.RoundToInt(Time.time - _matchStartTime), "coins", MatchCoins);
             Portals.Current.GameplayStop();
@@ -435,6 +454,55 @@ namespace CannonCity
         }
 
         private int _endedMatch = -1;
+
+        /// <summary>M4: what the own fighter did this match (for XP and the daily missions), and what the profile paid at its end (null before, and for the training).</summary>
+        public MatchStats Stats;
+        public MatchReward Reward { get; private set; }
+        private readonly Dictionary<uint, float> _blastHitAt = new Dictionary<uint, float>();
+        private Vector3? _boardFrom;
+
+        /// <summary>The own pickups, knockouts by blast or head shot, and cars blown up, from the events.</summary>
+        private void CountStats(in SimEvent e)
+        {
+            NetId me = Client.MyId;
+            switch (e.kind)
+            {
+                case SimEventKind.PickupRemoved:
+                    if (e.b == me) Stats.pickups++;
+                    break;
+                case SimEventKind.Hit:
+                    if (e.a == me && (e.flags & 4) != 0) _blastHitAt[e.b.Value] = Time.time;
+                    break;
+                case SimEventKind.Knockout:
+                    if (e.a != me || e.b == me) break;
+                    GunStats g = CannonSettings.Current.Gun((GunKind)e.item);
+                    if ((g != null && g.explosive) || (e.item == 0 && _blastHitAt.TryGetValue(e.b.Value, out float at) && Time.time - at < 0.25f)) Stats.explosiveKnockouts++;
+                    else if (g != null && MyHitHead) Stats.headShotKnockouts++;
+                    break;
+                case SimEventKind.Car:
+                    if (e.a == me && e.item == (byte)CarStage.Wreck) Stats.carsWrecked++;
+                    break;
+            }
+        }
+
+        /// <summary>Metres the own fighter rides a skateboard (a daily mission counts them).</summary>
+        private void SkateMetres(in SnapFighter me)
+        {
+            if (!me.Has(SnapFlags.Board) || me.mode != FighterMode.Ground)
+            {
+                _boardFrom = null;
+                return;
+            }
+            Vector3 p = me.position;
+            if (_boardFrom.HasValue)
+            {
+                Vector3 d = p - _boardFrom.Value;
+                d.y = 0f;
+                // A respawn or a snap is not a ride
+                if (d.magnitude < 3f) Stats.boardMetres += d.magnitude;
+            }
+            _boardFrom = p;
+        }
 
         /// <summary>Coins the last match paid (before any doubling), and whether a rewarded video doubled them.</summary>
         public int MatchCoins { get; private set; }
@@ -540,6 +608,7 @@ namespace CannonCity
                     // On the deck: the cannon a press of Use (or a walk into it) would climb into
                     _views.Board(me.mode == FighterMode.Deck ? BoardableCannon(c, me) : (Vector3?)null);
                     _views.FreeCannons(c.Map, TakenCannons(c), me.mode == FighterMode.Deck, cfg);
+                    SkateMetres(me);
                     bool scoped = me.Has(SnapFlags.Aiming);
                     Vector3 lead = FighterInput.YawToDirection(me.yaw) * (Cam.Rig.lead + (scoped ? cfg.scopeLean : 0f));
                     Cam.Follow(me.position, lead, chest, dt, false, scoped, _fighters[c.MyIndex].Velocity);
@@ -710,7 +779,7 @@ namespace CannonCity
         {
             FighterView old = _fighters[i];
             Outfits.Look look = old.Look;
-            _fighters[i] = FighterView.Create(_fighterRoot, i, Client.NameOf(new NetId((uint)(i + 1))), i == Client.MyIndex, look);
+            _fighters[i] = FighterView.Create(_fighterRoot, i, Client.NameOf(new NetId((uint)(i + 1))), i == Client.MyIndex, look, null, old.OwnColours || i != Client.MyIndex);
             if (_targeted == i) _targeted = -1;
             Destroy(old.gameObject);
         }

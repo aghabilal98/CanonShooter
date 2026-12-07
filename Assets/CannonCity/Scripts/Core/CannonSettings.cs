@@ -129,6 +129,32 @@ namespace CannonCity
         public float explodeRadius = 3.5f;
     }
 
+    /// <summary>M4: what a daily mission counts (one match's worth is added at its end).</summary>
+    public enum MissionKind : byte { Knockouts, Wins, TopFive, Matches, Damage, Pickups, ExplosiveKnockouts, HeadShotKnockouts, CarsWrecked, BoardMetres }
+
+    /// <summary>M4: one mission of the daily pool: "{0}" in the title is the target.</summary>
+    [Serializable]
+    public sealed class MissionStats
+    {
+        public MissionKind kind;
+        public string title;
+        [Min(1)] public int target = 5;
+        [Min(0)] public int coins = 60;
+        [Min(0)] public int xp = 150;
+    }
+
+    /// <summary>M4: an outfit for the locker: the colours Kadeo's sweater, trousers, skin and hair take (the toon shader's regions).</summary>
+    [Serializable]
+    public sealed class OutfitStats
+    {
+        public string title;
+        public Color top = Color.white, pants = Color.gray, skin = new Color(1f, 0.86f, 0.72f), hair = new Color(0.17f, 0.12f, 0.09f);
+        [Tooltip("0: free. The first outfit (Kadeo's own colours) is always owned.")]
+        [Min(0)] public int price;
+        [Tooltip("The player level it unlocks at (it can be bought from then on).")]
+        [Min(1)] public int level = 1;
+    }
+
     /// <summary>One throwable's numbers (M3; starting values to tune here).</summary>
     [Serializable]
     public sealed class ThrowableStats
@@ -697,6 +723,48 @@ namespace CannonCity
         [Min(0)] public int coinsTopFive = 20;
         [Tooltip("The end card offers a rewarded video that pays the match's coins again (DOUBLE COINS).")]
         public bool rewardedDoubleCoins = true;
+
+        [Header("Progression (M4: levels, daily missions, the locker)")]
+        [Tooltip("XP a match pays: for playing it, per knockout, for the win or a top-five place, per point of damage.")]
+        [Min(0)] public int xpPerMatch = 60;
+        [Min(0)] public int xpPerKnockout = 25;
+        [Min(0)] public int xpWin = 150;
+        [Min(0)] public int xpTopFive = 60;
+        [Min(0f)] public float xpPerDamage = 0.15f;
+        [Tooltip("XP from level 1 to 2; each level after needs levelXpGrowth times the one before.")]
+        [Min(1)] public int levelXp = 400;
+        [Range(1f, 1.5f)] public float levelXpGrowth = 1.12f;
+        [Range(2, 200)] public int maxLevel = 100;
+        [Tooltip("Coins on every level up (times the new level's tenth, at least once).")]
+        [Min(0)] public int coinsPerLevel = 40;
+        [Tooltip("Daily missions: how many from the pool each day (the same three all day, a new set at midnight UTC).")]
+        [Range(1, 5)] public int dailyMissions = 3;
+        public MissionStats[] missions =
+        {
+            new MissionStats { kind = MissionKind.Knockouts, title = "Knock out {0} fighters", target = 12, coins = 80, xp = 200 },
+            new MissionStats { kind = MissionKind.Wins, title = "Win {0} match", target = 1, coins = 120, xp = 300 },
+            new MissionStats { kind = MissionKind.TopFive, title = "Finish in the top five {0} times", target = 3, coins = 80, xp = 200 },
+            new MissionStats { kind = MissionKind.Matches, title = "Play {0} matches", target = 3, coins = 50, xp = 150 },
+            new MissionStats { kind = MissionKind.Damage, title = "Deal {0} damage", target = 1500, coins = 70, xp = 200 },
+            new MissionStats { kind = MissionKind.Pickups, title = "Pick up {0} items", target = 40, coins = 50, xp = 150 },
+            new MissionStats { kind = MissionKind.ExplosiveKnockouts, title = "Knock out {0} fighters with blasts", target = 3, coins = 90, xp = 250 },
+            new MissionStats { kind = MissionKind.HeadShotKnockouts, title = "Finish {0} fighters with head shots", target = 3, coins = 90, xp = 250 },
+            new MissionStats { kind = MissionKind.CarsWrecked, title = "Blow up {0} cars", target = 3, coins = 70, xp = 200 },
+            new MissionStats { kind = MissionKind.BoardMetres, title = "Skate {0} metres", target = 600, coins = 50, xp = 150 },
+        };
+        [Tooltip("The locker's outfits. The first is Kadeo's own colours, always owned.")]
+        public OutfitStats[] outfits =
+        {
+            new OutfitStats { title = "KADEO", price = 0 },
+            new OutfitStats { title = "TOMATO", top = new Color(0.92f, 0.22f, 0.2f), pants = new Color(0.16f, 0.17f, 0.22f), price = 150, level = 1 },
+            new OutfitStats { title = "MINT", top = new Color(0.42f, 0.88f, 0.7f), pants = new Color(0.95f, 0.95f, 0.92f), hair = new Color(0.86f, 0.68f, 0.3f), price = 200, level = 2 },
+            new OutfitStats { title = "NAVY", top = new Color(0.16f, 0.25f, 0.5f), pants = new Color(0.78f, 0.7f, 0.52f), price = 250, level = 3 },
+            new OutfitStats { title = "SUNSHINE", top = new Color(1f, 0.82f, 0.18f), pants = new Color(0.25f, 0.42f, 0.78f), hair = new Color(0.6f, 0.25f, 0.15f), price = 350, level = 5 },
+            new OutfitStats { title = "GRAPE", top = new Color(0.55f, 0.3f, 0.82f), pants = new Color(0.2f, 0.16f, 0.26f), hair = new Color(0.95f, 0.95f, 0.98f), price = 450, level = 7 },
+            new OutfitStats { title = "CAMO", top = new Color(0.4f, 0.5f, 0.28f), pants = new Color(0.36f, 0.3f, 0.2f), skin = new Color(0.86f, 0.64f, 0.45f), price = 600, level = 10 },
+            new OutfitStats { title = "MIDNIGHT", top = new Color(0.1f, 0.1f, 0.14f), pants = new Color(0.1f, 0.1f, 0.14f), hair = new Color(0.9f, 0.2f, 0.3f), price = 800, level = 14 },
+            new OutfitStats { title = "GOLDEN", top = new Color(1f, 0.78f, 0.24f), pants = new Color(1f, 0.78f, 0.24f), hair = new Color(0.98f, 0.92f, 0.6f), price = 1500, level = 20 },
+        };
 
         [Header("First-match tutorial (owner, 2026-12-03: \"a tutorial FTUE, for the first level\")")]
         [Tooltip("The first match on a device is a training: on foot in a quiet street, a gun in front, a second gun further on, one practice enemy that never shoots. ?tutorial=1 on a web build forces it (once per page load), ?tutorial=0 skips it.")]

@@ -200,6 +200,7 @@ namespace CannonCity
                 new Vector2(380f, RushUi.Touch * 1.3f), RushUi.Heading, () => Runner?.Play());
             CreateButton("Sound", card, "SOUND", null, RushUi.Blue, new Vector2(0.5f, 0f), new Vector2(0f, 38f),
                 new Vector2(220f, 64f), RushUi.Caption, ToggleSound, out _, out _soundLabel);
+            BuildMeta(card);
             RefreshHome();
         }
 
@@ -216,6 +217,7 @@ namespace CannonCity
                 : "WASD move · mouse aim · click fire · G throw · E pick up · R reload · H heal · Q board · B dance");
             _homeInfo.text = _text.ToString();
             if (_soundLabel != null) _soundLabel.text = RushAudio.Muted ? "SOUND OFF" : "SOUND ON";
+            RefreshMeta();
         }
 
         private void RefreshDev(MatchRunner runner)

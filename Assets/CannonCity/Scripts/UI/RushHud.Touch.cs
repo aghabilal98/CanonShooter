@@ -278,7 +278,7 @@ namespace CannonCity
             _resultTitle.text = runner.Won ? "LAST ONE STANDING!" : runner.MeOut ? "KNOCKED OUT" : "MATCH OVER";
             _resultPlace.text = "#" + place + "<size=50%> / " + c.Roster.Length + "</size>";
             string by = runner.MeOut ? "by " + (runner.KnockedOutBy.IsValid ? c.NameOf(runner.KnockedOutBy) : "the gas") + "\n" : "";
-            _resultStats.text = CoinsLine(runner) + by + me.knockouts + " knockouts · " + me.damage + " damage";
+            _resultStats.text = CoinsLine(runner) + ProgressLine(runner) + by + me.knockouts + " knockouts · " + me.damage + " damage";
         }
 
         /// <summary>The match's coins at the top of the end card, and the total.</summary>
@@ -316,6 +316,7 @@ namespace CannonCity
             _order.Sort((x, y) => runner.RankOf(x).CompareTo(runner.RankOf(y)));
             System.Text.StringBuilder sb = new System.Text.StringBuilder(256);
             sb.Append(CoinsLine(runner));
+            sb.Append(ProgressLine(runner));
             sb.Append("<size=120%><b>").Append(mine.kills).Append(mine.kills == 1 ? " KNOCKOUT" : " KNOCKOUTS").Append("</b></size>\n");
             sb.Append("knocked out ").Append(mine.deaths).Append(mine.deaths == 1 ? " time" : " times").Append(" · ").Append(c.Me.damage).Append(" damage\n");
             for (int k = 0; k < _order.Count && k < 5; k++)

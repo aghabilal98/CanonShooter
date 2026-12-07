@@ -5,7 +5,7 @@ namespace CannonCity
     /// <summary>
     /// The player's coins (session 11: the first piece of the GDD's meta, so a rewarded video can be tested on Poki):
     /// paid at the end of each match by <see cref="MatchRunner"/>, kept on this device, shown on the home screen and the
-    /// end card, which offers to double the match's pay with a rewarded video. Nothing spends them yet (M4).
+    /// end card, which offers to double the match's pay with a rewarded video. The locker spends them (M4, Profile).
     /// </summary>
     public static class Coins
     {
@@ -27,6 +27,16 @@ namespace CannonCity
             _total = Total + amount;
             PlayerPrefs.SetInt(Key, _total);
             PlayerPrefs.Save();
+        }
+
+        /// <summary>Spends coins (M4: the locker); false, and nothing spent, when there are not enough.</summary>
+        public static bool Spend(int amount)
+        {
+            if (amount < 0 || Total < amount) return false;
+            _total = Total - amount;
+            PlayerPrefs.SetInt(Key, _total);
+            PlayerPrefs.Save();
+            return true;
         }
 
         /// <summary>A match's pay: for playing it, per knockout, and for finishing first or in the top five.</summary>

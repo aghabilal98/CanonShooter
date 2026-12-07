@@ -65,6 +65,12 @@ phones.
   limit):** the 12th gun (a Blender **bazooka**), three throwables (**bounce bomb, fire bomb, flash**), sticky bombs on
   fighters, **crates and barriers that break** (collision switched off), smarter bot throws, bots shooting damaged cars
   beside a target. Compile-checked; **HANDOFF: see "Next", item 0i**.
+  **Session 20 (2026-12-07/08, owner away: "continue M3 and finalize it ... continue m4 and commit it and push all the
+  work, dont wait for any answers"):** M3's handoff finished (protocol 11, the Blender truck and police car on the
+  cars and their wrecks, police checkpoints with sandbags, the throwable swap prompt, probe lists) and **M3 closed**
+  in code; **M4 (meta) in code**: XP and levels, three daily missions, a locker of outfits bought with coins and worn
+  by the player, the home screen's level badge, MISSIONS and LOCKER panels, the end card's progress line. Committed and
+  pushed (`6eff116` M3, then M4) to `origin/claude/m1-stream-layout`; the Unity runs waited for memory (see its log).
 - **Way of working (owner):** each milestone runs in its own chat to save tokens. Update the status, the session log
   and the "next" list here at the end of every chat.
 
@@ -290,6 +296,21 @@ or cycle type vehicle that user can equip or dequip using a button and for trave
 | Riding | `boardSpeed` 10 m/s (sprint 7), pushing up at `boardAccel` 7 m/s², carving round to the stick at `boardTurnRate` 230°/s (a turn, not a slide), gliding at `boardGlide` 3 m/s² with the stick let go, braking at `boardBrake` 14 with it pulled back. In the motor (`MotionFlags.Board`), so the client predicts it. Drawn side-on on the board (75°), head to where it goes, leaning into carves, gun low |
 | Bots | Ride to goals further than `boardBotRide` 45 m with nobody in sight, off within `boardBotOff` 12 m, in a fight (a shot gets them off anyway), to heal or at a ladder; ease off before sharp turns; off when stuck. They step away from burning cars within the blast's reach. They do not shoot cars on purpose yet |
 | Protocol | 10 (the snapshot's flags are a varint now: `SnapFlags.Board` is bit 16) |
+
+Session 20 (owner, 2026-12-07, away until the next day): "continue M3 and finalize it", then "continue m4 and commit it
+and push all the work, dont wait for any answers". Claude's calls throughout (nobody to ask):
+
+| Question | Decision |
+| --- | --- |
+| Trucks and police cars | **The Blender models** (session 19's helper) dress them: a `PropKind.Car` over 6 m long is the `Truck`, one with colour byte `MapLayout.PoliceColour` 8 the `PoliceCar` (red and blue bar); both long along x, turned to their box. `MapDresser.CarArt` remembers the prop, turn and colours, so the wreck is the same model scorched (`Wreck` re-places a Blender prop too) |
+| Police checkpoints | **A third kind of second lane blocker** (GDD's checkpoint): a sandbag wall (`PropKind.Sandbags`, appended, 3 × 1.1 × 0.8 m, solid cover, the Blender `Sandbags`), a police car (breakable like any car) and a barrier, on 25% of street segments (trucks 45%, roadworks 30%; was 50/50). The layout changes (one more random number a segment); the narrow-gap pass runs after it |
+| Throwable swap | The pick-up prompt says **[E] SWAP FOR <title>** (touch: the PICK UP button reads SWAP FOR …) over a throwable of another kind while carrying some |
+| Left out of M3 | Open shopfronts (a building is one collision box with a solid model) and breakable windows (no glass the bullets meet): both need new building art first |
+| M4 scope | The GDD is still out of reach, so from the notes' list: **XP and levels, daily missions, coins spent on outfits**. Not done: the game's own music and sounds (still `RushSynth`'s Jet Rush recipes), emote picks, a battle pass |
+| XP and levels | A match pays `xpPerMatch` 60 + `xpPerKnockout` 25 a knockout + `xpWin` 150 / `xpTopFive` 60 + `xpPerDamage` 0.15 a point; level 2 at `levelXp` 400, each level `levelXpGrowth` 1.12× the last, up to `maxLevel` 100; each level up pays `coinsPerLevel` 40 × (level / 10 + 1). Kept on the device (`Profile`, PlayerPrefs `CannonCity_XP`). The training pays nothing |
+| Daily missions | **`dailyMissions` 3 from the settings' pool of 10** (`missions`: knockouts, a win, top-five finishes, matches, damage, pickups, blast knockouts, head-shot knockouts, cars blown up, metres skated), picked by the UTC date (the same set all day), progress at each match's end, paid at once in coins and XP when done (`Profile.Finish`). The runner counts what the events show (`MatchRunner.Stats`, `CountStats`, `SkateMetres`) |
+| Locker | **Nine outfits** (`outfits`: KADEO free, then TOMATO 150 to GOLDEN 1,500 coins, unlocking at levels 1 to 20): Kadeo's sweater, trousers, skin and hair in the outfit's colours on the toon regions; bought (`Coins.Spend`) and worn from the home screen; the player's own fighter wears it (`FighterView.OwnColours` off). Only this device sees it: online the outfit must travel in the hello (M2) |
+| UI | Home: a level badge top left (LEVEL n, an XP bar, into / need), MISSIONS and LOCKER beside SOUND on the card, each opening a panel over it (missions with bars, rewards and the time to the next set; the locker's tiles with swatches, WEAR / WEARING / price / LOCKED · LEVEL n). The end card: +XP, LEVEL UP! with its coins, MISSION DONE lines (`ProgressLine`) |
 
 Design switches and tunables belong in the settings asset (`CannonSettings`, `Resources/CannonSettings.asset`, menu
 Cannon City/Settings, read through `.Current` at use time like Ricochet Rush's `RicochetSettings`), not in constants
@@ -717,7 +738,8 @@ Backlog, roughly in this order:
    getting off by firing, a crash into a wall; shooting a car until it smokes, burns and goes up, a chain along a
    row of parked cars, the wreck's look (the scorched kit model) and the fire's cost on a phone (at most 6 burning cars
    emit, within 75 m). Then: bots shooting cars near players on purpose, cars in the tutorial's street.
-0i. **HANDOFF (session 19 stopped here; the owner tests everything at the end):**
+0i. **Done in session 20** (the list below is kept for the record: (1)-(3) and the protocol, probe lists and webgl check
+   are done; (4) and (5) skipped as planned; the Unity runs are in session 20's log). Was: **HANDOFF (session 19 stopped here; the owner tests everything at the end):**
    - **Done in code, compile-checked (editor):** `GunKind.Bazooka`/`ItemType.Bazooka` (appended; rocket 30 m/s, 4.5 m
      blast, rarity 3, Explosive ammo, loot weight 0.5/2; `FighterKitBuilder` loads `Resources/Props/Bazooka.fbx` with
      muzzle +Z and its grip (0, -0.119, -0.217); `FighterView.ShowGun` paints a gun without materials; shoulder hold;
@@ -1718,3 +1740,33 @@ ground, a flame under the deck).
 1.7 GB), so `Skateboard.fbx` has no .meta yet, the probe's new steps never ran and no build was made. The riding pose,
 the wrecks and the fire are unseen; the bots' riding (overshooting corners at 10 m/s on the A* paths) and car avoidance
 are unmeasured. Nothing committed.
+
+### Session 20 (2026-12-07/08, owner away) — M3 finished, M4 (levels, missions, locker), committed and pushed
+
+The owner asked to finish M3, go on with M4, commit and push everything, and not wait for answers. Decisions in the
+session 20 table.
+
+- **M3's handoff (0i):** `NetProtocol.Version` 11 with its line; `M1Probe` knows Bazooka, Impulse, FireBomb and Flash
+  (props and the Content step, prop name by kind) and counts breaks, fires and flashes in the bot matches;
+  `MapDresser` dresses trucks and police cars with the Blender models and their wrecks the same (`CarArt.prop`,
+  `PlaceProp`/`FitProp` take a parent); `PropKind.Sandbags`, `MapLayout.PoliceColour`, the checkpoint in
+  `ShooterSegment`, its box art in `MapView.PropView`, `LayoutMeasure` counts sandbags as cover; the SWAP FOR prompt.
+- **M4:** `Game/Match/Profile.cs` (`MatchStats`, `MatchReward`, `Profile`: XP, `LevelOf`, `XpToNext`, `Missions`,
+  `Finish`, `Owns`/`Wear`/`Buy`/`CannotBuy`/`WornLook`), `Coins.Spend`, settings `MissionKind`, `MissionStats`,
+  `OutfitStats`, "Progression" fields, `missions`, `outfits`; `MatchRunner` (`Stats`, `Reward`, `CountStats`,
+  `SkateMetres`, `Profile.Finish` in `EndForMe`, event `progress`, the worn outfit on the own view);
+  `FighterView.Create(..., ownColours)`/`OwnColours`; `UI/RushHud.Meta.cs` (badge, panels, `ProgressLine`).
+- **Committed and pushed:** `6eff116` (sessions 17-19 and M3's finish) to `origin/claude/m1-stream-layout` (23 LFS
+  objects), then M4. `main` was not touched.
+
+**Verified:** `compile_check.py` (editor) and `compile_check.py webgl` (every portal define): pass, after M3's finish
+and after M4.
+
+**Not verified:** nothing in Unity when this was written: the kung fu project's editor was running a player build
+(2.8 GB) with about 0.5 GB free (1.7 GB of commit), less than session 14's probe died at. A background job waits for
+3.5 GB of commit and then runs `StreamSetup.Rebuild` (the truck, police car and sandbags into the city kits),
+`M1Probe.RunFighter` (the fighter kit with the bazooka, then the probe) and `BuildPokiThirdPerson` with its zip; its
+results, if it ran, are added below. The new FBX files (`Bazooka`, `Impulse`, `FireBomb`, `Flash`, `Skateboard`,
+`Truck`, `PoliceCar`, `Sandbags`) get their .meta files on that import. Nothing of M3's second half or M4 has been
+seen on screen or played.
+
